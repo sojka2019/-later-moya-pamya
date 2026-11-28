@@ -2605,6 +2605,8 @@ const relativeTimeMatch = text.match(
   )
 );
 
+    console.log('ПОЛЬСЬКИЙ ЧАС:', relativeTimeMatch);
+  
  if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
       .toLowerCase();
