@@ -2605,7 +2605,7 @@ const relativeTimeMatch = text.match(
   )
 );
 
-    alert('ПОЛЬСЬКИЙ ЧАС: ' + JSON.stringify(relativeTimeMatch));
+    alert('ТЕКСТ: ' + text + '\nЗБІГ: ' + JSON.stringify(relativeTimeMatch));
   
  if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
