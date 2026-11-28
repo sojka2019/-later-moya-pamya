@@ -2598,7 +2598,7 @@ if (englishHoursMinutesMatch) {
   
 const relativeTimeMatch = text.match(
   new RegExp(
-    '(?<![\\p{L}\\p{N}])(?:через|за|in|dans|tra|fra|dentro de|en)\\s+(?:(' +
+    '(?<![\\p{L}\\p{N}])(?:через|за|za|in|dans|tra|fra|dentro de|en)\\s+(?:(' +
     amountPattern +
     ')\\s+)?(годину|години|годин|год|час|часа|часов|stunde|stunden|hour|hours|hr|heure|heures|ora|ore|hora|horas|godzinę|godzina|godziny|godzin|minutę|хвилину|хвилини|хвилин|хв|минуту|минуты|минут|минута|minute|minutes|min|minuten|minuti|minuta|minuty|minuto|minutos)(?![\\p{L}\\p{N}])',
     'iu'
