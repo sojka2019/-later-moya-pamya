@@ -2605,7 +2605,12 @@ const relativeTimeMatch = text.match(
   )
 );
 
-    alert('ТЕКСТ: ' + text + '\nЗБІГ: ' + JSON.stringify(relativeTimeMatch));
+ alert(
+   'ЧИСЛО 15: ' + amounts['15'] +
+   '\nШАБЛОН МІСТИТЬ 15: ' + amountPattern.includes('15') +
+   '\nПРЯМИЙ ТЕСТ: ' + /za\s+15\s+minut/i.test(text) +
+   '\nЗБІГ: ' + JSON.stringify(relativeTimeMatch)
+ );
   
  if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
