@@ -5190,7 +5190,7 @@ const dayPeriods = [
       String(date.getMinutes()).padStart(2, '0')
     : '';
  
-  text = text.trim().replace(/^to\s+/i, '');
+  text = text.trim().replace(/^(?:to\s+|daran,\s*)/i, '');
 
   return {
     text: text.trim(),
