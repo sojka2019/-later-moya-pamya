@@ -4820,10 +4820,15 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       timeMatch = null;
     }
 
-      if (timeMatch && !timeMatch[3]) {
-      hour = hourWords[timeMatch[1].toLowerCase()];
+    if (timeMatch && !timeMatch[3]) {
+      hour = /^\d+$/.test(timeMatch[1])
+        ? Number(timeMatch[1])
+        : hourWords[timeMatch[1].toLowerCase()];
+
       minute = timeMatch[2]
-        ? minuteWords[timeMatch[2].toLowerCase()]
+        ? (/^\d+$/.test(timeMatch[2])
+            ? Number(timeMatch[2])
+            : minuteWords[timeMatch[2].toLowerCase()])
         : 0;
 
   // Італійське "e mezza" — половина години
