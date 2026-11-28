@@ -2164,10 +2164,27 @@ window.openReminderNote = function(noteId) {
     openModal(note);
   }
 };
-  $('quickAdd').onclick=()=>{
+ $('quickAdd').onclick=()=>{
   const input=$('quickInput');
   const result=parseVoiceReminder(input.value);
   if(!input.value.trim())return;
+
+  if (result.date && new Date(result.date) <= new Date()) {
+    const messages = {
+      uk: 'Цей час уже минув. Вибери майбутній час.',
+      ru: 'Это время уже прошло. Выбери будущее время.',
+      de: 'Diese Zeit ist bereits vorbei. Wähle eine zukünftige Zeit.',
+      en: 'This time has already passed. Choose a future time.',
+      fr: 'Cette heure est déjà passée. Choisis une heure future.',
+      it: 'Questo orario è già passato. Scegli un orario futuro.',
+      pl: 'Ten czas już minął. Wybierz przyszły termin.',
+      es: 'Esta hora ya ha pasado. Elige una hora futura.'
+    };
+
+    alert(messages[appLanguage] || messages.uk);
+    return;
+  }
+
   add(result.text,'Автоматично',result.date);
   input.value='';
 };
@@ -2182,6 +2199,22 @@ $('saveNote').onclick=()=>{
   const category=$('noteCategory').value;
   const date=$('noteDate').value;
 
+  if (date && new Date(date) <= new Date()) {
+  const pastTimeMessages = {
+    uk: 'Цей час уже минув. Вибери майбутній час.',
+    ru: 'Это время уже прошло. Выбери будущее время.',
+    de: 'Diese Zeit ist bereits vorbei. Wähle eine zukünftige Zeit.',
+    en: 'This time has already passed. Choose a future time.',
+    fr: 'Cette heure est déjà passée. Choisis une heure future.',
+    it: 'Questo orario è già passato. Scegli un orario futuro.',
+    pl: 'Ten czas już minął. Wybierz przyszły termin.',
+    es: 'Esta hora ya ha pasado. Elige una hora futura.'
+  };
+
+  alert(pastTimeMessages[appLanguage] || pastTimeMessages.uk);
+  return;
+}
+  
   if(editingId){
     const n=notes.find(n=>n.id===editingId);
     if(n){
@@ -2605,12 +2638,6 @@ const relativeTimeMatch = text.match(
 )
 );
 
- alert(
-   'ЧИСЛО 15: ' + amounts['15'] +
-   '\nШАБЛОН МІСТИТЬ 15: ' + amountPattern.includes('15') +
-   '\nПРЯМИЙ ТЕСТ: ' + /za\s+15\s+minut/i.test(text) +
-   '\nЗБІГ: ' + JSON.stringify(relativeTimeMatch)
- );
   
  if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
@@ -5270,6 +5297,22 @@ $('voiceStatus').textContent =
   console.log('Мікрофон розпізнав:', spokenText);
   const result = parseVoiceReminder(spokenText);
  
+  if (result.date && new Date(result.date) <= new Date()) {
+  const messages = {
+    uk: 'Цей час уже минув. Скажи або вибери майбутній час.',
+    ru: 'Это время уже прошло. Назови или выбери будущее время.',
+    de: 'Diese Zeit ist bereits vorbei. Nenne oder wähle eine zukünftige Zeit.',
+    en: 'This time has already passed. Say or choose a future time.',
+    fr: 'Cette heure est déjà passée. Indique ou choisis une heure future.',
+    it: 'Questo orario è già passato. Indica o scegli un orario futuro.',
+    pl: 'Ten czas już minął. Podaj lub wybierz przyszły termin.',
+    es: 'Esta hora ya ha pasado. Di o elige una hora futura.'
+  };
+
+  alert(messages[appLanguage] || messages.uk);
+  return;
+}
+  
   $('noteText').value = result.text;
   $('noteCategory').value = categoryFor(result.text);
   $('noteDate').value = result.date || '';
