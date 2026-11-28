@@ -5302,10 +5302,7 @@ $('voiceStatus').textContent =
   console.log('Мікрофон розпізнав:', spokenText);
   const result = parseVoiceReminder(spokenText);
  
-  alert('Дата: ' + result.date +
-      '\nРозпізнана дата: ' + new Date(result.date).toString() +
-      '\nЗараз: ' + new Date().toString() +
-      '\nПорівняння: ' + (new Date(result.date) <= new Date()));
+  $('voiceStatus').textContent = 'ДІАГНОСТИКА: ' + result.date;
   
   if (result.date && new Date(result.date) <= new Date()) {
   const messages = {
