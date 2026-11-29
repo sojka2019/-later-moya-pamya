@@ -272,14 +272,70 @@ jobs:
                     document.getElementById('noteDate').value = parsed.date || '';
 
                     window.editingId = null;
-                    document.getElementById('modalTitle').textContent = 'Перевір голосове нагадування';
+
+                    const lang = getAppLanguage();
+
+                    const voiceTexts = {
+                      uk: {
+                        title: 'Перевір голосове нагадування',
+                        recognized: 'Розпізнано: ',
+                        date: ' · Дата: ',
+                        askDate: ' · Укажи дату й час, якщо вони потрібні.'
+                      },
+                      ru: {
+                        title: 'Проверь голосовое напоминание',
+                        recognized: 'Распознано: ',
+                        date: ' · Дата: ',
+                        askDate: ' · Укажи дату и время, если они нужны.'
+                      },
+                      en: {
+                        title: 'Review voice reminder',
+                        recognized: 'Recognized: ',
+                        date: ' · Date: ',
+                        askDate: ' · Set a date and time if needed.'
+                      },
+                      de: {
+                        title: 'Spracherinnerung überprüfen',
+                        recognized: 'Erkannt: ',
+                        date: ' · Datum: ',
+                        askDate: ' · Lege bei Bedarf Datum und Uhrzeit fest.'
+                      },
+                      fr: {
+                        title: 'Vérifier le rappel vocal',
+                        recognized: 'Reconnu : ',
+                        date: ' · Date : ',
+                        askDate: ' · Indique une date et une heure si nécessaire.'
+                      },
+                      it: {
+                        title: 'Controlla il promemoria vocale',
+                        recognized: 'Riconosciuto: ',
+                        date: ' · Data: ',
+                        askDate: ' · Imposta data e ora se necessario.'
+                      },
+                      pl: {
+                        title: 'Sprawdź przypomnienie głosowe',
+                        recognized: 'Rozpoznano: ',
+                        date: ' · Data: ',
+                        askDate: ' · Ustaw datę i godzinę, jeśli są potrzebne.'
+                      },
+                      es: {
+                        title: 'Revisar recordatorio de voz',
+                        recognized: 'Reconocido: ',
+                        date: ' · Fecha: ',
+                        askDate: ' · Indica la fecha y la hora si es necesario.'
+                      }
+                    };
+
+                    const voiceText = voiceTexts[lang] || voiceTexts.uk;
+
+                    document.getElementById('modalTitle').textContent = voiceText.title;
                     document.getElementById('modal').classList.add('open');
 
                     if (voiceStatus) {
-                      voiceStatus.textContent = 'Розпізнано: ' + parsed.text +
+                      voiceStatus.textContent = voiceText.recognized + parsed.text +
                         (parsed.hasDate
-                          ? ' · Дата: ' + new Date(parsed.date).toLocaleString('uk-UA')
-                          : ' · Укажи дату й час, якщо вони потрібні.');
+                          ? voiceText.date + new Date(parsed.date).toLocaleString()
+                          : voiceText.askDate);
                     }
                   }
                 } catch (error) {
