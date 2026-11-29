@@ -4590,7 +4590,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 30]
+        getTime: m => [ukHours[m[1].toLowerCase()] - 1, 30]
       },
       {
         regex: new RegExp(
@@ -4636,7 +4636,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
       if (match) {
         [hour, minute] = pattern.getTime(match);
         timeMatch = match;
-        console.log("УКРАЇНСЬКИЙ РОЗМОВНИЙ ЧАС:", match[0], hour, minute);
+        console.log("УКРАЇНСЬКИЙ РОЗМОВНИЙ ЧАС:", match[0], hour, minute, ukHours[match[1].toLowerCase()]);
         break;
       }
     }
