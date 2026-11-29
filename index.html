@@ -4282,7 +4282,7 @@ if (numericDateMatch) {
   };
 
   const periodPattern =
- '(?:ранку|вранці|вдень|утра|утром|дня|днем|днём|до\\s+обіду|обідом|обіді|після\\s+обіду|пополудні|после\\s+обеда|вечора|вечір|вечер|вечера|увечері|ввечері|вечором|вечером|ночі|ночи|ночью|опівночі|am\\s+Morgen|am\\s+Vormittag|am\\s+Nachmittag|am\\s+Abend|in\\s+der\\s+Nacht|morgens|vormittags|mittags|nachmittags|abends|nachts|a\\.?\\s*m\\.?|p\\.?\\s*m\\.?|in\\s+the\\s+morning|in\\s+the\\s+afternoon|in\\s+the\\s+evening|at\\s+night|in\\s+the\\s+night|le\\s+matin|du\\s+matin|l’après-midi|l(?:’|\\x27)après-midi|le\\s+soir|du\\s+soir|de\\s+soir|la\\s+nuit|di\\s+mattina|del\\s+mattino|di\\s+pomeriggio|di\\s+sera|di\\s+notte|rano|po\\s+południu|wieczorem|w\\s+nocy|por\\s+la\\s+mañana|por\\s+la\\s+tarde|por\\s+la\\s+noche|de\\s+noche|de\\s+la\\s+tarde|de\\s+la\\s+mañana|de\\s+la\\s+noche)';
+ '(?:ранку|вранці|зранку|уранці|вдень|утра|утром|дня|днем|днём|до\\s+обіду|обідом|обіді|після\\s+обіду|пополудні|после\\s+обеда|вечора|вечір|вечер|вечера|увечері|ввечері|вечором|вечером|ночі|ночи|ночью|опівночі|am\\s+Morgen|am\\s+Vormittag|am\\s+Nachmittag|am\\s+Abend|in\\s+der\\s+Nacht|morgens|vormittags|mittags|nachmittags|abends|nachts|a\\.?\\s*m\\.?|p\\.?\\s*m\\.?|in\\s+the\\s+morning|in\\s+the\\s+afternoon|in\\s+the\\s+evening|at\\s+night|in\\s+the\\s+night|le\\s+matin|du\\s+matin|l’après-midi|l(?:’|\\x27)après-midi|le\\s+soir|du\\s+soir|de\\s+soir|la\\s+nuit|di\\s+mattina|del\\s+mattino|di\\s+pomeriggio|di\\s+sera|di\\s+notte|rano|po\\s+południu|wieczorem|w\\s+nocy|por\\s+la\\s+mañana|por\\s+la\\s+tarde|por\\s+la\\s+noche|de\\s+noche|de\\s+la\\s+tarde|de\\s+la\\s+mañana|de\\s+la\\s+noche)';
   const escapeRegex = word =>
     word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -4549,7 +4549,98 @@ if (ukrainianWithoutMatch && !timeMatch) {
   timeMatch = ukrainianWithoutMatch;
 }
   
-  
+  // Українські розмовні конструкції часу:
+  // пів на восьму, чверть на дев'яту,
+  // за п'ять хвилин восьма, п'ять по восьмій,
+  // без десяти восьма, десять хвилин до восьмої
+
+  if (!timeMatch) {
+    const ukMinute =
+      "(5|10|15|20|п’ять|п'ять|пяти|п'яти|десять|десяти|п’ятнадцять|п'ятнадцять|п’ятнадцяти|п'ятнадцяти|двадцять)";
+
+    const ukHour =
+      "(першої|перша|першу|першій|першої|другої|друга|другу|другій|третьої|третя|третю|третій|четвертої|четверта|четверту|четвертій|п’ятої|п'ятої|п’ята|п'ята|п’яту|п'яту|п’ятій|п'ятій|шостої|шоста|шосту|шостій|сьомої|сьома|сьому|сьомій|восьмої|восьма|восьму|восьмій|дев’ятої|дев'ятої|дев’ята|дев'ята|дев’яту|дев'яту|дев’ятій|дев'ятій|десятої|десята|десяту|десятій|одинадцятої|одинадцята|одинадцяту|одинадцятій|дванадцятої|дванадцята|дванадцяту|дванадцятій)";
+
+    const ukHours = {
+      першої: 1, перша: 1, першу: 1, першій: 1,
+      другої: 2, друга: 2, другу: 2, другій: 2,
+      третьої: 3, третя: 3, третю: 3, третій: 3,
+      четвертої: 4, четверта: 4, четверту: 4, четвертій: 4,
+      "п’ятої": 5, "п'ятої": 5, "п’ята": 5, "п'ята": 5,
+      "п’яту": 5, "п'яту": 5, "п’ятій": 5, "п'ятій": 5,
+      шостої: 6, шоста: 6, шосту: 6, шостій: 6,
+      сьомої: 7, сьома: 7, сьому: 7, сьомій: 7,
+      восьмої: 8, восьма: 8, восьму: 8, восьмій: 8,
+      "дев’ятої": 9, "дев'ятої": 9, "дев’ята": 9, "дев'ята": 9,
+      "дев’яту": 9, "дев'яту": 9, "дев’ятій": 9, "дев'ятій": 9,
+      десятої: 10, десята: 10, десяту: 10, десятій: 10,
+      одинадцятої: 11, одинадцята: 11, одинадцяту: 11, одинадцятій: 11,
+      дванадцятої: 12, дванадцята: 12, дванадцяту: 12, дванадцятій: 12
+    };
+
+    const ukMinutes = {
+      "5": 5, "п’ять": 5, "п'ять": 5, пяти: 5, "п'яти": 5,
+      "10": 10, десять: 10, десяти: 10,
+      "15": 15, "п’ятнадцять": 15, "п'ятнадцять": 15, "п’ятнадцяти": 15, "п'ятнадцяти": 15,
+      "20": 20, двадцять: 20
+    };
+
+    const ukPatterns = [
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 30]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?чверть\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, ukMinutes[m[1].toLowerCase()]]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [ukHours[m[2].toLowerCase()], ukMinutes[m[1].toLowerCase()]]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])за\\s+" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+      },
+      {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])без\\s+" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+      }
+    ];
+
+    for (const pattern of ukPatterns) {
+      const match = text.match(pattern.regex);
+
+      if (match) {
+        [hour, minute] = pattern.getTime(match);
+        timeMatch = match;
+        console.log("УКРАЇНСЬКИЙ РОЗМОВНИЙ ЧАС:", match[0], hour, minute);
+        break;
+      }
+    }
+  }
   
   const colloquialPastMatch = text.match(
   /(?<![\p{L}\p{N}])(5|10|15|20|п’ять|п'ять|пять|десять|десят|п’ятнадцять|п'ятнадцять|пятнадцать|двадцять|двадцать)\s+по\s+(1[0-2]|[1-9]|першій|другій|третій|четвертій|п’ятій|п'ятій|шостій|сьомій|восьмій|дев’ятій|дев'ятій|десятій|одинадцятій|дванадцятій|первой|второй|третьей|четвертой|четвёртой|пятой|шестой|седьмой|восьмой|девятой|десятой|одиннадцатой|двенадцатой)(?![\p{L}\p{N}])/iu
@@ -4912,17 +5003,28 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       /^(?:(?:in the )?afternoon|(?:in the )?evening)$/iu.test(period) && hour < 12
     ) {
       if (hour < 12) hour += 12;
-    } else if (
-      /^a\.?\s*m\.?$/iu.test(period) ||
-      /^in the morning$/iu.test(period)
-    ) {
-      if (hour === 12) hour = 0;
-    }
+   } else if (
+  /^a\.?\s*m\.?$/iu.test(period) ||
+ [
+  'in the morning',
+  'ранку', 'вранці',
+  'утра', 'утром',
+  'до обіду',
+  'am morgen', 'am vormittag',
+  'morgens', 'vormittags',
+  'le matin', 'du matin',
+  'di mattina', 'del mattino',
+  'rano',
+  'por la mañana', 'de la mañana'
+].includes(period)
+) {
+  if (hour >= 12) hour -= 12;
+}
     
     if (
 [
   // Українська
-  'дня', 'днем', 'днём',
+  'вдень', 'дня', 'днем', 'днём',
   'після обіду', 'пополудні', 'обідом', 'обіді',
   'вечора', 'вечір', 'увечері', 'ввечері', 'вечором',
 
@@ -4930,7 +5032,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   'после обеда', 'вечер', 'вечера', 'вечером',
  
   // Німецька
-  'nachmittags', 'abends',
+  'mittags', 'nachmittags', 'abends',
   'am nachmittag', 'am abend',
 
   
