@@ -248,6 +248,25 @@ jobs:
                   if (quickInput && quickAdd) {
                     const parsed = window.parseVoiceReminder(spokenText);
 
+                    if (parsed.date && new Date(parsed.date).getTime() <= Date.now()) {
+                      const messages = {
+                        uk: 'Цей час уже минув. Скажи або вибери майбутній час.',
+                        ru: 'Это время уже прошло. Назови или выбери будущее время.',
+                        de: 'Diese Zeit ist bereits vorbei. Nenne oder wähle eine zukünftige Zeit.',
+                        en: 'This time has already passed. Say or choose a future time.',
+                        fr: 'Cette heure est déjà passée. Indique ou choisis une heure future.',
+                        it: 'Questo orario è già passato. Indica o scegli un orario futuro.',
+                        pl: 'Ten czas już minął. Podaj lub wybierz przyszły termin.',
+                        es: 'Esta hora ya ha pasado. Di o elige una hora futura.'
+                      };
+
+                      if (voiceStatus) {
+                        voiceStatus.textContent = messages[getAppLanguage()] || messages.uk;
+                      }
+
+                      return;
+                    }
+
                     document.getElementById('noteText').value = parsed.text;
                     document.getElementById('noteCategory').value = window.categoryFor(parsed.text);
                     document.getElementById('noteDate').value = parsed.date || '';
