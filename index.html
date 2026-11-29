@@ -5297,13 +5297,8 @@ $('voiceStatus').textContent =
   }
   const spokenText = e.results[0][0].transcript;
   
-  alert('Телефон розпізнав: ' + spokenText);
- 
-  console.log('Мікрофон розпізнав:', spokenText);
   const result = parseVoiceReminder(spokenText);
  
-  $('voiceStatus').textContent = 'ДІАГНОСТИКА: ' + result.date;
-  
   if (result.date && new Date(result.date) <= new Date()) {
   const messages = {
     uk: 'Цей час уже минув. Скажи або вибери майбутній час.',
