@@ -182,7 +182,46 @@ jobs:
             const micTitle = document.getElementById('micTitle');
             const micHint = document.getElementById('micHint');
             const voiceStatus = document.getElementById('voiceStatus');
-           
+            const initialMicTexts = {
+              uk: {
+                title: 'Запам’ятати голосом',
+                hint: 'Натисни та продиктуй думку'
+              },
+              ru: {
+                title: 'Запомнить голосом',
+                hint: 'Нажми и продиктуй напоминание'
+              },
+              en: {
+                title: 'Remember by voice',
+                hint: 'Tap and dictate your reminder'
+              },
+              de: {
+                title: 'Per Sprache merken',
+                hint: 'Tippe und sprich deine Erinnerung'
+              },
+              fr: {
+                title: 'Mémoriser par la voix',
+                hint: 'Appuie et dicte ton rappel'
+              },
+              it: {
+                title: 'Ricorda con la voce',
+                hint: 'Tocca e detta il tuo promemoria'
+              },
+              pl: {
+                title: 'Zapamiętaj głosowo',
+                hint: 'Naciśnij i podyktuj przypomnienie'
+              },
+              es: {
+                title: 'Recordar por voz',
+                hint: 'Pulsa y dicta tu recordatorio'
+              }
+            };
+
+            const initialMicText =
+              initialMicTexts[getAppLanguage()] || initialMicTexts.uk;
+
+            if (micTitle) micTitle.textContent = initialMicText.title;
+            if (micHint) micHint.textContent = initialMicText.hint;
             const micStage = document.querySelector('.mic-stage');
 
             function setMicListening(isListening) {
@@ -195,22 +234,118 @@ jobs:
                 micBtn.classList.toggle('listening', isListening);
               }
             }
-            if (micBtn) {
+             if (micBtn) {
               micBtn.onclick = async () => {
+                let lang = getAppLanguage();
+                let micText = {
+                  title: micTitle?.textContent || '',
+                  idleHint: micHint?.textContent || ''
+                };
+
                 try {
-                  if (voiceStatus) voiceStatus.textContent = 'Перевіряю доступ до мікрофона…';
+                  lang = getAppLanguage();
+
+                  const micTexts = {
+                    uk: {
+                      checking: 'Перевіряю доступ до мікрофона…',
+                      permission: 'Дозволь доступ до мікрофона в налаштуваннях Android.',
+                      unavailable: 'На телефоні недоступне розпізнавання голосу. Перевір сервіс голосового введення Google.',
+                      listening: 'Слухаю тебе…',
+                      hint: 'Скажи думку у вікні розпізнавання голосу',
+                      title: 'Запам’ятати голосом',
+                      idleHint: 'Натисни та продиктуй думку'
+                    },
+                    en: {
+                      checking: 'Checking microphone access…',
+                      permission: 'Allow microphone access in Android settings.',
+                      unavailable: 'Voice recognition is unavailable. Check the Google voice input service.',
+                      listening: 'Listening…',
+                      hint: 'Speak in the voice recognition window',
+                      title: 'Remember by voice',
+                      idleHint: 'Tap and dictate your reminder'
+                    },
+                    ru: {
+                      checking: 'Проверяю доступ к микрофону…',
+                      permission: 'Разреши доступ к микрофону в настройках Android.',
+                      unavailable: 'Распознавание речи недоступно. Проверь сервис голосового ввода Google.',
+                      listening: 'Слушаю тебя…',
+                      hint: 'Произнеси фразу в окне распознавания речи',
+                      title: 'Запомнить голосом',
+                      idleHint: 'Нажми и продиктуй напоминание'
+                    },
+                    de: {
+                      checking: 'Mikrofonzugriff wird geprüft…',
+                      permission: 'Erlaube den Mikrofonzugriff in den Android-Einstellungen.',
+                      unavailable: 'Spracherkennung ist nicht verfügbar. Prüfe den Google-Spracheingabedienst.',
+                      listening: 'Ich höre zu…',
+                      hint: 'Sprich im Fenster für die Spracherkennung',
+                      title: 'Per Sprache merken',
+                      idleHint: 'Tippe und sprich deine Erinnerung'
+                    },
+                    fr: {
+                      checking: 'Vérification de l’accès au microphone…',
+                      permission: 'Autorise l’accès au microphone dans les paramètres Android.',
+                      unavailable: 'La reconnaissance vocale est indisponible. Vérifie le service de saisie vocale Google.',
+                      listening: 'Je t’écoute…',
+                      hint: 'Parle dans la fenêtre de reconnaissance vocale',
+                      title: 'Mémoriser par la voix',
+                      idleHint: 'Appuie et dicte ton rappel'
+                    },
+                    it: {
+                      checking: 'Verifica dell’accesso al microfono…',
+                      permission: 'Consenti l’accesso al microfono nelle impostazioni Android.',
+                      unavailable: 'Il riconoscimento vocale non è disponibile. Controlla il servizio di digitazione vocale Google.',
+                      listening: 'Ti ascolto…',
+                      hint: 'Parla nella finestra di riconoscimento vocale',
+                      title: 'Ricorda con la voce',
+                      idleHint: 'Tocca e detta il tuo promemoria'
+                    },
+                    pl: {
+                      checking: 'Sprawdzanie dostępu do mikrofonu…',
+                      permission: 'Zezwól na dostęp do mikrofonu w ustawieniach Androida.',
+                      unavailable: 'Rozpoznawanie mowy jest niedostępne. Sprawdź usługę wprowadzania głosowego Google.',
+                      listening: 'Słucham…',
+                      hint: 'Mów w oknie rozpoznawania mowy',
+                      title: 'Zapamiętaj głosowo',
+                      idleHint: 'Naciśnij i podyktuj przypomnienie'
+                    },
+                    es: {
+                      checking: 'Comprobando el acceso al micrófono…',
+                      permission: 'Permite el acceso al micrófono en los ajustes de Android.',
+                      unavailable: 'El reconocimiento de voz no está disponible. Comprueba el servicio de escritura por voz de Google.',
+                      listening: 'Te escucho…',
+                      hint: 'Habla en la ventana de reconocimiento de voz',
+                      title: 'Recordar por voz',
+                      idleHint: 'Pulsa y dicta tu recordatorio'
+                    }
+                  };
+
+                  micText = micTexts[lang] || micTexts.uk;
+
+                  if (voiceStatus) {
+                    voiceStatus.textContent = micText.checking;
+                  }
+
                   const permission = await SpeechRecognition.requestPermissions();
+
                   if (permission.speechRecognition !== 'granted') {
-                    if (voiceStatus) voiceStatus.textContent = 'Дозволь доступ до мікрофона в налаштуваннях Android.';
+                    if (voiceStatus) {
+                      voiceStatus.textContent = micText.permission;
+                    }
                     return;
                   }
+
                   const availability = await SpeechRecognition.available();
+
                   if (!availability.available) {
-                    if (voiceStatus) voiceStatus.textContent = 'На телефоні недоступне розпізнавання голосу. Перевір сервіс голосового введення Google.';
+                    if (voiceStatus) {
+                      voiceStatus.textContent = micText.unavailable;
+                    }
                     return;
                   }
-                  if (micTitle) micTitle.textContent = 'Слухаю тебе…';
-                  if (micHint) micHint.textContent = 'Скажи думку у вікні розпізнавання голосу';
+
+                  if (micTitle) micTitle.textContent = micText.listening;
+                  if (micHint) micHint.textContent = micText.hint;
                   if (voiceStatus) voiceStatus.textContent = '';
 
                   let result;
@@ -229,18 +364,38 @@ jobs:
                       es: 'es-ES'
                     })[getAppLanguage()] || 'uk-UA',
                     maxResults: 5,
-                    prompt: 'Скажіть, що потрібно запам’ятати',
+                    prompt: ({
+                      uk: 'Скажіть, що потрібно запам’ятати',
+                      ru: 'Скажите, что нужно запомнить',
+                      en: 'Say what you want to remember',
+                      de: 'Sage, woran du dich erinnern möchtest',
+                      fr: 'Dis ce que tu veux retenir',
+                      it: 'Di’ cosa vuoi ricordare',
+                      pl: 'Powiedz, co chcesz zapamiętać',
+                      es: 'Di lo que quieres recordar'
+                    })[lang] || 'Скажіть, що потрібно запам’ятати',
                     popup: false,
                     partialResults: false
                   });
 
-                    window.logAppAnalytics('voice_used');
+                  window.logAppAnalytics('voice_used');
 
                   const spokenText = String(result?.matches?.[0] || '').trim();
                   
                   
                   if (!spokenText) {
-                    if (voiceStatus) voiceStatus.textContent = 'Не вдалося розпізнати слова. Спробуй ще раз або введи текст.';
+                    if (voiceStatus) {
+                      voiceStatus.textContent = ({
+                        uk: 'Не вдалося розпізнати слова. Спробуй ще раз або введи текст.',
+                        ru: 'Не удалось распознать слова. Попробуй ещё раз или введи текст.',
+                        en: 'Could not recognize speech. Try again or enter text.',
+                        de: 'Sprache konnte nicht erkannt werden. Versuche es erneut oder gib Text ein.',
+                        fr: 'Impossible de reconnaître les mots. Réessaie ou saisis du texte.',
+                        it: 'Impossibile riconoscere le parole. Riprova o inserisci il testo.',
+                        pl: 'Nie udało się rozpoznać słów. Spróbuj ponownie lub wpisz tekst.',
+                        es: 'No se pudieron reconocer las palabras. Inténtalo de nuevo o escribe el texto.'
+                      })[lang] || 'Не вдалося розпізнати слова. Спробуй ще раз або введи текст.';
+                    }
                     return;
                   }
                   const quickInput = document.getElementById('quickInput');
@@ -343,7 +498,16 @@ jobs:
 
                   if (/no match/i.test(errorMessage)) {
                     if (voiceStatus) {
-                      voiceStatus.textContent = 'Слів не розпізнано. Спробуй ще раз.';
+                      voiceStatus.textContent = ({
+                        uk: 'Слів не розпізнано. Спробуй ще раз.',
+                        ru: 'Слова не распознаны. Попробуй ещё раз.',
+                        en: 'No speech was recognized. Please try again.',
+                        de: 'Keine Sprache erkannt. Bitte versuche es erneut.',
+                        fr: 'Aucune parole reconnue. Réessaie.',
+                        it: 'Nessuna parola riconosciuta. Riprova.',
+                        pl: 'Nie rozpoznano mowy. Spróbuj ponownie.',
+                        es: 'No se reconoció ninguna palabra. Inténtalo de nuevo.'
+                      })[lang] || 'Слів не розпізнано. Спробуй ще раз.';
                     }
                   } else {
                     alert(
@@ -356,14 +520,25 @@ jobs:
 
                     console.error('Native speech recognition error:', error);
 
-                    if (voiceStatus) {
-                      voiceStatus.textContent = 'Помилка: ' + errorMessage;
+                     if (voiceStatus) {
+                      const errorLabels = {
+                        uk: 'Помилка: ',
+                        ru: 'Ошибка: ',
+                        en: 'Error: ',
+                        de: 'Fehler: ',
+                        fr: 'Erreur : ',
+                        it: 'Errore: ',
+                        pl: 'Błąd: ',
+                        es: 'Error: '
+                      };
+
+                      voiceStatus.textContent = (errorLabels[lang] || errorLabels.uk) + errorMessage;
                     }
                   }
                 } finally {
                   setMicListening(false);
-                  if (micTitle) micTitle.textContent = 'Запам’ятати голосом';
-                  if (micHint) micHint.textContent = 'Натисни та продиктуй думку';
+                  if (micTitle) micTitle.textContent = micText.title;
+                  if (micHint) micHint.textContent = micText.idleHint;
                 }
               };
             }
