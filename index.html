@@ -5425,7 +5425,8 @@ $('voiceStatus').textContent =
   const spokenText = e.results[0][0].transcript;
   
   const result = parseVoiceReminder(spokenText);
- 
+  console.log('ПЕРЕВІРКА VOICE:', result);
+  
   if (result.date && new Date(result.date) <= new Date()) {
   if (result.hasExplicitDate) {
     const messages = {
