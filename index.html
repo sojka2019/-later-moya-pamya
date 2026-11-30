@@ -4305,7 +4305,24 @@ if (numericDateMatch) {
   };
 
   const periodPattern =
- '(?:ранку|вранці|зранку|уранці|вдень|утра|утром|дня|днем|днём|до\\s+обіду|обідом|обіді|після\\s+обіду|пополудні|после\\s+обеда|вечора|вечір|вечер|вечера|увечері|ввечері|вечором|вечером|ночі|ночи|ночью|опівночі|am\\s+Morgen|am\\s+Vormittag|am\\s+Nachmittag|am\\s+Abend|in\\s+der\\s+Nacht|morgens|vormittags|mittags|nachmittags|abends|nachts|a\\.?\\s*m\\.?|p\\.?\\s*m\\.?|in\\s+the\\s+morning|in\\s+the\\s+afternoon|in\\s+the\\s+evening|at\\s+night|in\\s+the\\s+night|le\\s+matin|du\\s+matin|l’après-midi|l(?:’|\\x27)après-midi|le\\s+soir|du\\s+soir|de\\s+soir|la\\s+nuit|di\\s+mattina|del\\s+mattino|di\\s+pomeriggio|di\\s+sera|di\\s+notte|rano|po\\s+południu|wieczorem|w\\s+nocy|por\\s+la\\s+mañana|por\\s+la\\s+tarde|por\\s+la\\s+noche|de\\s+noche|de\\s+la\\s+tarde|de\\s+la\\s+mañana|de\\s+la\\s+noche)';
+   '(?:' +
+  // Українська
+  'до\\s+обіду|після\\s+обіду|після\\s+обіда|пополудні|ранку|вранці|зранку|уранці|вдень|дня|днем|днём|вечора|вечір|увечері|ввечері|вечором|ночі|вночі|уночі|в\\s+ночі|опівночі|опівдні|обід|обідом|обіді|' +
+  // Російська
+  'до\\s+обеда|после\\s+обеда|с\\s+утра|утра|утром|днем|днём|вечер|вечера|вечером|ночи|ночью|полночь|полуночи|полуночью|обед|обедом|обеде|полдень|' +
+  // Англійська
+  'in\\s+the\\s+morning|in\\s+the\\s+afternoon|in\\s+the\\s+evening|in\\s+the\\s+night|at\\s+night|before\\s+noon|a\\.?\\s*m\\.?|p\\.?\\s*m\\.?|morning|afternoon|evening|night|noon|midday|' +
+  // Німецька
+  'am\\s+Morgen|am\\s+Vormittag|am\\s+Nachmittag|am\\s+Abend|in\\s+der\\s+Nacht|vor\\s+Mittag|nach\\s+dem\\s+Mittagessen|nach\\s+dem\\s+Mittag|morgen\\s+früh|morgen\\s+frueh|morgens|vormittags|mittags|nachmittags|abends|nachts|abend|mittag|' +
+  // Французька
+  'dans\\s+la\\s+matinée|après\\s+le\\s+déjeuner|avant\\s+midi|l(?:’|\\x27)après-midi|après-midi|le\\s+matin|du\\s+matin|le\\s+soir|du\\s+soir|de\\s+soir|la\\s+nuit|de\\s+nuit|matin|soir|midi|' +
+  // Італійська
+  'prima\\s+di\\s+mezzogiorno|nel\\s+pomeriggio|di\\s+mattina|del\\s+mattino|di\\s+pomeriggio|di\\s+sera|di\\s+notte|dopo\\s+pranzo|mattina|pomeriggio|mezzogiorno|sera|notte|' +
+  // Польська
+  'przed\\s+południem|po\\s+południu|w\\s+nocy|rano|południe|wieczorem|nocą|' +
+  // Іспанська
+  'antes\\s+del\\s+mediodía|antes\\s+del\\s+mediodia|por\\s+la\\s+mañana|de\\s+la\\s+mañana|por\\s+la\\s+tarde|de\\s+la\\s+tarde|por\\s+la\\s+noche|de\\s+la\\s+noche|después\\s+del\\s+almuerzo|mediodía|mediodia|tarde|noche|de\\s+noche' +
+  ')';
   const escapeRegex = word =>
     word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -4327,13 +4344,13 @@ if (numericDateMatch) {
     // Англійський розмовний час: half past, quarter past, ten to тощо
   if (!timeMatch) {
     const englishTimeMatch = text.match(
-      /(?<![\p{L}\p{N}])(?:(five and a half|twenty-five|twenty five|a quarter|fifteen|quarter|thirty|twenty|half|five|ten)\s+(past|to)\s+(one|two|three|four|tour|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}))(?![\p{L}\p{N}])/iu
+      /(?<![\p{L}\p{N}])(?:(five and a half|twenty-five|twenty five|a quarter|fifteen|quarter|thirty|twenty|half|five|ten)\s+(past|to)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}))(?![\p{L}\p{N}])/iu
     );
 
    
     if (englishTimeMatch) {
       const englishHours = {
-        one: 1, two: 2, three: 3, four: 4, tour: 4,
+        one: 1, two: 2, three: 3, four: 4,
         five: 5, six: 6, seven: 7, eight: 8,
         nine: 9, ten: 10, eleven: 11, twelve: 12
       };
@@ -4579,9 +4596,9 @@ if (ukrainianWithoutMatch && !timeMatch) {
 
   if (!timeMatch) {
     const ukMinute =
-      "(35|55|25|30|40|45|50|5|10|15|20|тридцять\\s+п’ять|тридцять\\s+п'ять|п’ятдесят\\s+п’ять|п'ятдесят\\s+п'ять|двадцять\\s+п’ять|двадцять\\s+п'ять|сорок\\s+п’ять|сорок\\s+п'ять|п’ять|п'ять|пяти|п'яти|десять|десяти|п’ятнадцять|п'ятнадцять|п’ятнадцяти|п'ятнадцяти|двадцять|тридцять|сорок|п’ятдесят|п'ятдесят)";
+      "(35|55|25|30|40|45|50|5|10|15|20|тридцять\\s+п’ять|тридцять\\s+п'ять|п’ятдесят\\s+п’ять|п'ятдесят\\s+п'ять|двадцять\\s+п’ять|двадцять\\s+п'ять|сорок\\s+п’ять|сорок\\s+п'ять|п’ять|п'ять|пяти|п'яти|п’яти|десять|десяти|п’ятнадцять|п'ятнадцять|п’ятнадцяти|п'ятнадцяти|двадцять|тридцять|сорок|п’ятдесят|п'ятдесят)";
     const ukHour =
-      "(першої|перша|першу|першій|першої|другої|друга|другу|другій|третьої|третя|третю|третій|четвертої|четверта|четверту|четвертій|п’ятої|п'ятої|п’ята|п'ята|п’яту|п'яту|п’ятій|п'ятій|шостої|шоста|шосту|шостій|сьомої|сьома|сьому|сьомій|восьмої|восьма|восьму|восьмій|дев’ятої|дев'ятої|дев’ята|дев'ята|дев’яту|дев'яту|дев’ятій|дев'ятій|десятої|десята|десяту|десятій|одинадцятої|одинадцята|одинадцяту|одинадцятій|дванадцятої|дванадцята|дванадцяту|дванадцятій)";
+      "(перша|першу|першій|першої|другої|друга|другу|другій|третьої|третя|третю|третій|четвертої|четверта|четверту|четвертій|п’ятої|п'ятої|п’ята|п'ята|п’яту|п'яту|п’ятій|п'ятій|шостої|шоста|шосту|шостій|сьомої|сьома|сьому|сьомій|восьмої|восьма|восьму|восьмій|дев’ятої|дев'ятої|дев’ята|дев'ята|дев’яту|дев'яту|дев’ятій|дев'ятій|десятої|десята|десяту|десятій|одинадцятої|одинадцята|одинадцяту|одинадцятій|дванадцятої|дванадцята|дванадцяту|дванадцятій)";
 
     const ukHours = {
       першої: 1, перша: 1, першу: 1, першій: 1,
@@ -4601,7 +4618,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
     };
 
    const ukMinutes = {
-      "5": 5, "п’ять": 5, "п'ять": 5, пяти: 5, "п'яти": 5,
+      "5": 5, "п’ять": 5, "п'ять": 5, пяти: 5, "п'яти": 5, "п’яти": 5,
       "10": 10, десять: 10, десяти: 10,
       "15": 15, "п’ятнадцять": 15, "п'ятнадцять": 15,
       "п’ятнадцяти": 15, "п'ятнадцяти": 15,
@@ -4847,7 +4864,15 @@ const hoursTo = {
     }
   }
  // Не розпізнаємо числа як час, якщо перед ними вказано ціну
-const priceBeforeNumber = /(?:for|für)\s+(?:an?\s+)?(?:item|article|artikel)?\s*$/iu.test(text.slice(0, text.search(/\b2015\b/i) >= 0 ? text.search(/\b2015\b/i) : 0));
+const compactNumberForPriceCheck = text.match(
+  /(?<![\p{L}\p{N}])([01]\d|2[0-3])([0-5]\d)(?![\p{L}\p{N}])/u
+);
+
+const priceBeforeNumber = compactNumberForPriceCheck
+  ? /(?:for|für)\s+(?:an?\s+)?(?:item|article|artikel)?\s*$/iu.test(
+      text.slice(0, compactNumberForPriceCheck.index)
+    )
+  : false;
 
 // Не розпізнаємо числа, за якими йдуть назви валют
 if (!timeMatch && !priceBeforeNumber) {
@@ -4941,7 +4966,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       timeMatch = null;
     }
 
-    if (timeMatch && !timeMatch[3]) {
+    if (timeMatch) {
       hour = /^\d+$/.test(timeMatch[1])
         ? Number(timeMatch[1])
         : hourWords[timeMatch[1].toLowerCase()];
@@ -4985,7 +5010,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       // Іспанські хвилини: "y veinte", "y diez", "y cinco" тощо
       const spanishMinuteMatch = text
         .slice(timeMatch.index + timeMatch[0].length)
-        .match(/^\s+y\s+(cinco|diez|veinte|veinticinco|treinta|treinta y cinco|cuarenta|cuarenta y cinco|cincuenta|cincuenta y cinco)(?![\p{L}\p{N}])/iu);
+        .match(/^\s+y\s+(treinta y cinco|cuarenta y cinco|cincuenta y cinco|veinticinco|cinco|diez|quince|veinte|treinta|cuarenta|cincuenta)(?![\p{L}\p{N}])/iu);
 
       if (spanishMinuteMatch) {
         minute = minuteWords[spanishMinuteMatch[1].toLowerCase()];
@@ -5010,16 +5035,50 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     /(?<![\p{L}\p{N}])(?:о|об|на|в|у|o|um|at|à|alle|a\s+las|a\s+la)\s*(\d{1,2})[.\s]+\s*40\s+(?:п’ять|п'ять|пять|five|fünf|cinq|cinque|pięć|piec|cinco)(?![\p{L}\p{N}])/iu
   );
 
-  if (splitMinuteMatch) {
+ if (splitMinuteMatch && !timeMatch) {
     timeMatch = splitMinuteMatch;
     hour = Number(splitMinuteMatch[1]);
     minute = 45;
   }
  if (!relativeTimeMatch && timeMatch && Number.isFinite(hour) && !(friendActionContext && timeMatch[0].toLowerCase().includes('другу'))) {
-    const periodMatch = original.match(
-      new RegExp('(?<![\\p{L}\\p{N}])(?:' + periodPattern + ')(?![\\p{L}\\p{N}])', 'iu')
+   const periodRegex = new RegExp(
+      '(?<![\\p{L}\\p{N}])(?:' + periodPattern + ')(?![\\p{L}\\p{N}])',
+      'giu'
     );
-    const period = periodMatch ? periodMatch[0].toLowerCase() : '';
+
+    const timeRegex = new RegExp(
+      escapeRegex(timeMatch[0]),
+      'giu'
+    );
+
+    let nearestPeriod = '';
+    let nearestDistance = Infinity;
+
+    const timeOccurrences = [...original.matchAll(timeRegex)];
+    const periodOccurrences = [...original.matchAll(periodRegex)];
+
+    for (const timeOccurrence of timeOccurrences) {
+      const timeStart = timeOccurrence.index;
+      const timeEnd = timeStart + timeOccurrence[0].length;
+
+      for (const periodOccurrence of periodOccurrences) {
+        const periodStart = periodOccurrence.index;
+        const periodEnd = periodStart + periodOccurrence[0].length;
+
+        const distance = periodEnd <= timeStart
+          ? timeStart - periodEnd
+          : periodStart >= timeEnd
+            ? periodStart - timeEnd
+            : 0;
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestPeriod = periodOccurrence[0].toLowerCase();
+        }
+      }
+    }
+
+    const period = nearestDistance <= 40 ? nearestPeriod : '';
       console.log('ПЕРЕВІРКА ПЕРІОДУ:', {
       period,
       timeMatch: timeMatch[0],
@@ -5036,49 +5095,50 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
    } else if (
   /^a\.?\s*m\.?$/iu.test(period) ||
  [
-  'in the morning',
-  'ранку', 'вранці',
-  'утра', 'утром',
-  'до обіду',
-  'am morgen', 'am vormittag',
-  'morgens', 'vormittags',
-  'le matin', 'du matin',
-  'di mattina', 'del mattino',
+  'in the morning', 'morning', 'dans la matinée',
+  'ранку', 'вранці', 'зранку', 'уранці',
+  'утра', 'утром', 'с утра',
+  'до обіду', 'до обеда',
+  'am morgen', 'am vormittag', 'morgen früh', 'morgen frueh',
+  'vor mittag', 'vormittags',
+  'le matin', 'du matin', 'matin', 'avant midi',
+  'di mattina', 'del mattino', 'prima di mezzogiorno',
   'rano',
-  'por la mañana', 'de la mañana'
+  'por la mañana', 'de la mañana',
+  'before noon'
 ].includes(period)
 ) {
   if (hour >= 12) hour -= 12;
 }
     
-    if (
+ if (
 [
   // Українська
   'вдень', 'дня', 'днем', 'днём',
-  'після обіду', 'пополудні', 'обідом', 'обіді',
+  'після обіду', 'після обіда', 'пополудні', 'обідом', 'обіді',
   'вечора', 'вечір', 'увечері', 'ввечері', 'вечором',
 
   // Російська
-  'после обеда', 'вечер', 'вечера', 'вечером',
- 
+  'днем', 'днём', 'после обеда', 'вечер', 'вечера', 'вечером',
+
   // Німецька
   'mittags', 'nachmittags', 'abends',
   'am nachmittag', 'am abend',
-
-  
 
   // Французька
   'après-midi', 'l’après-midi', "l'après-midi",
   'après le déjeuner', 'le soir', 'du soir', 'de soir',
 
   // Італійська
-  'pomeriggio', 'di pomeriggio', 'sera', 'di sera',
+  'pomeriggio', 'nel pomeriggio', 'di pomeriggio',
+  'sera', 'di sera',
 
   // Польська
   'po południu', 'wieczorem',
 
- // Іспанська
- 'tarde', 'por la tarde', 'de la tarde', 'noche', 'por la noche'
+  // Іспанська
+  'tarde', 'por la tarde', 'de la tarde',
+  'después del almuerzo'
 ].includes(period) &&
   hour < 12
 ) {
@@ -5086,12 +5146,12 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
 }
 
    if (
- [
+  [
   // Українська
-  'ночі',
+  'ночі', 'вночі', 'уночі', 'в ночі', 'опівночі',
 
   // Російська
-  'ночи', 'ночью',
+   'ночи', 'ночью', 'полночь', 'полуночи', 'полуночью',
 
   // Німецька
   'nachts', 'in der nacht',
@@ -5100,7 +5160,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   'night', 'at night', 'in the night',
 
   // Французька
-  'la nuit', 'de nuit',
+  'la nuit', 'de nuit', 'dans la nuit',
 
   // Італійська
   'notte', 'di notte',
@@ -5108,9 +5168,9 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   // Польська
   'w nocy', 'nocą',
 
-   // Іспанська
-  'noche', 'de noche', 'de la noche'
-  ].includes(period)
+  // Іспанська
+  'noche', 'por la noche', 'de noche', 'de la noche'
+].includes(period)
   ) {
     if (hour === 12) {
       hour = 0;
@@ -5293,23 +5353,16 @@ const dayPeriods = [
     regex: /(?<![\p{L}\p{N}])(?:опівночі|полночь|полуночи|полуночью|um\s+Mitternacht|at\s+midnight|à\s+minuit|a\s+mezzanotte|o\s+północy|a\s+medianoche)(?![\p{L}\p{N}])/iu,
     hour: 0
   },
-  {
+   {
     // Ніч — 23:00
-   regex: /(?<![\p{L}\p{N}])(?:вночі|уночі|в\s+ночі|ночью|nachts|in\s+der\s+Nacht|night|at\s+night|in\s+the\s+night|(?:dans\s+la\s+nuit|la\s+nuit|de\s+nuit)|di\s+notte|w\s+nocy|nocą|de\s+noche|por\s+la\s+noche)(?![\p{L}\p{N}])/iu,
+    regex: /(?<![\p{L}\p{N}])(?:вночі|уночі|в\s+ночі|ночі|ночью|nachts|in\s+der\s+Nacht|night|at\s+night|in\s+the\s+night|(?:dans\s+la\s+nuit|la\s+nuit|de\s+nuit)|di\s+notte|w\s+nocy|nocą|noche|de\s+noche|de\s+la\s+noche|por\s+la\s+noche)(?![\p{L}\p{N}])/iu,
     hour: 23
   },
   {
     // До обіду — 11:00
     regex: /(?<![\p{L}\p{N}])(?:до\s+(?:обіду|обеда)|vormittags|am\s+Vormittag|vor\s+Mittag|before\s+noon|avant\s+midi|prima\s+di\s+mezzogiorno|przed\s+południem|antes\s+del\s+mediodía|antes\s+del\s+mediodia)(?![\p{L}\p{N}])/iu,
     hour: 11
-  },
-
-  {
-    // Французьке після обіду — 14:00
-    regex: /(?<![\p{L}\p{N}])(?:après-midi|l’après-midi|l'après-midi)(?![\p{L}\p{N}])/iu,
-    hour: 14
-  },
-  
+  }, 
   {
     // Обід — 12:00
     regex: /(?<![\p{L}\p{N}])(?:(?:в|у|во|am|at|à|a|o|al|w|um)\s+)?(?:обід|обідом|обіді|опівдні|обед|обедом|обеде|полдень|mittag|mittags|noon|midday|midi|mezzogiorno|południe|mediodía)(?![\p{L}\p{N}])/iu,
@@ -5317,7 +5370,7 @@ const dayPeriods = [
   },
   {
     // Ранок — 09:00
-    regex: /(?<![\p{L}\p{N}])(?:(?:в|у|с|am|in\s+the|le|di|por\s+la)\s+)?(?:ранок|ранком|зранку|вранці|утро|утром|morgens|morgen\s+früh|morgen\s+frueh|morning|du\s+matin|matin|le\s+matin|mattina|di\s+mattina|del\s+mattino|rano)(?![\p{L}\p{N}])/iu,
+    regex: /(?<![\p{L}\p{N}])(?:(?:в|у|с|am|in\s+the|le|di|por\s+la)\s+)?(?:ранок|ранком|ранку|зранку|вранці|уранці|утро|утра|утром|с\s+утра|morgens|am\s+Morgen|morgen\s+früh|morgen\s+frueh|morning|dans\s+la\s+matinée|du\s+matin|matin|le\s+matin|mattina|di\s+mattina|del\s+mattino|rano|por\s+la\s+mañana|de\s+la\s+mañana)(?![\p{L}\p{N}])/iu,
     hour: 9
   },
   {
@@ -5327,7 +5380,7 @@ const dayPeriods = [
    },
   {
     // Після обіду — 14:00
-    regex: /(?<![\p{L}\p{N}])(?:після\s+обіду|після\s+обіда|пополудні|после\s+обеда|nachmittags|nach\s+dem\s+Mittagessen|nach\s+dem\s+Mittag|am\s+Nachmittag|afternoon|in\s+the\s+afternoon|après\s+le\s+déjeuner|l['’]après-midi|nel\s+pomeriggio|pomeriggio|dopo\s+pranzo|po\s+południu|por\s+la\s+tarde|después\s+del\s+almuerzo)(?![\p{L}\p{N}])/iu,
+    regex: /(?<![\p{L}\p{N}])(?:після\s+обіду|після\s+обіда|пополудні|после\s+обеда|nachmittags|nach\s+dem\s+Mittagessen|nach\s+dem\s+Mittag|am\s+Nachmittag|afternoon|in\s+the\s+afternoon|après\s+le\s+déjeuner|l['’]après-midi|après-midi|nel\s+pomeriggio|pomeriggio|dopo\s+pranzo|po\s+południu|por\s+la\s+tarde|después\s+del\s+almuerzo)(?![\p{L}\p{N}])/iu,
     hour: 14
   }
 ];
