@@ -2171,6 +2171,7 @@ window.openReminderNote = function(noteId) {
   if(!input.value.trim())return;
 
 if (result.date && new Date(result.date) <= new Date()) {
+  console.log('QUICK ADD: умова перенесення спрацювала', result.hasExplicitDate);
   if (result.hasExplicitDate) {
     const messages = {
       uk: 'Цей час уже минув. Вибери майбутній час.',
