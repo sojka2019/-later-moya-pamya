@@ -416,10 +416,8 @@ jobs:
                           es: 'Esta hora ya ha pasado. Di o elige una hora futura.'
                         };
 
-                        if (voiceStatus) {
-                          voiceStatus.textContent = messages[getAppLanguage()] || messages.uk;
-                        }
-                        return;
+                       alert(messages[getAppLanguage()] || messages.uk);
+                       return;
                       }
 
                       const nextDate = new Date(parsed.date);
