@@ -5363,7 +5363,8 @@ const dayPeriods = [
     : '';
  
   text = text.trim().replace(/^[\s\p{P}\p{Cf}]*(?:to\s+|daran\s*,?\s*|de\s+|di\s+|d['’])/iu, '');
-
+  text = text.trim().replace(/^[,;:]+|[,;:]+$/gu, '').trim();
+  
   return {
     text: text.trim(),
     date: dateValue,
