@@ -4919,6 +4919,28 @@ if (!timeMatch) {
     }
   }
   
+   // Російський час: "без 20 минут в 8:00" = 07:40
+   if (!timeMatch) {
+     const russianMinutesBeforeMatch = text.match(
+       /(?<![\p{L}\p{N}])без\s+(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?(?:и\s+)?(?:в\s+)?(1[0-2]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
+     );
+
+     if (russianMinutesBeforeMatch) {
+       const minutesBefore = {
+         'пяти': 5, 'пять': 5, '5': 5,
+         'десяти': 10, 'десять': 10, '10': 10,
+         'пятнадцати': 15, 'пятнадцать': 15, '15': 15,
+         'двадцати': 20, 'двадцать': 20, '20': 20
+       };
+
+       const targetHour = Number(russianMinutesBeforeMatch[2]);
+
+       hour = (targetHour + 11) % 12;
+       minute = 60 - minutesBefore[russianMinutesBeforeMatch[1].toLowerCase()];
+       timeMatch = russianMinutesBeforeMatch;
+     }
+   }
+  
   // 2. Цифровий час: "о 7:15", "о 18:30"
   if (!timeMatch) {
     timeMatch = text.match(
