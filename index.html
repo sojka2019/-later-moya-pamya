@@ -4730,6 +4730,13 @@ if (ukrainianWithoutMatch && !timeMatch) {
           "(?<![\\p{L}\\p{N}])без\\s+" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+      },
+      {
+        // Скорочена форма після розпізнавання голосу: "за 10 8" = 07:50
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])за\\s+" + ukMinute + "\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
       }
     ];
 
