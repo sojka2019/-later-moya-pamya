@@ -2379,6 +2379,7 @@ $('importFile').addEventListener('change',async e=>{const file=e.target.files&&e
 function parseVoiceReminder(transcript) {
   const original = transcript.trim();
   console.log('ТЕКСТ ВІД МІКРОФОНА:', original);
+  console.log('ПЕРЕД ПАРСИНГОМ:', original);
   let text = original;
   const now = new Date();
   let date = new Date(now);
