@@ -4904,6 +4904,19 @@ if (!timeMatch) {
       timeMatch = frenchTimeMatch;
     }
   }
+
+  // Російська конструкція "без четверти и в 8:00"
+  if (!timeMatch) {
+    const russianQuarterBeforeMatch = text.match(
+      /(?<![\p{L}\p{N}])без\s+четверти(?:\s+и)?\s+(?:в\s+)?(1[0-2]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianQuarterBeforeMatch) {
+      hour = (Number(russianQuarterBeforeMatch[1]) + 11) % 12;
+      minute = 45;
+      timeMatch = russianQuarterBeforeMatch;
+    }
+  }
   
   // 2. Цифровий час: "о 7:15", "о 18:30"
   if (!timeMatch) {
