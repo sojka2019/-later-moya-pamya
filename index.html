@@ -5480,7 +5480,7 @@ const dayPeriods = [
       String(date.getMinutes()).padStart(2, '0')
     : '';
  
-  text = text.trim().replace(/^[\s\p{P}\p{Cf}]*(?:to\s+|daran\s*,?\s*|de\s+|di\s+|d['’])/iu, '');
+  text = text.trim().replace(/^[\s\p{P}\p{Cf}]*(?:за\s+|to\s+|daran\s*,?\s*|de\s+|di\s+|d['’])/iu, '');
   text = text.trim().replace(/^[,;:]+|[,;:]+$/gu, '').trim();
   
   return {
