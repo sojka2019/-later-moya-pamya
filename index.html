@@ -3763,7 +3763,15 @@ const monthCorrections = [];
 
 for (const match of monthWords) {
   const word = match[0].toLowerCase();
- 
+   
+  // Не виправляємо слова, що позначають частини доби
+  if ([
+    'утра', 'утром', 'вечера', 'вечером', 'ночи', 'ночью',
+    'дня', 'днем', 'днём',
+    'ранку', 'вранці', 'зранку', 'увечері', 'ввечері',
+    'вечора', 'ночі'
+  ].includes(word)) continue;
+  
   if (quantityUnits.has(word)) continue;
   
   if (months[word] !== undefined) continue;
