@@ -4805,11 +4805,15 @@ const hoursTo = {
   console.log('ПЕРЕВІРКА ЦИФРОВОГО ЧАСУ:', timeMatch && timeMatch[0], hour, minute);
 }
 
-   // Український цифровий час із порядковим закінченням: "о 7-й ранку"
+ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
+
+// Український цифровий час із порядковим закінченням: "о 7-й ранку"
 if (!timeMatch) {
   timeMatch = text.match(
     /(?<![\p{L}\p{N}])(?:о|об|на|в|у)\s*(\d{1,2})-(?:й|го|ий|а|я|ої)\s*(ранку|вранці|зранку|увечері|ввечері|вечора|дня|ночі)(?![\p{L}\p{N}])/iu
   );
+
+  console.log('ЗБІГ ПРАВИЛА 7-Й:', timeMatch && timeMatch[0]);
 
   if (timeMatch) {
     hour = Number(timeMatch[1]);
