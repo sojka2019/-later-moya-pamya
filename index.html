@@ -4695,6 +4695,12 @@ if (ukrainianWithoutMatch && !timeMatch) {
       },
       {
         regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])за\\s+чверть\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 45]
+      },
+      {
+        regex: new RegExp(
           "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, ukMinutes[m[1].toLowerCase()]]
