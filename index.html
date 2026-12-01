@@ -4847,6 +4847,18 @@ const hoursTo = {
     timeMatch = colloquialToMatch;
   }
 
+  // Скорочена українська форма після розпізнавання: "за 5:10" = 09:55
+  if (!timeMatch) {
+    const ukShortColonMatch = text.match(
+      /(?<![\p{L}\p{N}])за\s+(5|10|15|20|25|30|35|40|45|50|55):([1-9]|1[0-2])(?![\p{L}\p{N}])/iu
+    );
+
+    if (ukShortColonMatch) {
+      hour = (Number(ukShortColonMatch[2]) + 23) % 24;
+      minute = 60 - Number(ukShortColonMatch[1]);
+      timeMatch = ukShortColonMatch;
+    }
+  }
  
   // Виправляємо цифровий час, коли мікрофон розділяє 08:05 як "8, 0 5"
    if (!timeMatch) {
