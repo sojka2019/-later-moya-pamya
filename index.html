@@ -4696,6 +4696,20 @@ if (ukrainianWithoutMatch && !timeMatch) {
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
       },
       {
+        // Українська форма: "половина восьмої" = 07:30
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])половина\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 30]
+      },
+      {
+        // Українська форма: "чверть по восьмій" = 08:15
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])чверть\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [ukHours[m[1].toLowerCase()], 15]
+      },
+      {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])за\\s+чверть\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
