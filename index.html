@@ -4691,7 +4691,14 @@ if (ukrainianWithoutMatch && !timeMatch) {
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?чверть\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|четверть)\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
+      },
+      {
+        // Українська форма: "чверть/четверть сьомої" = 06:15
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
       },
@@ -4702,16 +4709,16 @@ if (ukrainianWithoutMatch && !timeMatch) {
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 30]
       },
-      {
-        // Українська форма: "чверть по восьмій" = 08:15
+       {
+        // Українська форма: "чверть/четверть по восьмій" = 08:15
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])чверть\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [ukHours[m[1].toLowerCase()], 15]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])за\\s+чверть\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])за\\s+(?:чверть|четверть)\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 45]
       },
