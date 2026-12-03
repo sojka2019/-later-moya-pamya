@@ -4666,14 +4666,22 @@ if (ukrainianWithoutMatch && !timeMatch) {
       одинадцятої: 11, одинадцята: 11, одинадцяту: 11, одинадцятій: 11,
       дванадцятої: 12, дванадцята: 12, дванадцяту: 12, дванадцятій: 12
     };
-
-   const ukMinutes = {
+   
+    function normalizeUkMinute(word) {
+      return word
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/п'яти/g, "п'ять")
+        .replace(/п'ятнадцяти/g, "п'ятнадцять");
+    }
+   
+  const ukMinutes = {
       "5": 5, "п’ять": 5, "п'ять": 5, пяти: 5, "п'яти": 5, "п’яти": 5,
       "10": 10, десять: 10, десяти: 10,
       "15": 15, "п’ятнадцять": 15, "п'ятнадцять": 15,
       "п’ятнадцяти": 15, "п'ятнадцяти": 15,
       "20": 20, двадцять: 20, двадцяти: 20,
-      "двадцяти п’ять": 25, "двадцяти п'ять": 25,
+      "двадцяти п’ять": 25, "двадцяти п'ять": 25, "двадцяти п’яти": 25, "двадцяти п'яти": 25,
       "25": 25, "двадцять п’ять": 25, "двадцять п'ять": 25,
       "30": 30, тридцять: 30,
       "35": 35, "тридцять п’ять": 35, "тридцять п'ять": 35,
@@ -4727,13 +4735,13 @@ if (ukrainianWithoutMatch && !timeMatch) {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, ukMinutes[m[1].toLowerCase()]]
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, ukMinutes[normalizeUkMinute(m[1])]]
       },
       {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+по\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [ukHours[m[2].toLowerCase()], ukMinutes[m[1].toLowerCase()]]
+        getTime: m => [ukHours[m[2].toLowerCase()], ukMinutes[normalizeUkMinute(m[1])]]
       },
       {
         regex: new RegExp(
@@ -4744,30 +4752,30 @@ if (ukrainianWithoutMatch && !timeMatch) {
             match: m[0],
             minute: m[1],
             hour: m[2],
-            minuteValue: ukMinutes[m[1].toLowerCase()],
+            minuteValue: ukMinutes[normalizeUkMinute(m[1])],
             hourValue: ukHours[m[2].toLowerCase()]
           });
-          return [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]];
+          return [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]];
         }
       },
       {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])за\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
       },
       {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])без\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
       },
       {
         // Скорочена форма після розпізнавання голосу: "за 10 8" = 07:50
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])за\\s+" + ukMinute + "(?:\\s+|\\s*[-–—.]\\s*)(1[0-2]|[1-9])(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(Number(m[2]) + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+        getTime: m => [(Number(m[2]) + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
       }
     ];
 
