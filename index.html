@@ -4685,28 +4685,28 @@ if (ukrainianWithoutMatch && !timeMatch) {
 
     const ukPatterns = [
       {
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
-        ),
+       regex: new RegExp(
+         "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
+       ),
         getTime: m => [ukHours[m[1].toLowerCase()] - 1, 30]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|четверть)\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|четверть)\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
       },
       {
         // Українська форма: "чверть/четверть сьомої" = 06:15
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
       },
       {
         // Українська форма: "половина восьмої" = 07:30
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])половина\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])половина\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 30]
       },
@@ -4725,31 +4725,31 @@ if (ukrainianWithoutMatch && !timeMatch) {
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+на\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, ukMinutes[m[1].toLowerCase()]]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+по\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [ukHours[m[2].toLowerCase()], ukMinutes[m[1].toLowerCase()]]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+до\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+до\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])за\\s+" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])за\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])без\\s+" + ukMinute + "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])без\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
       },
