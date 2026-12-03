@@ -4713,7 +4713,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
        {
         // Українська форма: "чверть/четверть по восьмій" = 08:15
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+по\\s+" + ukHour + "(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+по\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [ukHours[m[1].toLowerCase()], 15]
       },
