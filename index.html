@@ -4739,7 +4739,16 @@ if (ukrainianWithoutMatch && !timeMatch) {
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+до\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
-        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]]
+        getTime: m => {
+          console.log("ПЕРЕВІРКА ХВИЛИН ДО:", {
+            match: m[0],
+            minute: m[1],
+            hour: m[2],
+            minuteValue: ukMinutes[m[1].toLowerCase()],
+            hourValue: ukHours[m[2].toLowerCase()]
+          });
+          return [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[m[1].toLowerCase()]];
+        }
       },
       {
         regex: new RegExp(
