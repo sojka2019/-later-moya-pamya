@@ -5346,7 +5346,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     
      text = text.replace(
         new RegExp(
-          '(?<![\\p{L}\\p{N}])(?:(?:at|во)\\s+)?' +
+          '(?<![\\p{L}\\p{N}])(?:(?:о|об|at|во)\\s+)?' +
           escapeRegex(timeMatch[0]) +
           '(?:\\s+(?:час(?:а|ов|у)?|годин(?:а|и|і|у|ою)?|heure(?:s)?)(?![\\p{L}\\p{N}]))?' +
           '(?:\\s+(?:' + periodPattern + '))?' +
