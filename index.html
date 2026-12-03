@@ -5334,16 +5334,6 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     hasTime = true;
     hasDate = true; 
 
-     // Видаляємо назву періоду дня з тексту нагадування
-      if (period) {
-        const periodToRemove = new RegExp(
-          '(?<![\\p{L}\\p{N}])' + escapeRegex(period) +
-          '(?![\\p{L}\\p{N}])',
-          'iu'
-        );
-        text = text.replace(periodToRemove, ' ');
-      }
-    
      text = text.replace(
         new RegExp(
           '(?<![\\p{L}\\p{N}])(?:(?:о|об|at|во)\\s+)?' +
@@ -5356,7 +5346,17 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
         ' '
       );
 
-      if (colloquialPastMatch) {
+      // Видаляємо назву періоду дня з тексту нагадування
+      if (period) {
+        const periodToRemove = new RegExp(
+          '(?<![\\p{L}\\p{N}])' + escapeRegex(period) +
+          '(?![\\p{L}\\p{N}])',
+          'iu'
+        );
+        text = text.replace(periodToRemove, ' ');
+      }
+    
+    if (colloquialPastMatch) {
         text = text.replace(colloquialPastMatch[0], ' ');
       }
     }
