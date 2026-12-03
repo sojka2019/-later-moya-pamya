@@ -4705,6 +4705,12 @@ if (ukrainianWithoutMatch && !timeMatch) {
         getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
       },
       {
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])(?:без|за)\\s+(?:чверті|чверть)\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
+        ),
+        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 45]
+      },
+      {
         // Українська форма: "чверть/четверть сьомої" = 06:15
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(?:чверть|четверть)\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
@@ -4763,12 +4769,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
           "(?<![\\p{L}\\p{N}])за\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
-      },
-      {
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:без|за)\\s+(?:чверті|чверть)\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
-        ),
-        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 45]
       },
       {
         regex: new RegExp(
