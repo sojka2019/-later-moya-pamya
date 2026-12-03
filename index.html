@@ -5288,11 +5288,12 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   // Іспанська
   'tarde', 'por la tarde', 'de la tarde',
   'después del almuerzo'
-].includes(period) &&
-  hour < 12
-) {
-  hour += 12;
-}
+  ].includes(period) &&
+    hour < 12 &&
+    !(period === 'дня' && hour === 11)
+  ) {
+    hour += 12;
+  }
 
    if (
   [
