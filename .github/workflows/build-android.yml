@@ -380,7 +380,22 @@ jobs:
 
                   window.logAppAnalytics('voice_used');
 
-                  const spokenText = String(result?.matches?.[0] || '').trim();
+                   const speechCandidates = Array.isArray(result?.matches)
+                    ? result.matches
+                    : [];
+
+                  console.log('ANDROID SPEECH CANDIDATES:', speechCandidates);
+
+                  speechCandidates.forEach((candidate, index) => {
+                    console.log(
+                      'ANDROID CANDIDATE PARSED:',
+                      index,
+                      candidate,
+                      window.parseVoiceReminder(candidate)
+                    );
+                  });
+
+                  const spokenText = String(speechCandidates[0] || '').trim();
                   
                   
                   if (!spokenText) {
