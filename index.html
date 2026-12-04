@@ -5767,7 +5767,8 @@ $('voiceStatus').textContent =
     Array.from(e.results[0]).map(item => item.transcript)
   );
   
-  const spokenText = e.results[0][0].transcript;
+  const spokenText =
+    e.results[0][1]?.transcript || e.results[0][0].transcript;
   
   const result = parseVoiceReminder(spokenText);
   console.log('VOICE HANDLER REACHED');
