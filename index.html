@@ -4927,6 +4927,18 @@ const hoursTo = {
     minute = Number(timeMatch[2]);
   }
 
+  // Українська форма після розпізнавання голосу:
+  // "половина 11:00" = 10:30
+  const ukrainianHalfDigitalMatch = text.match(
+    /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9]):00(?![\p{L}\p{N}]|:\d)/iu
+  );
+
+  if (ukrainianHalfDigitalMatch) {
+    hour = (Number(ukrainianHalfDigitalMatch[1]) + 23) % 24;
+    minute = 30;
+    timeMatch = ukrainianHalfDigitalMatch;
+  }
+     
   console.log('ПЕРЕВІРКА ЦИФРОВОГО ЧАСУ:', timeMatch && timeMatch[0], hour, minute);
 }
 
