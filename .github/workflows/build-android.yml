@@ -380,29 +380,58 @@ jobs:
 
                   window.logAppAnalytics('voice_used');
 
-                   const speechCandidates = Array.isArray(result?.matches)
+                  const speechCandidates = Array.isArray(result?.matches)
                     ? result.matches
                     : [];
 
                   console.log('ANDROID SPEECH CANDIDATES:', speechCandidates);
 
-                   speechCandidates.forEach((candidate, index) => {
-                    const parsedCandidate = window.parseVoiceReminder(candidate);
+                  const parsedCandidates = speechCandidates.map((candidate, index) => {
+                    const candidateText = String(candidate || '').trim();
+                    const parsed = window.parseVoiceReminder(candidateText);
 
                     console.log(
                       'ANDROID CANDIDATE PARSED:',
                       JSON.stringify({
                         index,
-                        candidate,
-                        text: parsedCandidate.text,
-                        date: parsedCandidate.date,
-                        hasDate: parsedCandidate.hasDate,
-                        hasTime: parsedCandidate.hasTime
+                        candidate: candidateText,
+                        text: parsed.text,
+                        date: parsed.date,
+                        hasDate: parsed.hasDate,
+                        hasTime: parsed.hasTime
                       })
                     );
+
+                    return {
+                      index,
+                      candidate: candidateText,
+                      parsed,
+                      date: parsed.date || '',
+                      hasDate: parsed.hasDate,
+                      hasTime: parsed.hasTime
+                    };
                   });
 
-                  const spokenText = String(speechCandidates[0] || '').trim();
+                  const candidateResults = parsedCandidates.map(item =>
+                    item.hasDate && item.hasTime ? item.date : ''
+                  );
+
+                  const uniqueResults = [...new Set(candidateResults.filter(Boolean))];
+
+                  const spokenText = String(
+                    parsedCandidates[0]?.candidate || ''
+                  ).trim();
+
+                  if (uniqueResults.length > 1) {
+                    console.warn(
+                      'ANDROID SPEECH: conflicting time alternatives',
+                      JSON.stringify(parsedCandidates.map(item => ({
+                        index: item.index,
+                        candidate: item.candidate,
+                        date: item.date
+                      })))
+                    );
+                  }
                   
                   
                   if (!spokenText) {
