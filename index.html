@@ -5761,6 +5761,12 @@ $('voiceStatus').textContent =
   recognitionMessages[appLanguage] || recognitionMessages.uk;
     return;
   }
+
+  console.log(
+    'УСІ ВАРІАНТИ РОЗПІЗНАВАННЯ:',
+    Array.from(e.results[0]).map(item => item.transcript)
+  );
+  
   const spokenText = e.results[0][0].transcript;
   
   const result = parseVoiceReminder(spokenText);
