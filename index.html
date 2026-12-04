@@ -4929,8 +4929,8 @@ const hoursTo = {
 
   // Українська форма після розпізнавання голосу:
   // "половина 11:00" = 10:30
-  const ukrainianHalfDigitalMatch = text.match(
-    /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9]):00(?![\p{L}\p{N}]|:\d)/iu
+   const ukrainianHalfDigitalMatch = text.match(
+    /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?::00)?(?![\p{L}\p{N}]|:\d)/iu
   );
 
   if (ukrainianHalfDigitalMatch) {
