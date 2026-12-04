@@ -4512,10 +4512,15 @@ if (!timeMatch) {
       'двенадцатого': 12
     };
 
-    const word = russianHalfQuarterMatch[0]
-      .toLowerCase()
-      .replace(/^в\s+/u, '')
-      .split(/[\s-]+/u)[0];
+   const word = russianHalfQuarterMatch[0]
+     .toLowerCase()
+     .replace(/^в\s+/u, '')
+     .split(/[\s-]+/u)[0];
+
+   console.log(
+     'RUSSIAN HALF MATCH:',
+     russianHalfQuarterMatch[0]
+   );
 
     const target = russianHalfQuarterMatch[1].toLowerCase();
     const targetHour = ordinalHours[target] ?? Number(target);
