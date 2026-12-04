@@ -377,6 +377,8 @@ jobs:
                     popup: false,
                     partialResults: false
                   });
+                 
+                  console.log('ANDROID SPEECH RESULT:', JSON.stringify(result));
 
                   window.logAppAnalytics('voice_used');
 
