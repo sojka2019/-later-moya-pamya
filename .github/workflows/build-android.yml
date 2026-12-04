@@ -386,12 +386,19 @@ jobs:
 
                   console.log('ANDROID SPEECH CANDIDATES:', speechCandidates);
 
-                  speechCandidates.forEach((candidate, index) => {
+                   speechCandidates.forEach((candidate, index) => {
+                    const parsedCandidate = window.parseVoiceReminder(candidate);
+
                     console.log(
                       'ANDROID CANDIDATE PARSED:',
-                      index,
-                      candidate,
-                      window.parseVoiceReminder(candidate)
+                      JSON.stringify({
+                        index,
+                        candidate,
+                        text: parsedCandidate.text,
+                        date: parsedCandidate.date,
+                        hasDate: parsedCandidate.hasDate,
+                        hasTime: parsedCandidate.hasTime
+                      })
                     );
                   });
 
