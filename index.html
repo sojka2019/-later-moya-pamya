@@ -4174,9 +4174,9 @@ if (numericDateMatch) {
     'двадцять третій': 23, 'двадцять третьої': 23,
     // Російські числівники годин
     'один': 1, 'одна': 1, 'первый': 1, 'первой': 1, 'первую': 1,
-    'два': 2, 'две': 2, 'второй': 2, 'вторую': 2, 'втором': 2,
-    'три': 3, 'третий': 3, 'третью': 3,
-    'четыре': 4, 'четвертый': 4, 'четвертую': 4, 'четвёртый': 4, 'четвёртую': 4,
+    'два': 2, 'две': 2, 'двух': 2, 'второй': 2, 'вторую': 2, 'втором': 2,
+    'три': 3, 'трёх': 3, 'трех': 3, 'третий': 3, 'третью': 3,
+    'четыре': 4, 'четырёх': 4, 'четырех': 4, 'четвертый': 4, 'четвертую': 4, 'четвёртый': 4, 'четвёртую': 4,
     'пять': 5, 'пятой': 5, 'пятую': 5, 
     'шесть': 6, 'шестой': 6, 'шестую': 6,
     'семь': 7, 'седьмой': 7, 'седьмую': 7,
@@ -5063,40 +5063,51 @@ if (!timeMatch) {
     }
   }
 
-  // Російська конструкція "без четверти и в 8:00"
+  // Російські конструкції: "без четверти восьми",
+  // "без десяти минут восемь", "без десяти час дня"
   if (!timeMatch) {
-    const russianQuarterBeforeMatch = text.match(
-      /(?<![\p{L}\p{N}])без\s+четверти(?:\s+и)?\s+(?:в\s+)?(1[0-2]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
+    const russianMinutesBeforeMatch = text.match(
+      /(?<![\p{L}\p{N}])без\s+(?:(четверти)|(?:(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?))(?:(?:и\s+)?(?:в\s+)?)?(один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|час|часа|1[0-2]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
     );
 
-    if (russianQuarterBeforeMatch) {
-      hour = (Number(russianQuarterBeforeMatch[1]) + 11) % 12;
-      minute = 45;
-      timeMatch = russianQuarterBeforeMatch;
+    if (russianMinutesBeforeMatch) {
+      const minutesBefore = {
+        'пяти': 5, 'пять': 5, '5': 5,
+        'десяти': 10, 'десять': 10, '10': 10,
+        'пятнадцати': 15, 'пятнадцать': 15, '15': 15,
+        'двадцати': 20, 'двадцать': 20
+      };
+
+      const hoursBefore = {
+        'один': 1, 'одна': 1, 'одного': 1, 'одной': 1,
+        'два': 2, 'две': 2, 'двух': 2,
+        'три': 3, 'трех': 3, 'трёх': 3,
+        'четыре': 4, 'четырех': 4, 'четырёх': 4,
+        'пять': 5, 'шесть': 6, 'семь': 7,
+        'восемь': 8, 'девять': 9, 'десять': 10,
+        'одиннадцать': 11, 'двенадцать': 12,
+         'час': 1, 'часа': 2
+      };
+
+      const targetText = russianMinutesBeforeMatch[3].toLowerCase();
+      const targetHour = hoursBefore[targetText] ?? Number(targetText);
+
+      hour = (targetHour + 11) % 12;
+
+      minute = russianMinutesBeforeMatch[1]
+        ? 45
+        : 60 - minutesBefore[russianMinutesBeforeMatch[2].toLowerCase()];
+
+      timeMatch = russianMinutesBeforeMatch;
+
+      console.log(
+        'РОСІЙСЬКИЙ ЧАС БЕЗ:',
+        russianMinutesBeforeMatch[0],
+        hour,
+        minute
+      );
     }
   }
-  
-   // Російський час: "без 20 минут в 8:00" = 07:40
-   if (!timeMatch) {
-     const russianMinutesBeforeMatch = text.match(
-       /(?<![\p{L}\p{N}])без\s+(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?(?:и\s+)?(?:в\s+)?(1[0-2]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
-     );
-
-     if (russianMinutesBeforeMatch) {
-       const minutesBefore = {
-         'пяти': 5, 'пять': 5, '5': 5,
-         'десяти': 10, 'десять': 10, '10': 10,
-         'пятнадцати': 15, 'пятнадцать': 15, '15': 15,
-         'двадцати': 20, 'двадцать': 20, '20': 20
-       };
-
-       const targetHour = Number(russianMinutesBeforeMatch[2]);
-
-       hour = (targetHour + 11) % 12;
-       minute = 60 - minutesBefore[russianMinutesBeforeMatch[1].toLowerCase()];
-       timeMatch = russianMinutesBeforeMatch;
-     }
-   }
   
   // 2. Цифровий час: "о 7:15", "о 18:30"
   if (!timeMatch) {
@@ -5209,6 +5220,24 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       timeMatch = englishWordTimeMatch;
     }
   }
+
+  // Російський розмовний час: "в третьем часу" = 02:00
+  if (!timeMatch) {
+    const russianThirdHourMatch = text.match(
+      /(?<![\p{L}\p{N}])в\s+третьем\s+часу(?:\s+(утра|утром|дня|днём|днем|вечера|вечером|ночи|ночью))?(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianThirdHourMatch) {
+      const thirdHourPeriod = (russianThirdHourMatch[1] || '').toLowerCase();
+
+      hour = ['дня', 'днём', 'днем', 'вечера', 'вечером'].includes(thirdHourPeriod)
+        ? 15
+        : 2;
+
+      minute = 0;
+      timeMatch = russianThirdHourMatch;
+    }
+  }
   
   // 3. Час словами: "о сьомій п'ятнадцять"
   if (!timeMatch) {
@@ -5217,6 +5246,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
         '(?<![\\p{L}\\p{N}])(?:(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*)?(' +
          hourPatternForParsing +
         ')' +
+        '(?:\\s+час(?:а|ов)?)?' +
         '(?:\\s+Uhr)?' +
         '(?:\\s+(' + minutePattern + '))?' +
         '(?:\\s+(' + periodPattern + '))?' +
