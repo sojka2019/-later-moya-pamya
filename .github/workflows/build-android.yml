@@ -422,10 +422,16 @@ jobs:
 
                   const russianPreferredCandidate =
                     getAppLanguage() === 'ru'
-                      ? parsedCandidates.find(item =>
-                          item.hasDate &&
-                          item.hasTime &&
-                          /без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}/i.test(item.candidate)
+                      ? (
+                          parsedCandidates.find(item =>
+                            item.hasDate &&
+                            item.hasTime &&
+                            /без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}/i.test(item.candidate)
+                          ) ||
+                          parsedCandidates.find(item =>
+                            item.hasDate &&
+                            item.hasTime
+                          )
                         )
                       : null;
 
