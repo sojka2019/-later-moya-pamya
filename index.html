@@ -5221,7 +5221,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     }
   }
 
-  // Російський розмовний час: "в третьем часу" = 02:00
+  // Російський розмовний час: "в третьем часу" = 03:00
   if (!timeMatch) {
     const russianThirdHourMatch = text.match(
       /(?<![\p{L}\p{N}])в\s+третьем\s+часу(?:\s+(утра|утром|дня|днём|днем|вечера|вечером|ночи|ночью))?(?![\p{L}\p{N}])/iu
@@ -5232,7 +5232,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
 
       hour = ['дня', 'днём', 'днем', 'вечера', 'вечером'].includes(thirdHourPeriod)
         ? 15
-        : 2;
+        : 3;
 
       minute = 0;
       timeMatch = russianThirdHourMatch;
