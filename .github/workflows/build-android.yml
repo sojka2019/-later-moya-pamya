@@ -426,7 +426,7 @@ jobs:
                           parsedCandidates.find(item =>
                             item.hasDate &&
                             item.hasTime &&
-                            /без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}/i.test(item.candidate)
+                            /(?:половин\w*|четверт\w*|без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}|за\s+\d+\s+минут(?:ы|у)?\s+до)/i.test(item.candidate)
                           ) ||
                           parsedCandidates.find(item =>
                             item.hasDate &&
@@ -485,8 +485,8 @@ jobs:
                           es: 'Esta hora ya ha pasado. Di o elige una hora futura.'
                         };
 
-                       alert(messages[getAppLanguage()] || messages.uk);
-                       return;
+                        alert(messages[getAppLanguage()] || messages.uk);
+                        return;
                       }
 
                       const nextDate = new Date(parsed.date);
@@ -598,7 +598,7 @@ jobs:
 
                     console.error('Native speech recognition error:', error);
 
-                     if (voiceStatus) {
+                      if (voiceStatus) {
                       const errorLabels = {
                         uk: 'Помилка: ',
                         ru: 'Ошибка: ',
