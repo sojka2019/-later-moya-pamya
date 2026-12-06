@@ -426,7 +426,7 @@ jobs:
                           parsedCandidates.find(item =>
                             item.hasDate &&
                             item.hasTime &&
-                            /(?:половин\w*|четверт\w*|без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}|за\s+\d+\s+минут(?:ы|у)?\s+до)/i.test(item.candidate)
+                            /(?:половин\w*|четверт\w*|без\s+(?:пяти|десяти|пятнадцати|двадцати(?:\s+пяти)?)(?:\s+(?:минут(?:ы|у)?\s+)?(?:в\s+)?(?:\d{1,2}|[\p{L}]+))?|без\s+\d+\s+минут(?:ы|у)?\s+\d{1,2}|за\s+\d+\s+минут(?:ы|у)?\s+до)/iu.test(item.candidate)
                           ) ||
                           parsedCandidates.find(item =>
                             item.hasDate &&
