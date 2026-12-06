@@ -5485,7 +5485,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
           '(?<![\\p{L}\\p{N}])(?:(?:о|об|at|во)\\s+)?' +
           escapeRegex(timeMatch[0]) +
           '(?:\\s+(?:час(?:а|ов|у)?|годин(?:а|и|і|у|ою)?|heure(?:s)?)(?![\\p{L}\\p{N}]))?' +
-          '(?:\\s+(?:' + periodPattern + '))?' +
+          '(?:\\s+(?:' + periodPattern + ')(?![\\p{L}\\p{N}]))?' +
           '(?:\\s+to(?=\\s+[\\p{L}]))?',
           'iu'
         ),
