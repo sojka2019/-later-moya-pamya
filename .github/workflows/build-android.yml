@@ -435,11 +435,13 @@ jobs:
                         )
                       : null;
 
-                  const spokenText = String(
-                    russianPreferredCandidate?.candidate ||
-                    parsedCandidates[0]?.candidate ||
-                    ''
-                  ).trim();
+                 const spokenText = String(
+                   russianPreferredCandidate?.candidate ||
+                   parsedCandidates.find(item => item.hasDate && item.hasTime)?.candidate ||
+                   parsedCandidates.find(item => item.hasDate)?.candidate ||
+                   parsedCandidates[0]?.candidate ||
+                   ''
+                 ).trim();
 
                   if (uniqueResults.length > 1) {
                     console.warn(
