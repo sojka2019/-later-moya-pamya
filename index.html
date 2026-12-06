@@ -5507,6 +5507,12 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
         ' '
       );
 
+      // Видаляємо зайвий прийменник перед цифровим часом
+      text = text.replace(
+        /(?<![\p{L}\p{N}])(?:в|во|у)\s*$/iu,
+        ' '
+      );
+    
       // Видаляємо назву періоду дня з тексту нагадування
       if (period) {
         const periodToRemove = new RegExp(
