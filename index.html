@@ -2669,6 +2669,25 @@ if (englishHoursMinutesMatch) {
 
   text = text.replace(englishHoursMinutesMatch[0], ' ');
 }
+
+// Російський відносний час: полтора часа и дробные часы
+const russianFractionalHoursMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
+);
+
+if (russianFractionalHoursMatch) {
+  const value = russianFractionalHoursMatch[1].toLowerCase();
+
+  const hours = /^(?:полтора|полторы|полутора|1[,.]5)$/iu.test(value)
+    ? 1.5
+    : Number(value.replace(',', '.'));
+
+  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(russianFractionalHoursMatch[0], ' ');
+}
   
 const relativeTimeMatch = text.match(
  new RegExp(
@@ -2679,8 +2698,7 @@ const relativeTimeMatch = text.match(
 )
 );
 
-  
- if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch) {
+if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !russianFractionalHoursMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
       .toLowerCase();
 
