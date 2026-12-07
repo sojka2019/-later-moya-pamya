@@ -4900,9 +4900,11 @@ if (ukrainianWithoutMatch && !timeMatch) {
     ];
 
     for (const pattern of ukPatterns) {
+     console.log('ПЕРЕВІРКА UK PATTERNS ДО:', timeMatch && timeMatch[0]);
       const match = text.match(pattern.regex);
 
       if (match) {
+        console.log('UK PATTERN ЗНАЙШОВ:', match[0]);
         [hour, minute] = pattern.getTime(match);
         timeMatch = match;
         console.log("УКРАЇНСЬКИЙ РОЗМОВНИЙ ЧАС:", match[0], hour, minute);
