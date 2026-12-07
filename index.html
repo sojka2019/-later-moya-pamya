@@ -5795,7 +5795,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       }
            date.setFullYear(year, month, day);
     } else {
-     let daysAhead = (weekday - now.getDay() + 7) % 7;
+      let daysAhead = (weekday - now.getDay() + 7) % 7;
 
      const isThisDay = weekdayMatch[0]
        .toLowerCase()
@@ -5805,9 +5805,18 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
        daysAhead = 0;
      } else if (isNextWeekWord && daysAhead === 0) {
        daysAhead = 7;
+     } else if (daysAhead === 0) {
+       const defaultHour = 9;
+       const reminderTimePassed =
+         now.getHours() > defaultHour ||
+         (now.getHours() === defaultHour && now.getMinutes() > 0);
+
+       if (reminderTimePassed) {
+         daysAhead = 7;
+       }
      }
 
-      date.setDate(now.getDate() + daysAhead);
+     date.setDate(now.getDate() + daysAhead);
     }
 
     hasDate = true;
