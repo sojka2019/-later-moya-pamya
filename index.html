@@ -4740,6 +4740,45 @@ if (ukrainianWithoutMatch && !timeMatch) {
   minute = 55;
   timeMatch = ukrainianWithoutMatch;
 }
+
+  // Російський час: "за пятнадцать минут в десять" = 09:45
+  if (!timeMatch) {
+    const russianBeforeHourMatch = text.match(
+      /(?<![\p{L}\p{N}])за\s+(пять|пяти|5|десять|10|пятнадцать|15|двадцать|20|25|двадцать\s+пять|двадцати\s+пяти|четверть|четверти)\s+(?:минут\s+)?(?:до|в)\s+(?:(одного|одной|двух|трех|трёх|четырех|четырёх|пяти|шести|семи|восьми|девяти|десяти|десять|одиннадцати|одиннадцать|двенадцати)|(\d{1,2})(?::\d{2})?)(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianBeforeHourMatch) {
+      const minutes = {
+        'пять': 5, 'пяти': 5, '5': 5,
+        'десять': 10, '10': 10,
+        'пятнадцать': 15, '15': 15,
+        'двадцать': 20, '20': 20,
+        '25': 25,
+        'двадцать пять': 25,
+        'двадцати пяти': 25,
+        'четверть': 15, 'четверти': 15
+      };
+
+      const hours = {
+        'одного': 1, 'одной': 1,
+        'двух': 2,
+        'трех': 3, 'трёх': 3,
+        'четырех': 4, 'четырёх': 4,
+        'пяти': 5, 'шести': 6,
+        'семи': 7, 'восьми': 8,
+        'девяти': 9, 'десяти': 10,
+        'одиннадцати': 11, 'одиннадцать': 11, 'двенадцати': 12
+      };
+
+      const targetHour = russianBeforeHourMatch[2]
+        ? hours[russianBeforeHourMatch[2].toLowerCase()]
+        : parseInt(russianBeforeHourMatch[3], 10);
+
+      hour = (targetHour + 11) % 12;
+      minute = 60 - minutes[russianBeforeHourMatch[1].toLowerCase()];
+      timeMatch = russianBeforeHourMatch;
+    }
+  }
   
   // Українські розмовні конструкції часу:
   // пів на восьму, чверть на дев'яту,
@@ -4900,11 +4939,9 @@ if (ukrainianWithoutMatch && !timeMatch) {
     ];
 
     for (const pattern of ukPatterns) {
-     console.log('ПЕРЕВІРКА UK PATTERNS ДО:', timeMatch && timeMatch[0]);
       const match = text.match(pattern.regex);
 
       if (match) {
-        console.log('UK PATTERN ЗНАЙШОВ:', match[0]);
         [hour, minute] = pattern.getTime(match);
         timeMatch = match;
         console.log("УКРАЇНСЬКИЙ РОЗМОВНИЙ ЧАС:", match[0], hour, minute);
@@ -4955,45 +4992,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
 
     timeMatch = colloquialPastMatch;
     console.log('РОЗМОВНИЙ ЧАС:', colloquialPastMatch[0], hour, minute);
-  }
- 
-  // Російський час: "за пятнадцать минут в десять" = 09:45
-  if (!timeMatch) {
-    const russianBeforeHourMatch = text.match(
-      /(?<![\p{L}\p{N}])за\s+(пять|пяти|5|десять|10|пятнадцать|15|двадцать|20|25|двадцать\s+пять|двадцати\s+пяти|четверть|четверти)\s+(?:минут\s+)?(?:до|в)\s+(?:(одного|одной|двух|трех|трёх|четырех|четырёх|пяти|шести|семи|восьми|девяти|десяти|десять|одиннадцати|одиннадцать|двенадцати)|(\d{1,2})(?::\d{2})?)(?![\p{L}\p{N}])/iu
-    );
-
-    if (russianBeforeHourMatch) {
-      const minutes = {
-        'пять': 5, 'пяти': 5, '5': 5,
-        'десять': 10, '10': 10,
-        'пятнадцать': 15, '15': 15,
-        'двадцать': 20, '20': 20,
-        '25': 25,
-        'двадцать пять': 25,
-        'двадцати пяти': 25,
-        'четверть': 15, 'четверти': 15
-      };
-
-      const hours = {
-        'одного': 1, 'одной': 1,
-        'двух': 2,
-        'трех': 3, 'трёх': 3,
-        'четырех': 4, 'четырёх': 4,
-        'пяти': 5, 'шести': 6,
-        'семи': 7, 'восьми': 8,
-        'девяти': 9, 'десяти': 10,
-        'одиннадцати': 11, 'одиннадцать': 11, 'двенадцати': 12
-      };
-
-      const targetHour = russianBeforeHourMatch[2]
-        ? hours[russianBeforeHourMatch[2].toLowerCase()]
-        : parseInt(russianBeforeHourMatch[3], 10);
-
-      hour = (targetHour + 11) % 12;
-      minute = 60 - minutes[russianBeforeHourMatch[1].toLowerCase()];
-      timeMatch = russianBeforeHourMatch;
-    }
   }
   
  // Розмовний час: "за п'ять дев'ята" = 08:55
