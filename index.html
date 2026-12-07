@@ -5806,10 +5806,13 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
      } else if (isNextWeekWord && daysAhead === 0) {
        daysAhead = 7;
      } else if (daysAhead === 0) {
-       const defaultHour = 9;
+       const reminderHour = hasTime ? date.getHours() : 9;
+       const reminderMinute = hasTime ? date.getMinutes() : 0;
+
        const reminderTimePassed =
-         now.getHours() > defaultHour ||
-         (now.getHours() === defaultHour && now.getMinutes() > 0);
+         now.getHours() > reminderHour ||
+         (now.getHours() === reminderHour &&
+          now.getMinutes() >= reminderMinute);
 
        if (reminderTimePassed) {
          daysAhead = 7;
