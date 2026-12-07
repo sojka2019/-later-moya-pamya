@@ -2694,12 +2694,12 @@ if (russianFractionalHoursMatch) {
 }
   
 const relativeTimeMatch = text.match(
- new RegExp(
-  '(?<![\\p{L}\\p{N}])(?:za|через|in|dans|tra|fra|dentro de|en)\\s+(?:(' +
-  amountPattern +
-  ')\\s+)?(godzinę|godzina|godziny|godzin|minutę|minuta|minuty|minut|годину|години|годин|год|час|часа|часов|stunde|stunden|hour|hours|hr|heure|heures|ora|ore|hora|horas|хвилину|хвилини|хвилин|хв|минуту|минуты|минут|минута|minute|minutes|min|minuten|minuti|minuto|minutos)(?![\\p{L}\\p{N}])',
-  'iu'
-)
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])(?:za|через|in|dans|tra|fra|dentro de|en)\\s+(?:(\\d+|' +
+    amountPattern +
+    ')\\s+)?(godzinę|godzina|godziny|godzin|minutę|minuta|minuty|minut|годину|години|годин|год|час|часа|часов|stunde|stunden|hour|hours|hr|heure|heures|ora|ore|hora|horas|хвилину|хвилини|хвилин|хв|минуту|минуты|минут|минута|minute|minutes|min|minuten|minuti|minuto|minutos)(?![\\p{L}\\p{N}])',
+    'iu'
+  )
 );
 
 if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !russianFractionalHoursMatch) {
