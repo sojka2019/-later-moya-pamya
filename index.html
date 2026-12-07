@@ -4991,6 +4991,12 @@ if (ukrainianWithoutMatch && !timeMatch) {
       hour = (targetHour + 11) % 12;
       minute = 60 - minutes[russianBeforeHourMatch[1].toLowerCase()];
       timeMatch = russianBeforeHourMatch;
+      console.log('ПЕРЕВІРКА RUSSIAN BEFORE HOUR:', {
+        matched: russianBeforeHourMatch[0],
+        targetHour,
+        hour,
+        minute
+      });
     }
   }
   
