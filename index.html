@@ -2475,12 +2475,60 @@ if (hoursAndHalfMatch) {
   hasTime = true;
   text = text.replace(hoursAndHalfMatch[0], ' ');
 }
+
+// Російський складений відносний час: години + хвилини
+const russianHoursMinutesMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(?:(\d+|один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три|двадцать\s+четыре|двадцать\s+пять|тридцать)\s+)?час(?:а|ов)?\s+(\d+|один|одна|одну|две?|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три|двадцать\s+четыре|двадцать\s+пять|тридцать)\s+минут(?:у|ы)?(?![\p{L}\p{N}])/iu
+);
+
+if (russianHoursMinutesMatch) {
+  const russianNumbers = {
+    'один': 1, 'одна': 1, 'одну': 1,
+    'два': 2, 'две': 2, 'три': 3,
+    'четыре': 4, 'пять': 5, 'шесть': 6,
+    'семь': 7, 'восемь': 8, 'девять': 9,
+    'десять': 10, 'одиннадцать': 11,
+    'двенадцать': 12, 'тринадцать': 13,
+    'четырнадцать': 14, 'пятнадцать': 15,
+    'шестнадцать': 16, 'семнадцать': 17,
+    'восемнадцать': 18, 'девятнадцать': 19,
+    'двадцать': 20, 'двадцать один': 21,
+    'двадцать два': 22, 'двадцать три': 23,
+    'двадцать четыре': 24, 'двадцать пять': 25,
+    'тридцать': 30
+  };
+
+  const hourWord = (russianHoursMinutesMatch[1] || '1')
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+  const minuteWord = russianHoursMinutesMatch[2]
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+  const hours = /^\d+$/.test(hourWord)
+    ? Number(hourWord)
+    : russianNumbers[hourWord];
+
+  const minutes = /^\d+$/.test(minuteWord)
+    ? Number(minuteWord)
+    : russianNumbers[minuteWord];
+
+  date = new Date(
+    now.getTime() + (hours * 60 + minutes) * 60 * 1000
+  );
+
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(russianHoursMinutesMatch[0], ' ');
+}
   
 const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch) {
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !russianHoursMinutesMatch) {
   date = new Date(now.getTime() + 60 * 60 * 1000);
   hasDate = true;
   hasTime = true;
@@ -2710,7 +2758,7 @@ const relativeTimeMatch = text.match(
   )
 );
 
-if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !russianFractionalHoursMatch) {
+if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
       .toLowerCase();
 
