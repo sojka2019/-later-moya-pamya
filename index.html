@@ -4749,6 +4749,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
       /(?<![\p{L}\p{N}])за\s+(пять|пяти|5|десять|10|пятнадцать|15|двадцать|20|25|двадцать\s+пять|двадцати\s+пяти|четверть|четверти)\s+(?:минут\s+)?(?:до|в)\s+(?:(одного|одной|двух|трех|трёх|четырех|четырёх|пяти|шести|семи|восьми|девяти|десяти|десять|одиннадцати|одиннадцать|двенадцати)|(\d{1,2})(?::\d{2})?)(?![\p{L}\p{N}])/iu
     );
     console.log('RUSSIAN MATCH:', russianBeforeHourMatch);
+    console.log('TEXT ДЛЯ RUSSIAN:', JSON.stringify(text));
     
     if (russianBeforeHourMatch) {
       const minutes = {
