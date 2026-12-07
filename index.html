@@ -2672,15 +2672,19 @@ if (englishHoursMinutesMatch) {
 
 // Російський відносний час: полтора часа и дробные часы
 const russianFractionalHoursMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
+  /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
 );
 
 if (russianFractionalHoursMatch) {
   const value = russianFractionalHoursMatch[1].toLowerCase();
 
-  const hours = /^(?:полтора|полторы|полутора|1[,.]5)$/iu.test(value)
-    ? 1.5
-    : Number(value.replace(',', '.'));
+  const hours = {
+    'полтора': 1.5,
+    'полторы': 1.5,
+    'полутора': 1.5,
+    'два с половиной': 2.5,
+    'три с половиной': 3.5
+  }[value] ?? Number(value.replace(',', '.'));
 
   date = new Date(now.getTime() + hours * 60 * 60 * 1000);
   hasDate = true;
