@@ -2421,6 +2421,7 @@ function parseVoiceReminder(transcript) {
     }
     return false;
   }
+  
 // Відносний час: через годину, дві години або кілька хвилин
 // Через пів години / полчаса
 // Іспанською: півтори години — 90 хвилин
@@ -2529,6 +2530,29 @@ if (russianHoursMinutesMatch) {
   text = text.replace(russianHoursMinutesMatch[0], ' ');
 }
 
+// Російський відносний час: полтора часа и дробные часы
+const russianFractionalHoursMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
+);
+
+if (russianFractionalHoursMatch) {
+  const value = russianFractionalHoursMatch[1].toLowerCase();
+
+  const hours = {
+    'полтора': 1.5,
+    'полторы': 1.5,
+    'полутора': 1.5,
+    'два с половиной': 2.5,
+    'три с половиной': 3.5
+  }[value] ?? Number(value.replace(',', '.'));
+
+  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(russianFractionalHoursMatch[0], ' ');
+}
+  
 // Український дробовий відносний час:
 // через півтори години, дві з половиною години тощо
 const ukrainianFractionalHoursMatch = text.match(
@@ -2758,29 +2782,6 @@ if (englishHoursMinutesMatch) {
   text = text.replace(englishHoursMinutesMatch[0], ' ');
 }
 
-// Російський відносний час: полтора часа и дробные часы
-const russianFractionalHoursMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
-);
-
-if (russianFractionalHoursMatch) {
-  const value = russianFractionalHoursMatch[1].toLowerCase();
-
-  const hours = {
-    'полтора': 1.5,
-    'полторы': 1.5,
-    'полутора': 1.5,
-    'два с половиной': 2.5,
-    'три с половиной': 3.5
-  }[value] ?? Number(value.replace(',', '.'));
-
-  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(russianFractionalHoursMatch[0], ' ');
-}
-  
 const relativeTimeMatch = text.match(
   new RegExp(
     '(?<![\\p{L}\\p{N}])(?:za|через|in|dans|tra|fra|dentro de|en)\\s+(?:(\\d+|' +
@@ -2796,13 +2797,12 @@ if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch &
 
     const unit = relativeTimeMatch[2].toLowerCase();
 
-   
-
     const amount = /^\d+$/.test(amountWord)
       ? Number(amountWord)
       : amounts[amountWord];
 
     const isMinutes = [
+      
   // Українська
   'хвилину', 'хвилини', 'хвилин', 'хв',
 
@@ -2838,6 +2838,7 @@ if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch &
 
     text = text.replace(relativeTimeMatch[0], ' ');
   }
+  
   // Іспанською: por la mañana — вранці, а не завтра
   const spanishMorningMatch = text.match(
     /(?<![\p{L}\p{N}])por\s+la\s+mañana(?![\p{L}\p{N}])/iu
