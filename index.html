@@ -5842,10 +5842,10 @@ const dayPeriods = [
   },
   {
     // Опівночі — 00:00
-    regex: /(?<![\p{L}\p{N}])(?:опівночі|полночь|полуночи|полуночью|um\s+Mitternacht|at\s+midnight|à\s+minuit|a\s+mezzanotte|o\s+północy|a\s+medianoche)(?![\p{L}\p{N}])/iu,
+    regex: /(?<![\p{L}\p{N}])(?:(?:в|во)\s+)?(?:опівночі|полночь|полуночи|полуночью|um\s+Mitternacht|at\s+midnight|à\s+minuit|a\s+mezzanotte|o\s+północy|a\s+medianoche)(?![\p{L}\p{N}])/iu,
     hour: 0
   },
-   {
+  {
     // Ніч — 23:00
     regex: /(?<![\p{L}\p{N}])(?:вночі|уночі|в\s+ночі|ночі|ночью|nachts|in\s+der\s+Nacht|night|at\s+night|in\s+the\s+night|(?:dans\s+la\s+nuit|la\s+nuit|de\s+nuit)|di\s+notte|w\s+nocy|nocą|noche|de\s+noche|de\s+la\s+noche|por\s+la\s+noche)(?![\p{L}\p{N}])/iu,
     hour: 23
