@@ -2528,6 +2528,33 @@ if (russianHoursMinutesMatch) {
 
   text = text.replace(russianHoursMinutesMatch[0], ' ');
 }
+
+// Український дробовий відносний час:
+// через півтори години, дві з половиною години тощо
+const ukrainianFractionalHoursMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(півтори|півтора|півтора\s+години|дві\s+з\s+половиною|три\s+з\s+половиною|чотири\s+з\s+половиною|1[,.]5|2[,.]5|3[,.]5|4[,.]5)\s*(?:годину|години|годин)?(?![\p{L}\p{N}])/iu
+);
+
+if (ukrainianFractionalHoursMatch) {
+  const value = ukrainianFractionalHoursMatch[1]
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+  const hours = {
+    'півтори': 1.5,
+    'півтора': 1.5,
+    'півтора години': 1.5,
+    'дві з половиною': 2.5,
+    'три з половиною': 3.5,
+    'чотири з половиною': 4.5
+  }[value] ?? Number(value.replace(',', '.'));
+
+  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(ukrainianFractionalHoursMatch[0], ' ');
+}
   
 const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
@@ -2731,33 +2758,6 @@ if (englishHoursMinutesMatch) {
   text = text.replace(englishHoursMinutesMatch[0], ' ');
 }
 
-// Український дробовий відносний час:
-// через півтори години, дві з половиною години тощо
-const ukrainianFractionalHoursMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(півтори|півтора|півтора\s+години|дві\s+з\s+половиною|три\s+з\s+половиною|чотири\s+з\s+половиною|1[,.]5|2[,.]5|3[,.]5|4[,.]5)\s*(?:годину|години|годин)?(?![\p{L}\p{N}])/iu
-);
-
-if (ukrainianFractionalHoursMatch) {
-  const value = ukrainianFractionalHoursMatch[1]
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
-
-  const hours = {
-    'півтори': 1.5,
-    'півтора': 1.5,
-    'півтора години': 1.5,
-    'дві з половиною': 2.5,
-    'три з половиною': 3.5,
-    'чотири з половиною': 4.5
-  }[value] ?? Number(value.replace(',', '.'));
-
-  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(ukrainianFractionalHoursMatch[0], ' ');
-}
-  
 // Російський відносний час: полтора часа и дробные часы
 const russianFractionalHoursMatch = text.match(
   /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
