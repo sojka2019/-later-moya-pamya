@@ -5101,7 +5101,9 @@ if (ukrainianWithoutMatch && !timeMatch) {
         ),
         getTime: m => [
           ukHours[m[1].toLowerCase()],
-          ukMinutes[normalizeUkMinute(m[2].toLowerCase())]
+          m[2].toLowerCase().startsWith("нуль ")
+            ? ukMinutes[m[2].toLowerCase().replace(/\s+/g, " ")]
+            : ukMinutes[normalizeUkMinute(m[2].toLowerCase())]
         ]
       },
       {
