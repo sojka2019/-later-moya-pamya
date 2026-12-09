@@ -5101,7 +5101,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
         ),
         getTime: m => [
           (console.log("ДІАГНОСТИКА УКРАЇНСЬКИХ ХВИЛИН:", {
-            allGroups: Array.from(m)
+            allGroups: JSON.stringify(Array.from(m))
           }), ukHours[m[1].toLowerCase()]),
           m[2].toLowerCase().startsWith("нуль ")
             ? ukMinutes[m[2].toLowerCase().replace(/\s+/g, " ")]
