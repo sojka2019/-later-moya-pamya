@@ -5100,12 +5100,10 @@ if (ukrainianWithoutMatch && !timeMatch) {
           "iu"
         ),
         getTime: m => [
-          (console.log("ДІАГНОСТИКА УКРАЇНСЬКИХ ХВИЛИН:", {
-            allGroups: JSON.stringify(Array.from(m))
-          }), ukHours[m[1].toLowerCase()]),
-          m[2].toLowerCase().startsWith("нуль ")
-            ? ukMinutes[m[2].toLowerCase().replace(/\s+/g, " ")]
-            : ukMinutes[normalizeUkMinute(m[2].toLowerCase())]
+          ukHours[m[1].toLowerCase()],
+          m[3].toLowerCase().startsWith("нуль ")
+            ? ukMinutes[m[3].toLowerCase().replace(/\s+/g, " ")]
+            : ukMinutes[normalizeUkMinute(m[3].toLowerCase())]
         ]
       },
       {
