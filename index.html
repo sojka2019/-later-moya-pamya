@@ -5234,44 +5234,52 @@ const hoursTo = {
     }
   }
 
-// Український час словами: "о восьмій нуль одна" = 08:01
-if (!timeMatch) {
-  const ukZeroMinutesMatch = text.match(
-    new RegExp(
-      "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(нуль|ноль)\\s+(одна|одну|дві|двох|три|чотири|п'ять|п’ять|дев'ять|дев’ять)(?![\\p{L}\\p{N}])",
-      "iu"
-    )
-  );
+  // Український час словами: "о восьмій нуль одна" = 08:01
+  if (!timeMatch) {
+    const ukZeroMinutesMatch = text.match(
+      new RegExp(
+        "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(нуль|ноль)\\s+(одна|одну|дві|двох|три|чотири|п'ять|п’ять|дев'ять|дев’ять)(?![\\p{L}\\p{N}])",
+        "iu"
+      )
+    );
 
-  if (ukZeroMinutesMatch) {
-    hour = ukHours[ukZeroMinutesMatch[1].toLowerCase()];
-    minute = ukMinutes[
-      ("нуль " + ukZeroMinutesMatch[3].toLowerCase())
-        .replace(/’/g, "'")
-    ];
-    timeMatch = ukZeroMinutesMatch;
+    if (ukZeroMinutesMatch) {
+      hour = ukHours[ukZeroMinutesMatch[1].toLowerCase()];
+      minute = ({
+        одна: 1,
+        одну: 1,
+        дві: 2,
+        двох: 2,
+        три: 3,
+        чотири: 4,
+        "п'ять": 5,
+        "п’ять": 5,
+        "дев'ять": 9,
+        "дев’ять": 9
+      })[ukZeroMinutesMatch[3].toLowerCase()];
+      timeMatch = ukZeroMinutesMatch;
+    }
   }
-}
-  
   // Виправляємо цифровий час, коли мікрофон розділяє 08:05 як "8, 0 5"
-   if (!timeMatch) {
+  if (!timeMatch) {
     timeMatch = text.match(
-    new RegExp(
-      '(?<![\\p{L}\\p{N}])(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*(\\d{1,2})\\s*[,\\s.]+0\\s+([1-9])' +
-      '(?:\\s+(' + periodPattern + '))?' +
-      '(?![\\p{L}\\p{N}])',
-      'iu'
-    )
-  );
+      new RegExp(
+        '(?<![\\p{L}\\p{N}])(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*(\\d{1,2})\\s*[,\\s.]+0\\s+([1-9])' +
+        '(?:\\s+(' + periodPattern + '))?' +
+        '(?![\\p{L}\\p{N}])',
+        'iu'
+      )
+    );
 
- if (timeMatch) {
-    hour = Number(timeMatch[1]);
-    minute = Number(timeMatch[2]);
+    if (timeMatch) {
+      hour = Number(timeMatch[1]);
+      minute = Number(timeMatch[2]);
+    }
   }
 
   // Українська форма після розпізнавання голосу:
   // "половина 11:00" = 10:30
-   const ukrainianHalfDigitalMatch = text.match(
+  const ukrainianHalfDigitalMatch = text.match(
     /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?::00)?(?![\p{L}\p{N}]|:\d)/iu
   );
 
