@@ -4974,6 +4974,12 @@ if (ukrainianWithoutMatch && !timeMatch) {
    
   const ukMinutes = {
       "5": 5, "п’ять": 5, "п'ять": 5, пяти: 5, "п'яти": 5, "п’яти": 5,
+      "0": 0, "нуль": 0, "ноль": 0,
+      "нуль одна": 1, "нуль одну": 1,
+      "нуль дві": 2, "нуль двох": 2,
+      "нуль три": 3, "нуль чотири": 4,
+      "нуль п'ять": 5, "нуль п’ять": 5,
+      "нуль дев'ять": 9, "нуль дев’ять": 9,
       "10": 10, десять: 10, десяти: 10,
       "15": 15, "п’ятнадцять": 15, "п'ятнадцять": 15,
       "п’ятнадцяти": 15, "п'ятнадцяти": 15,
@@ -5083,6 +5089,20 @@ if (ukrainianWithoutMatch && !timeMatch) {
           "(?<![\\p{L}\\p{N}])без\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
         ),
         getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
+      },
+      {
+        // Український час: "о восьмій нуль одна" = 08:01
+        regex: new RegExp(
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(" +
+          "нуль\\s+(?:одна|одну|дві|двох|три|чотири|п'ять|п’ять|дев'ять|дев’ять)" +
+          "|нуль|одна|одну|дві|три|чотири|п'ять|п’ять|десять|п'ятнадцять|п’ятнадцять|двадцять|тридцять|сорок|п'ятдесят|п’ятдесят" +
+          ")(?![\\p{L}\\p{N}])",
+          "iu"
+        ),
+        getTime: m => [
+          ukHours[m[1].toLowerCase()],
+          ukMinutes[normalizeUkMinute(m[2].toLowerCase())]
+        ]
       },
       {
         // Скорочена форма після розпізнавання голосу: "за 10 8" = 07:50
@@ -5213,7 +5233,26 @@ const hoursTo = {
       timeMatch = ukShortColonMatch;
     }
   }
- 
+
+// Український час словами: "о восьмій нуль одна" = 08:01
+if (!timeMatch) {
+  const ukZeroMinutesMatch = text.match(
+    new RegExp(
+      "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(нуль|ноль)\\s+(одна|одну|дві|двох|три|чотири|п'ять|п’ять|дев'ять|дев’ять)(?![\\p{L}\\p{N}])",
+      "iu"
+    )
+  );
+
+  if (ukZeroMinutesMatch) {
+    hour = ukHours[ukZeroMinutesMatch[1].toLowerCase()];
+    minute = ukMinutes[
+      ("нуль " + ukZeroMinutesMatch[3].toLowerCase())
+        .replace(/’/g, "'")
+    ];
+    timeMatch = ukZeroMinutesMatch;
+  }
+}
+  
   // Виправляємо цифровий час, коли мікрофон розділяє 08:05 як "8, 0 5"
    if (!timeMatch) {
     timeMatch = text.match(
