@@ -4963,16 +4963,10 @@ if (ukrainianWithoutMatch && !timeMatch) {
       дванадцятої: 12, дванадцята: 12, дванадцяту: 12, дванадцятій: 12
     };
    
-    function normalizeUkMinute(word) {
+     function normalizeUkMinute(word) {
       return word
         .toLowerCase()
-        .replace(/’/g, "'")
-        .replace(/пяти/g, "п'ять")
-        .replace(/п'яти/g, "п'ять")
-        .replace(/девяти/g, "дев'ять")
-        .replace(/дев'яти/g, "дев'ять")
-        .replace(/пятнадцяти/g, "п'ятнадцять")
-        .replace(/п'ятнадцяти/g, "п'ятнадцять");
+        .replace(/’/g, "'");
     }
    
     const ukMinutes = Object.fromEntries(
