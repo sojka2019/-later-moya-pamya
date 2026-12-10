@@ -5130,9 +5130,14 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     ];
 
+    console.log("UK BLOCK: text =", text);
+    console.log("UK BLOCK: timeMatch BEFORE =", timeMatch);
     for (const pattern of ukPatterns) {
       const match = text.match(pattern.regex);
-
+      if (match) {
+        console.log("UK PATTERN MATCH:", match[0]);
+      }
+      
       if (match) {
         [hour, minute] = pattern.getTime(match);
         timeMatch = match;
