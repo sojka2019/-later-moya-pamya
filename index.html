@@ -5104,16 +5104,17 @@ if (ukrainianWithoutMatch && !timeMatch) {
         ),
         getTime: m => [ukHours[m[2].toLowerCase()], ukMinutes[normalizeUkMinute(m[1])]]
       },
-      {
-        // Українська форма: "7 хвилин одинадцятої" = 10:07
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(" + ukMinute + ")\\s+хвилин(?:и|у)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])",
-          "iu"
-        ),
-        getTime: m => [
-          (ukHours[m[2].toLowerCase()] + 23) % 24,
-          ukMinutes[normalizeUkMinute(m[1])]
-        ]
+       {
+          // Українська форма: "7 хвилин одинадцятої" = 10:07
+          // "одна хвилина одинадцятої" = 10:01
+          regex: new RegExp(
+              "(?<![\\p{L}\\p{N}])(" + ukMinute + ")\\s+(?:хвилин(?:и|у)?|хвилина)\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])",
+              "iu"
+          ),
+          getTime: m => [
+              (ukHours[m[2].toLowerCase()] + 23) % 24,
+              ukMinutes[normalizeUkMinute(m[1])]
+          ]
       },
       {
         regex: new RegExp(
