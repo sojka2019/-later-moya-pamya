@@ -2580,16 +2580,6 @@ if (ukrainianFractionalHoursMatch) {
   text = text.replace(ukrainianFractionalHoursMatch[0], ' ');
 }
   
-const oneHourMatch = text.match(
-  /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
-);
-
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch) {
-  date = new Date(now.getTime() + 60 * 60 * 1000);
-  hasDate = true;
-  hasTime = true;
-  text = text.replace(oneHourMatch[0], ' ');
-}
    const amounts = {
   // Українська
   'один':1,'одна':1,'одне':1,'одну':1,
@@ -2750,6 +2740,43 @@ if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfM
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
 
+// Український відносний час: через годину сорок, через годину 40
+const ukrainianHourMinutesMatch = text.match(
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])через\\s+(?:одну\\s+)?годину\\s+(' +
+    amountPattern +
+    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
+    'iu'
+  )
+);
+
+if (ukrainianHourMinutesMatch) {
+  const minutesWord = ukrainianHourMinutesMatch[1].toLowerCase();
+
+  const minutes = /^\d+$/.test(minutesWord)
+    ? Number(minutesWord)
+    : amounts[minutesWord];
+
+  if (minutes >= 1 && minutes <= 59) {
+    date = new Date(now.getTime() + (60 + minutes) * 60 * 1000);
+    hasDate = true;
+    hasTime = true;
+    text = text.replace(ukrainianHourMinutesMatch[0], ' ');
+  }
+}
+
+// Відносний час: через одну годину
+const oneHourMatch = text.match(
+  /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
+);
+
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch) {
+  date = new Date(now.getTime() + 60 * 60 * 1000);
+  hasDate = true;
+  hasTime = true;
+  text = text.replace(oneHourMatch[0], ' ');
+}
+  
 // Англійська конструкція: 2 hours and 30 minutes
 const englishHoursMinutesMatch = text.match(
   new RegExp(
