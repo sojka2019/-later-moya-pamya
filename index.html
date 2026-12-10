@@ -5038,8 +5038,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
     for (const ten of ukMinuteTens) {
       addUkMinuteForms(ten.value, ten.forms);
 
-      if (ten.value === 50) continue;
-
       for (const [unit, forms] of Object.entries(ukMinuteUnits)) {
         for (const tenForm of ten.forms) {
           for (const unitForm of forms) {
