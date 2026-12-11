@@ -2777,15 +2777,27 @@ for (const [tenValue, tenWords] of Object.entries(ukRelativeTens)) {
   }
 }
 
+const amountPattern = Object.keys(amounts)
+  .sort((a, b) => b.length - a.length)
+  .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+  
 // Український відносний час у цифровій формі:
-// "через 21:00 і 25 хвилин" = через 21 годину 25 хвилин
+// "через 21:00 і 25 хвилин" або "через 21:00 і три хвилини"
 const ukrainianDigitalHoursMinutesMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(\d{1,2}):00\s+і\s+(\d{1,2})(?:\s+хвилин(?:у|и)?)?(?![\p{L}\p{N}])/iu
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])через\\s+(\\d{1,2}):00\\s+і\\s+(' +
+    amountPattern +
+    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
+    'iu'
+  )
 );
-
 if (ukrainianDigitalHoursMinutesMatch) {
   const hours = Number(ukrainianDigitalHoursMinutesMatch[1]);
-  const minutes = Number(ukrainianDigitalHoursMinutesMatch[2]);
+  const minutesWord = ukrainianDigitalHoursMinutesMatch[2].toLowerCase();
+  const minutes = /^\d+$/.test(minutesWord)
+    ? Number(minutesWord)
+    : amounts[minutesWord];
 
   if (hours >= 1 && hours <= 23 && minutes >= 0 && minutes <= 59) {
     date = new Date(
@@ -2798,11 +2810,6 @@ if (ukrainianDigitalHoursMinutesMatch) {
     text = text.replace(ukrainianDigitalHoursMinutesMatch[0], ' ');
   }
 }
-  
-const amountPattern = Object.keys(amounts)
-  .sort((a, b) => b.length - a.length)
-  .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  .join('|');
 
 // Український складений відносний час: години + хвилини
 const ukrainianHoursMinutesMatch = text.match(
