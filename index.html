@@ -2884,6 +2884,13 @@ if (ukrainianHoursMinutesMatch) {
 
   text = text.replace(ukrainianHoursMinutesMatch[0], ' ');
 }
+
+console.log(
+  'UK HOURS MINUTES MATCH:',
+  ukrainianHoursMinutesMatch,
+  'TEXT:',
+  text
+);
   
 const relativeTimeMatch = text.match(
   new RegExp(
