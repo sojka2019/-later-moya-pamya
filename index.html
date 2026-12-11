@@ -2777,35 +2777,32 @@ for (const [tenValue, tenWords] of Object.entries(ukRelativeTens)) {
   }
 }
 
+// Український відносний час у цифровій формі:
+// "через 21:00 і 25 хвилин" = через 21 годину 25 хвилин
+const ukrainianDigitalHoursMinutesMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(\d{1,2}):00\s+і\s+(\d{1,2})(?:\s+хвилин(?:у|и)?)?(?![\p{L}\p{N}])/iu
+);
+
+if (ukrainianDigitalHoursMinutesMatch) {
+  const hours = Number(ukrainianDigitalHoursMinutesMatch[1]);
+  const minutes = Number(ukrainianDigitalHoursMinutesMatch[2]);
+
+  if (hours >= 1 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+    date = new Date(
+      now.getTime() + (hours * 60 + minutes) * 60 * 1000
+    );
+
+    hasDate = true;
+    hasTime = true;
+
+    text = text.replace(ukrainianDigitalHoursMinutesMatch[0], ' ');
+  }
+}
+  
 const amountPattern = Object.keys(amounts)
   .sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
-  
-// Український відносний час: через годину сорок, через годину 40
-const ukrainianHourMinutesMatch = text.match(
-  new RegExp(
-    '(?<![\\p{L}\\p{N}])через\\s+(?:одну\\s+)?годину\\s+(' +
-    amountPattern +
-    '|\\d{1,2})(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])',
-    'iu'
-  )
-);
-
-if (ukrainianHourMinutesMatch) {
-  const minutesWord = ukrainianHourMinutesMatch[1].toLowerCase();
-
-  const minutes = /^\d+$/.test(minutesWord)
-    ? Number(minutesWord)
-    : amounts[minutesWord];
-
-  if (minutes >= 1 && minutes <= 59) {
-    date = new Date(now.getTime() + (60 + minutes) * 60 * 1000);
-    hasDate = true;
-    hasTime = true;
-    text = text.replace(ukrainianHourMinutesMatch[0], ' ');
-  }
-}
 
 // Український складений відносний час: години + хвилини
 const ukrainianHoursMinutesMatch = text.match(
@@ -2841,13 +2838,37 @@ if (ukrainianHoursMinutesMatch) {
   text = text.replace(ukrainianHoursMinutesMatch[0], ' ');
 }
 
+// Український відносний час: через годину сорок, через годину 40
+const ukrainianHourMinutesMatch = text.match(
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])через\\s+(?:одну\\s+)?годину\\s+(' +
+    amountPattern +
+    '|\\d{1,2})(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])',
+    'iu'
+  )
+);
+
+if (ukrainianHourMinutesMatch) {
+  const minutesWord = ukrainianHourMinutesMatch[1].toLowerCase();
+
+  const minutes = /^\d+$/.test(minutesWord)
+    ? Number(minutesWord)
+    : amounts[minutesWord];
+
+  if (minutes >= 1 && minutes <= 59) {
+    date = new Date(now.getTime() + (60 + minutes) * 60 * 1000);
+    hasDate = true;
+    hasTime = true;
+    text = text.replace(ukrainianHourMinutesMatch[0], ' ');
+  }
+}
   
 // Відносний час: через одну годину
 const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianDigitalHoursMinutesMatch && !ukrainianHoursMinutesMatch) {
   date = new Date(now.getTime() + 60 * 60 * 1000);
   hasDate = true;
   hasTime = true;
@@ -2902,52 +2923,44 @@ const relativeTimeMatch = text.match(
   )
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
-    const amountWord = '1';
+if (
+  relativeTimeMatch &&
+  !halfHourMatch &&
+  !hoursAndHalfMatch &&
+  !spanishHourAndHalfMatch &&
+  !ukrainianFractionalHoursMatch &&
+  !russianFractionalHoursMatch &&
+  !russianHoursMinutesMatch &&
+  !ukrainianHourMinutesMatch &&
+  !ukrainianDigitalHoursMinutesMatch &&
+  !ukrainianHoursMinutesMatch &&
+  !englishHoursMinutesMatch
+) {
+  const amountWord = (relativeTimeMatch[1] || '1').toLowerCase();
+  const unit = relativeTimeMatch[2].toLowerCase();
 
-    const unit = 'годину';
+  const amount = /^\d+$/.test(amountWord)
+    ? Number(amountWord)
+    : amounts[amountWord];
 
-    const amount = /^\d+$/.test(amountWord)
-      ? Number(amountWord)
-      : amounts[amountWord];
+  const isMinutes = [
+    'хвилину', 'хвилини', 'хвилин', 'хв',
+    'минуту', 'минуты', 'минут', 'минута',
+    'minute', 'minutes', 'min', 'minuten',
+    'minuta', 'minutę', 'minuty', 'minut',
+    'minuto', 'minuti'
+  ].includes(unit);
 
-    const isMinutes = [
-      
-  // Українська
-  'хвилину', 'хвилини', 'хвилин', 'хв',
+  const milliseconds = amount *
+    (isMinutes ? 60 * 1000 : 60 * 60 * 1000);
 
-  // Російська
-  'минуту', 'минуты', 'минут', 'минута',
+  date = new Date(now.getTime() + milliseconds);
 
-  // Німецька
-  'minute', 'minuten',
+  hasDate = true;
+  hasTime = true;
 
-  // Англійська
-  'minute', 'minutes', 'min',
-
-  // Французька
-  'minute', 'minutes',
-
-  // Італійська
-  'minuto', 'minuti',
-
-  // Польська
-  'minuta', 'minutę', 'minuty', 'minut',
-
-  // Іспанська
-  'minuto', 'minutos'
-].includes(unit);
-
-    const milliseconds = amount *
-      (isMinutes ? 60 * 1000 : 60 * 60 * 1000);
-
-    date = new Date(now.getTime() + milliseconds);
-
-    hasDate = true;
-    hasTime = true;
-
-    text = text.replace(oneHourMatch[0], ' ');
-  }
+  text = text.replace(relativeTimeMatch[0], ' ');
+}
   
   // Іспанською: por la mañana — вранці, а не завтра
   const spanishMorningMatch = text.match(
