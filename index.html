@@ -2894,11 +2894,10 @@ const relativeTimeMatch = text.match(
   )
 );
 
-if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
-    const amountWord = (relativeTimeMatch[1] || '1')
-      .toLowerCase();
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
+    const amountWord = '1';
 
-    const unit = relativeTimeMatch[2].toLowerCase();
+    const unit = 'годину';
 
     const amount = /^\d+$/.test(amountWord)
       ? Number(amountWord)
@@ -2939,7 +2938,7 @@ if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch &
     hasDate = true;
     hasTime = true;
 
-    text = text.replace(relativeTimeMatch[0], ' ');
+    text = text.replace(oneHourMatch[0], ' ');
   }
   
   // Іспанською: por la mañana — вранці, а не завтра
