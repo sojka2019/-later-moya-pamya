@@ -4952,7 +4952,7 @@ if (!timeMatch) {
     .join('|');
 
   const minuteNumberPattern =
-    `(?:\\d{1,2}|${unitWords}|${teenWords}|${tensWords}(?:\\s+(?:${unitWords}))?)`;
+    `(?:${tensWords}\\s+(?:${unitWords})|${teenWords}|${tensWords}|${unitWords}|\\d{1,2})`;
   const russianClockMatch = text.match(
     new RegExp(
       `(?<![\\p{L}\\p{N}])` +
