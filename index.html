@@ -5160,9 +5160,16 @@ if (ukrainianWithoutMatch && !timeMatch) {
       },
       {
         regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|четверть)\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
+          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|четверть)\\s+на\\s+(" +
+          ukHour + "|1[0-2]|[1-9])(?:-ту|-тую)?(?![\\p{L}\\p{N}])",
+          "iu"
         ),
-        getTime: m => [(ukHours[m[1].toLowerCase()] + 23) % 24, 15]
+        getTime: m => [
+          ((
+            ukHours[m[1].toLowerCase()] ?? Number(m[1])
+          ) + 23) % 24,
+          15
+        ]
       },
       {
         // Цифрова форма після розпізнавання голосу:
