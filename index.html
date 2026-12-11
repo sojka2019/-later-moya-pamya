@@ -4967,13 +4967,16 @@ if (!timeMatch) {
     )
   );
 
-  if (russianClockMatch) {
-    function parseRussianMinutes(value) {
-      const normalized = value.toLowerCase().trim();
+if (russianClockMatch) {
+  console.log('RUSSIAN CLOCK MATCH:', russianClockMatch[0]);
+  console.log('RUSSIAN CLOCK GROUPS:', russianClockMatch);
 
-      if (/^\d{1,2}$/u.test(normalized)) {
-        return Number(normalized);
-      }
+  function parseRussianMinutes(value) {
+    const normalized = value.toLowerCase().trim();
+
+    if (/^\d{1,2}$/u.test(normalized)) {
+      return Number(normalized);
+    }
 
       if (russianMinuteTeens[normalized] !== undefined) {
         return russianMinuteTeens[normalized];
