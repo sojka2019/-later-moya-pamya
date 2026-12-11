@@ -2583,21 +2583,29 @@ if (ukrainianFractionalHoursMatch) {
    const amounts = {
   // Українська
   'один':1,'одна':1,'одне':1,'одну':1,
-  'два':2,'дві':2,'три':3,'чотири':4,'п’ять':5,"п'ять":5,
-  'шість':6,'сім':7,'вісім':8,'дев’ять':9,"дев'ять":9,
-  'десять':10,'одинадцять':11,'дванадцять':12,
-  'тринадцять':13,'чотирнадцять':14,'п’ятнадцять':15,
-  "п'ятнадцять":15,'шістнадцять':16,'сімнадцять':17,
-  'вісімнадцять':18,'дев’ятнадцять':19,"дев'ятнадцять":19,
+  'два':2,'дві':2,
+  'три':3,
+  'чотири':4,
+  'п’ять':5,"п'ять":5,
+  'шість':6,
+  'сім':7,
+  'вісім':8,
+  'дев’ять':9,"дев'ять":9,
+  'десять':10,
+  'одинадцять':11,
+  'дванадцять':12,
+  'тринадцять':13,
+  'чотирнадцять':14,
+  'п’ятнадцять':15,"п'ятнадцять":15,
+  'шістнадцять':16,
+  'сімнадцять':17,
+  'вісімнадцять':18,
+  'дев’ятнадцять':19,"дев'ятнадцять":19,
   'двадцять':20,
-  'двадцять один':21,'двадцять два':22,'двадцять три':23,
-  'двадцять чотири':24,'двадцять п’ять':25,"двадцять п'ять":25,
-  'двадцять шість':26,'двадцять сім':27,'двадцять вісім':28,
-  'двадцять дев’ять':29,"двадцять дев'ять":29,
   'тридцять':30,
-  "тридцять п'ять":35,
-  'тридцять п’ять':35,
-
+  'сорок':40,
+  'п’ятдесят':50,"п'ятдесят":50,
+     
   // Російська
   'один':1,'одна':1,'одно':1,'одну':1,
   'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,
@@ -2737,12 +2745,43 @@ if (ukrainianFractionalHoursMatch) {
 '28':28,'29':29,'30':30,'35':35,'40':40,'45':45,
 '50':50,'55':55,'60':60,'70':70,'80':80,'90':90
 };
-  
- const amountPattern = Object.keys(amounts)
+
+// Українські складені числа від 21 до 59
+const ukRelativeUnits = {
+  1: ['один', 'одна', 'одну'],
+  2: ['два', 'дві'],
+  3: ['три'],
+  4: ['чотири'],
+  5: ['п’ять', "п'ять"],
+  6: ['шість'],
+  7: ['сім'],
+  8: ['вісім'],
+  9: ['дев’ять', "дев'ять"]
+};
+
+const ukRelativeTens = {
+  20: 'двадцять',
+  30: 'тридцять',
+  40: 'сорок',
+  50: ['п’ятдесят', "п'ятдесят"]
+};
+
+for (const [tenValue, tenWords] of Object.entries(ukRelativeTens)) {
+  for (const tenWord of Array.isArray(tenWords) ? tenWords : [tenWords]) {
+    for (const [unitValue, unitForms] of Object.entries(ukRelativeUnits)) {
+      for (const unitWord of unitForms) {
+        amounts[`${tenWord} ${unitWord}`] =
+          Number(tenValue) + Number(unitValue);
+      }
+    }
+  }
+}
+
+const amountPattern = Object.keys(amounts)
   .sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
-
+  
 // Український відносний час: через годину сорок, через годину 40
 const ukrainianHourMinutesMatch = text.match(
   new RegExp(
@@ -2855,7 +2894,7 @@ const relativeTimeMatch = text.match(
   )
 );
 
-if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch) {
+if (relativeTimeMatch && !halfHourMatch && !oneHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !englishHoursMinutesMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
     const amountWord = (relativeTimeMatch[1] || '1')
       .toLowerCase();
 
