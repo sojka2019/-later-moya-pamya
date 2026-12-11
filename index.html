@@ -4907,43 +4907,112 @@ if (!timeMatch) {
 }
   
 if (!timeMatch) {
-  const russianClockMatch = text.match(
-    /(?<![\p{L}\p{N}])(?:без\s+(5|пять|пяти|10|десять|15|пятнадцать|пятнадцати|20|двадцать|25|двадцать\s+пять|двадцати\s+пяти|двадцатипяти|четверть|четверти)\s+(?:минут\s+)?(1[0-2]|[1-9]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)(?::00)?(?:\s+минут)?|(5|пять|10|десять|15|пятнадцать|пятнадцати|20|двадцать|25|двадцать\s+пять|двадцати\s+пяти|30|тридцать|тридцати)\s+(?:минут\s+)?(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?:\s+минут)?)(?![\p{L}\p{N}])/iu
-  );
+  const russianMinuteUnits = {
+    'одна': 1, 'одну': 1, 'одной': 1,
+    'две': 2, 'двух': 2,
+    'три': 3, 'трех': 3, 'трёх': 3,
+    'четыре': 4, 'четырех': 4, 'четырёх': 4,
+    'пять': 5, 'пяти': 5,
+    'шесть': 6, 'шести': 6,
+    'семь': 7, 'семи': 7,
+    'восемь': 8, 'восьми': 8,
+    'девять': 9, 'девяти': 9
+  };
+
+  const russianMinuteTens = {
+    'десять': 10, 'десяти': 10,
+    'двадцать': 20, 'двадцати': 20,
+    'тридцать': 30, 'тридцати': 30,
+    'сорок': 40,
+    'пятьдесят': 50, 'пятидесяти': 50
+  };
+
+  const russianMinuteTeens = {
+    'одиннадцать': 11, 'одиннадцати': 11,
+    'двенадцать': 12, 'двенадцати': 12,
+    'тринадцать': 13, 'тринадцати': 13,
+    'четырнадцать': 14, 'четырнадцати': 14,
+    'пятнадцать': 15, 'пятнадцати': 15,
+    'шестнадцать': 16, 'шестнадцати': 16,
+    'семнадцать': 17, 'семнадцати': 17,
+    'восемнадцать': 18, 'восемнадцати': 18,
+    'девятнадцать': 19, 'девятнадцати': 19
+  };
   
-  if (russianClockMatch && !timeMatch) {
-    const russianMinutes = {
-      '5': 5, 'пять': 5, 'пяти': 5,
-      '10': 10, 'десять': 10,
-      '15': 15, 'пятнадцать': 15, 'пятнадцати': 15, 
-      'четверть': 15,
-      'четверти': 15,
-      '20': 20, 'двадцать': 20,
-      '25': 25, 'двадцать пять': 25,
-      'двадцати пяти': 25, 'двадцатипяти': 25,
-      '30': 30, 'тридцать': 30, 'тридцати': 30
-    };
+  const unitWords = Object.keys(russianMinuteUnits)
+    .sort((a, b) => b.length - a.length)
+    .join('|');
+
+  const tensWords = Object.keys(russianMinuteTens)
+    .sort((a, b) => b.length - a.length)
+    .join('|');
+
+  const teenWords = Object.keys(russianMinuteTeens)
+    .sort((a, b) => b.length - a.length)
+    .join('|');
+
+  const minuteNumberPattern =
+    `(?:\\d{1,2}|${unitWords}|${teenWords}|${tensWords}(?:\\s+(?:${unitWords}))?)`;
+  const russianClockMatch = text.match(
+    new RegExp(
+      `(?<![\\p{L}\\p{N}])` +
+      `(?:без\\s+(${minuteNumberPattern})\\s+(?:минут\\s+)?` +
+      `(1[0-2]|[1-9]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)(?::00)?` +
+      `(?:\\s+минут)?|` +
+      `(${minuteNumberPattern})\\s+(?:минут\\s+)?` +
+      `(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)` +
+      `(?:\\s+минут)?)` +
+      `(?![\\p{L}\\p{N}])`,
+      'iu'
+    )
+  );
+
+  if (russianClockMatch) {
+    function parseRussianMinutes(value) {
+      const normalized = value.toLowerCase().trim();
+
+      if (/^\d{1,2}$/u.test(normalized)) {
+        return Number(normalized);
+      }
+
+      if (russianMinuteTeens[normalized] !== undefined) {
+        return russianMinuteTeens[normalized];
+      }
+      
+      const parts = normalized.split(/\s+/u);
+
+      if (parts.length === 1) {
+        return russianMinuteUnits[parts[0]] ??
+          russianMinuteTens[parts[0]];
+      }
+
+      return (
+        russianMinuteTens[parts[0]] +
+        russianMinuteUnits[parts[1]]
+      );
+    }
 
     const russianHours = {
-      'один': 1, 'одна': 1, 'одного': 1, 'одной': 1,
-      'два': 2, 'две': 2, 'двух': 2,
-      'три': 3, 'трех': 3, 'трёх': 3,
-      'четыре': 4, 'четырех': 4, 'четырёх': 4,
-      'пять': 5, 'пяти': 5,
-      'шесть': 6, 'шести': 6,
-      'семь': 7, 'семи': 7,
-      'восемь': 8, 'восьми': 8,
-      'девять': 9, 'девяти': 9,
-      'десять': 10, 'десяти': 10,
-      'одиннадцать': 11, 'одиннадцати': 11,
-      'двенадцать': 12, 'двенадцати': 12
+      'один': 1, 'одна': 1,
+      'два': 2, 'две': 2,
+      'три': 3,
+      'четыре': 4,
+      'пять': 5,
+      'шесть': 6,
+      'семь': 7,
+      'восемь': 8,
+      'девять': 9,
+      'десять': 10,
+      'одиннадцать': 11,
+      'двенадцать': 12
     };
 
     const russianOrdinalHours = {
       'первого': 1,
       'второго': 2,
       'третьего': 3,
-      'четвертого': 4, 'четвёртого': 4,
+      'четвертого': 4,
+      'четвёртого': 4,
       'пятого': 5,
       'шестого': 6,
       'седьмого': 7,
@@ -4955,15 +5024,28 @@ if (!timeMatch) {
     };
 
     if (russianClockMatch[1]) {
-      const targetHour = russianHours[russianClockMatch[2].toLowerCase()] ?? Number(russianClockMatch[2]);
-      hour = (targetHour + 11) % 12;
-      minute = 60 - russianMinutes[russianClockMatch[1].toLowerCase()];
-    } else {
-      hour = (russianOrdinalHours[russianClockMatch[4].toLowerCase()] + 11) % 12;
-      minute = russianMinutes[russianClockMatch[3].toLowerCase()];
-    }
+      const targetHour =
+        russianHours[russianClockMatch[2].toLowerCase()] ??
+        Number(russianClockMatch[2]);
 
-    timeMatch = russianClockMatch;
+      const minutes = parseRussianMinutes(russianClockMatch[1]);
+
+      if (minutes >= 1 && minutes <= 59) {
+        hour = (targetHour + 11) % 12;
+        minute = 60 - minutes;
+        timeMatch = russianClockMatch;
+      }
+    } else {
+      const minutes = parseRussianMinutes(russianClockMatch[3]);
+      const targetHour =
+        russianOrdinalHours[russianClockMatch[4].toLowerCase()];
+
+      if (minutes >= 1 && minutes <= 59) {
+        hour = (targetHour + 11) % 12;
+        minute = minutes;
+        timeMatch = russianClockMatch;
+      }
+    }
   }
 }
 
