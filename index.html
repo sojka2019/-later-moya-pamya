@@ -2810,7 +2810,7 @@ if (ukrainianHourMinutesMatch) {
 // Український складений відносний час: години + хвилини
 const ukrainianHoursMinutesMatch = text.match(
   new RegExp(
-    '(?<![\\p{L}\\p{N}])через\\s+(' +
+    '(?<![\\p{L}\\p{N}])(?:через\\s+)?(' +
     amountPattern +
     '|\\d{1,2})\\s+годин(?:у|и)?\\s+(?:і\\s+)?(' +
     amountPattern +
