@@ -2858,7 +2858,7 @@ const ukrainianHoursMinutesMatch = text.match(
     amountPattern +
     '|\\d{1,2})\\s+годин(?:у|и)?\\s+(?:і\\s+)?(' +
     amountPattern +
-    '|\\d{1,2})\\s+хвилин(?:у|и)?(?![\\p{L}\\p{N}])',
+    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
     'iu'
   )
 );
