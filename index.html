@@ -5463,7 +5463,7 @@ const hoursTo = {
     /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?::00)?(?![\p{L}\p{N}]|:\d)/iu
   );
 
-  if (ukrainianHalfDigitalMatch) {
+ if (!timeMatch && ukrainianHalfDigitalMatch) {
     hour = (Number(ukrainianHalfDigitalMatch[1]) + 23) % 24;
     minute = 30;
     timeMatch = ukrainianHalfDigitalMatch;
@@ -6252,7 +6252,14 @@ $('micTitle').textContent = micLabels[0];
 $('micHint').textContent = micLabels[1];
 $('voiceStatus').textContent = '';
 recognition.onresult = e => {
-  if (!e.results || !e.results.length || !e.results[0][0].transcript.trim()) {
+if (
+  !e.results ||
+  !e.results.length ||
+  !e.results[0] ||
+  !Array.from(e.results[0]).some(item =>
+    String(item?.transcript || '').trim()
+  )
+) {
    const recognitionMessages = {
   uk: 'Текст не розпізнано. Спробуй ще раз.',
   ru: 'Текст не распознан. Попробуй ещё раз.',
@@ -6274,10 +6281,45 @@ $('voiceStatus').textContent =
     Array.from(e.results[0]).map(item => item.transcript)
   );
   
-  const spokenText =
-    e.results[0][1]?.transcript || e.results[0][0].transcript;
-  
-  const result = parseVoiceReminder(spokenText);
+const speechCandidates = Array.from(e.results[0])
+  .map((item, index) => ({
+    index,
+    transcript: String(item.transcript || '').trim()
+  }))
+  .filter(item => item.transcript);
+
+console.log(
+  'УСІ КАНДИДАТИ ДЛЯ ПАРСИНГУ:',
+  speechCandidates
+);
+
+const parsedCandidates = speechCandidates.map(candidate => ({
+  ...candidate,
+  parsed: parseVoiceReminder(candidate.transcript)
+}));
+
+console.log(
+  'РЕЗУЛЬТАТИ ПАРСИНГУ КАНДИДАТІВ:',
+  parsedCandidates.map(item => ({
+    index: item.index,
+    transcript: item.transcript,
+    date: item.parsed.date,
+    hasDate: item.parsed.hasDate,
+    hasTime: item.parsed.hasTime
+  }))
+);
+
+const selectedCandidate =
+  parsedCandidates.find(item =>
+    item.parsed.hasDate && item.parsed.hasTime
+  ) ||
+  parsedCandidates.find(item => item.parsed.hasDate) ||
+  parsedCandidates[0];
+
+const spokenText = selectedCandidate?.transcript || '';
+const result = selectedCandidate?.parsed || parseVoiceReminder(spokenText);
+
+console.log('ОБРАНИЙ ВАРІАНТ:', spokenText);
   console.log('VOICE HANDLER REACHED');
   console.log('VOICE DEBUG CHECKPOINT');
   console.log('ПЕРЕВІРКА VOICE:', result);
