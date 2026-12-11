@@ -2807,12 +2807,47 @@ if (ukrainianHourMinutesMatch) {
   }
 }
 
+// Український складений відносний час: години + хвилини
+const ukrainianHoursMinutesMatch = text.match(
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])через\\s+(' +
+    amountPattern +
+    '|\\d{1,2})\\s+годин(?:у|и)?\\s+(?:і\\s+)?(' +
+    amountPattern +
+    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
+    'iu'
+  )
+);
+
+if (ukrainianHoursMinutesMatch) {
+  const hoursWord = ukrainianHoursMinutesMatch[1].toLowerCase();
+  const minutesWord = ukrainianHoursMinutesMatch[2].toLowerCase();
+
+  const hours = /^\d+$/.test(hoursWord)
+    ? Number(hoursWord)
+    : amounts[hoursWord];
+
+  const minutes = /^\d+$/.test(minutesWord)
+    ? Number(minutesWord)
+    : amounts[minutesWord];
+
+  date = new Date(
+    now.getTime() + (hours * 60 + minutes) * 60 * 1000
+  );
+
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(ukrainianHoursMinutesMatch[0], ' ');
+}
+
+  
 // Відносний час: через одну годину
 const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch) {
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
   date = new Date(now.getTime() + 60 * 60 * 1000);
   hasDate = true;
   hasTime = true;
@@ -2849,40 +2884,6 @@ if (englishHoursMinutesMatch) {
   hasTime = true;
 
   text = text.replace(englishHoursMinutesMatch[0], ' ');
-}
-
-// Український складений відносний час: години + хвилини
-const ukrainianHoursMinutesMatch = text.match(
-  new RegExp(
-    '(?<![\\p{L}\\p{N}])через\\s+(' +
-    amountPattern +
-    '|\\d{1,2})\\s+годин(?:у|и)?\\s+(?:і\\s+)?(' +
-    amountPattern +
-    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
-    'iu'
-  )
-);
-
-if (ukrainianHoursMinutesMatch) {
-  const hoursWord = ukrainianHoursMinutesMatch[1].toLowerCase();
-  const minutesWord = ukrainianHoursMinutesMatch[2].toLowerCase();
-
-  const hours = /^\d+$/.test(hoursWord)
-    ? Number(hoursWord)
-    : amounts[hoursWord];
-
-  const minutes = /^\d+$/.test(minutesWord)
-    ? Number(minutesWord)
-    : amounts[minutesWord];
-
-  date = new Date(
-    now.getTime() + (hours * 60 + minutes) * 60 * 1000
-  );
-
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(ukrainianHoursMinutesMatch[0], ' ');
 }
 
 console.log(
