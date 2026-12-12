@@ -5078,7 +5078,7 @@ if (!timeMatch) {
   const russianClockMatch = !timeMatch ? text.match(
     new RegExp(
       `(?<![\\p{L}\\p{N}])` +
-      `(?:без\\s+(${minuteNumberPattern})\\s+(?:минут\\s+)?` +
+      `(?:без\\s+(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
       `(1[0-2]|[1-9]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)(?::00)?` +
       `(?:минут(?:а|ы)?\\s+)?` +
       `(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
