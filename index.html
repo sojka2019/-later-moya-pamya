@@ -5080,7 +5080,7 @@ if (!timeMatch) {
       `(?<![\\p{L}\\p{N}])` +
       `(?:без\\s+(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
       `(1[0-2]|[1-9]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)(?::00)?` +
-      `(?:минут(?:а|ы)?\\s+)?` +
+      `|` +
       `(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
       `(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)` +
       `(?:\\s+минут(?:а|ы)?)?)` +
@@ -5100,78 +5100,83 @@ if (russianClockMatch) {
       return Number(normalized);
     }
 
-      if (russianMinuteTeens[normalized] !== undefined) {
-        return russianMinuteTeens[normalized];
-      }
-      
-      const parts = normalized.split(/\s+/u);
-
-      if (parts.length === 1) {
-        return russianMinuteUnits[parts[0]] ??
-          russianMinuteTens[parts[0]];
-      }
-
-      return (
-        russianMinuteTens[parts[0]] +
-        russianMinuteUnits[parts[1]]
-      );
+    if (russianMinuteTeens[normalized] !== undefined) {
+      return russianMinuteTeens[normalized];
     }
 
-    const russianHours = {
-      'один': 1, 'одна': 1,
-      'два': 2, 'две': 2,
-      'три': 3,
-      'четыре': 4,
-      'пять': 5,
-      'шесть': 6,
-      'семь': 7,
-      'восемь': 8,
-      'девять': 9,
-      'десять': 10,
-      'одиннадцать': 11,
-      'двенадцать': 12
-    };
+    const parts = normalized.split(/\s+/u);
 
-    const russianOrdinalHours = {
-      'первого': 1,
-      'второго': 2,
-      'третьего': 3,
-      'четвертого': 4,
-      'четвёртого': 4,
-      'пятого': 5,
-      'шестого': 6,
-      'седьмого': 7,
-      'восьмого': 8,
-      'девятого': 9,
-      'десятого': 10,
-      'одиннадцатого': 11,
-      'двенадцатого': 12
-    };
+    if (parts.length === 1) {
+      return russianMinuteUnits[parts[0]] ??
+        russianMinuteTens[parts[0]] ??
+        NaN;
+    }
 
-    if (russianClockMatch[1]) {
-      const targetHour =
-        russianHours[russianClockMatch[2].toLowerCase()] ??
-        Number(russianClockMatch[2]);
+    const tens = russianMinuteTens[parts[0]];
+    const units = russianMinuteUnits[parts[1]];
 
-      const minutes = parseRussianMinutes(russianClockMatch[1]);
+    if (tens === undefined || units === undefined) {
+      return NaN;
+    }
 
-      if (minutes >= 1 && minutes <= 59) {
-        hour = (targetHour + 11) % 12;
-        minute = 60 - minutes;
-        timeMatch = russianClockMatch;
-      }
-    } else {
-      const minutes = parseRussianMinutes(russianClockMatch[3]);
-      const targetHour =
-        russianOrdinalHours[russianClockMatch[4].toLowerCase()];
+    return tens + units;
+  }
 
-      if (minutes >= 1 && minutes <= 59) {
-        hour = (targetHour + 11) % 12;
-        minute = minutes;
-        timeMatch = russianClockMatch;
-      }
+  const russianHours = {
+    'один': 1, 'одна': 1,
+    'два': 2, 'две': 2,
+    'три': 3,
+    'четыре': 4,
+    'пять': 5,
+    'шесть': 6,
+    'семь': 7,
+    'восемь': 8,
+    'девять': 9,
+    'десять': 10,
+    'одиннадцать': 11,
+    'двенадцать': 12
+  };
+
+   const russianOrdinalHours = {
+    'первого': 1,
+    'второго': 2,
+    'третьего': 3,
+    'четвертого': 4,
+    'четвёртого': 4,
+    'пятого': 5,
+    'шестого': 6,
+    'седьмого': 7,
+    'восьмого': 8,
+    'девятого': 9,
+    'десятого': 10,
+    'одиннадцатого': 11,
+    'двенадцатого': 12
+  };
+
+  if (russianClockMatch[1]) {
+    const targetHour =
+      russianHours[russianClockMatch[2].toLowerCase()] ??
+      Number(russianClockMatch[2]);
+
+    const minutes = parseRussianMinutes(russianClockMatch[1]);
+
+    if (minutes >= 1 && minutes <= 59) {
+      hour = (targetHour + 11) % 12;
+      minute = 60 - minutes;
+      timeMatch = russianClockMatch;
+    }
+  } else {
+    const minutes = parseRussianMinutes(russianClockMatch[3]);
+    const targetHour =
+      russianOrdinalHours[russianClockMatch[4].toLowerCase()];
+
+    if (minutes >= 1 && minutes <= 59) {
+      hour = (targetHour + 11) % 12;
+      minute = minutes;
+      timeMatch = russianClockMatch;
     }
   }
+}
 }
 
   // Українська конструкція "без п'яти дев'ять"
