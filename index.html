@@ -4635,6 +4635,17 @@ if (numericDateMatch) {
       }
     }
   }
+
+  // Російський цифровий час із початковим нулем: "ноль восемь", "ноль ноль"
+  for (const zeroWord of ['ноль', 'нуль']) {
+    minuteWords[`${zeroWord} ноль`] = 0;
+
+    for (const [unitValue, unitForms] of Object.entries(russianMinuteUnits)) {
+      for (const unitWord of unitForms) {
+        minuteWords[`${zeroWord} ${unitWord}`] = Number(unitValue);
+      }
+    }
+  }
   
   const periodPattern =
    '(?:' +
