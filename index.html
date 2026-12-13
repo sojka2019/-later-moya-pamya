@@ -5110,6 +5110,21 @@ if (!timeMatch) {
     }
   }
 
+// Російський цифровий час: "0 часов 15 минут" = 00:15
+const russianZeroHourMatch = !timeMatch ? text.match(
+  /(?<![\p{L}\p{N}])0\s+час(?:ов|а)?\s+(\d{1,2})\s+минут(?:а|ы)?(?![\p{L}\p{N}])/iu
+) : null;
+
+if (russianZeroHourMatch) {
+  const zeroMinutes = Number(russianZeroHourMatch[1]);
+
+  if (zeroMinutes >= 0 && zeroMinutes <= 59) {
+    hour = 0;
+    minute = zeroMinutes;
+    timeMatch = russianZeroHourMatch;
+  }
+}
+  
 // Російський час: "в начале восьмого" = 07:00
 const russianBeginningHourMatch = !timeMatch ? text.match(
   /(?<![\p{L}\p{N}])в\s*начале\s+(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
