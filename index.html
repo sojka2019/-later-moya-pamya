@@ -6450,15 +6450,21 @@ const dayPeriods = [
     hour: 14
   }
 ];
-  if (!hasTime) {
-    for (const period of dayPeriods) {
-      if (period.regex.test(text)) {
-        defaultHour = period.hour;
-        text = text.replace(period.regex, ' ');
-        break;
-      }
+console.log('DAY PERIOD CHECK:', { text, hasTime });
+
+if (!hasTime) {
+  for (const period of dayPeriods) {
+    const match = text.match(period.regex);
+
+    if (match) {
+      console.log('DAY PERIOD MATCH:', period.hour, match[0]);
+
+      defaultHour = period.hour;
+      text = text.replace(period.regex, ' ');
+      break;
     }
   }
+}
 
    if (!invalidExplicitDate && (hasDate || defaultHour !== null) && !hasTime) {
     date.setHours(defaultHour === null ? 9 : defaultHour, 0, 0, 0);
