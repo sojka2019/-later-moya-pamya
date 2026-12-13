@@ -3244,11 +3244,12 @@ if (
   ? Number(word)
   : relativeNumbers[word];
     
-    if (daysToAdd) {
-      date.setDate(date.getDate() + daysToAdd);
-      hasDate = true;
-      text = text.replace(relativeDayMatch[0], ' ');
-    }
+  if (daysToAdd) {
+    date.setDate(date.getDate() + daysToAdd);
+    hasDate = true;
+    hasTime = true;
+    text = text.replace(relativeDayMatch[0], ' ');
+  }
   }
    
   // Англійська конструкція: days from now
