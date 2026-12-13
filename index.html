@@ -5169,7 +5169,9 @@ if (russianClockMatch) {
       russianHours[russianClockMatch[1].toLowerCase()] ??
       Number(russianClockMatch[1]);
 
-    hour = (targetHour + 11) % 12;
+   hour = targetHour > 12
+     ? targetHour - 1
+     : (targetHour + 11) % 12;
     minute = 45;
     timeMatch = russianClockMatch;
   }
