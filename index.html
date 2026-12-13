@@ -5074,6 +5074,13 @@ if (!timeMatch) {
       timeMatch = russian24HourMatch;
     }
   }
+
+  console.log('BEFORE RUSSIAN CLOCK CHECK:', {
+    text,
+    timeMatch: timeMatch && timeMatch[0],
+    hour,
+    minute
+  });
   
   const russianClockMatch = !timeMatch ? text.match(
   new RegExp(
