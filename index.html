@@ -5136,6 +5136,33 @@ if (russianBeginningHourMatch) {
   minute = 0;
   timeMatch = russianBeginningHourMatch;
 }
+
+  // Російський час: "в конце седьмого" = 06:50
+  const russianEndingHourMatch = !timeMatch ? text.match(
+    /(?<![\p{L}\p{N}])в\s*конце\s+(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
+  ) : null;
+
+  if (russianEndingHourMatch) {
+    const endingHours = {
+      'первого': 1,
+      'второго': 2,
+      'третьего': 3,
+      'четвертого': 4,
+      'четвёртого': 4,
+      'пятого': 5,
+      'шестого': 6,
+      'седьмого': 7,
+      'восьмого': 8,
+      'девятого': 9,
+      'десятого': 10,
+      'одиннадцатого': 11,
+      'двенадцатого': 12
+    };
+
+    hour = endingHours[russianEndingHourMatch[1].toLowerCase()] - 1;
+    minute = 50;
+    timeMatch = russianEndingHourMatch;
+  }
   
   console.log('BEFORE RUSSIAN CLOCK CHECK:', {
     text,
