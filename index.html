@@ -5110,6 +5110,33 @@ if (!timeMatch) {
     }
   }
 
+// Російський час: "в начале восьмого" = 07:00
+const russianBeginningHourMatch = !timeMatch ? text.match(
+  /(?<![\p{L}\p{N}])в\s*начале\s+(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
+) : null;
+
+if (russianBeginningHourMatch) {
+  const beginningHours = {
+    'первого': 1,
+    'второго': 2,
+    'третьего': 3,
+    'четвертого': 4,
+    'четвёртого': 4,
+    'пятого': 5,
+    'шестого': 6,
+    'седьмого': 7,
+    'восьмого': 8,
+    'девятого': 9,
+    'десятого': 10,
+    'одиннадцатого': 11,
+    'двенадцатого': 12
+  };
+
+  hour = beginningHours[russianBeginningHourMatch[1].toLowerCase()] - 1;
+  minute = 0;
+  timeMatch = russianBeginningHourMatch;
+}
+  
   console.log('BEFORE RUSSIAN CLOCK CHECK:', {
     text,
     timeMatch: timeMatch && timeMatch[0],
