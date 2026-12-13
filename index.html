@@ -2421,6 +2421,19 @@ function parseVoiceReminder(transcript) {
     }
     return false;
   }
+
+// Російський дробовий відносний час: полтора дня = 36 часов
+const russianFractionalDaysMatch = text.match(
+  /(?<![\p{L}\p{N}])через\s+(полтора|полутора|1[,.]5)\s+дня(?![\p{L}\p{N}])/iu
+);
+
+if (russianFractionalDaysMatch) {
+  date = new Date(now.getTime() + 36 * 60 * 60 * 1000);
+  hasDate = true;
+  hasTime = true;
+
+  text = text.replace(russianFractionalDaysMatch[0], ' ');
+}
   
 // Відносний час: через годину, дві години або кілька хвилин
 // Через пів години / полчаса
