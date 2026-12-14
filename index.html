@@ -5060,23 +5060,17 @@ if (numericDateMatch) {
     }
   }
 
-  // Український розмовний час: "пів на восьму" = 07:30
-const halfToMatch = text.match(
-  /(?<![\p{L}\p{N}])(?:о\s+)?пів\s+на\s+(першу|другу|третю|четверту|п’яту|п'яту|шосту|сьому|восьму|дев’яту|дев'яту|десяту|одинадцяту|дванадцяту)(?![\p{L}\p{N}])/iu
-);
+// Український розмовний час — окремий модуль
+const activeLanguage = localStorage.getItem('app-language') || 'uk';
 
-if (halfToMatch && !timeMatch) {
-  const halfHours = {
-    'першу': 1, 'другу': 2, 'третю': 3,
-    'четверту': 4, 'п’яту': 5, "п'яту": 5,
-    'шосту': 6, 'сьому': 7, 'восьму': 8,
-    'дев’яту': 9, "дев'яту": 9,
-    'десяту': 10, 'одинадцяту': 11, 'дванадцяту': 12
-  };
-  
-  hour = (halfHours[halfToMatch[1].toLowerCase()] + 11) % 12;
-  minute = 30;
-  timeMatch = halfToMatch;
+if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseHalfTo(text);
+
+  if (result) {
+    hour = result.hour;
+    minute = result.minute;
+    timeMatch = { 0: result.match, index: text.indexOf(result.match) };
+  }
 }
 
 // Російські розмовні форми: "половина восьмого",
