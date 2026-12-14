@@ -93,6 +93,20 @@ export const ukLanguage = Object.freeze({
     'обід',
     'обідом',
     'обіді'
-  ]
+  ],
+
+  // Перевірка дробового відносного часу
+  parseFractionalHours(text) {
+    const match = text.match(this.fractionalHoursPattern);
+    if (!match) return null;
+
+    const value = match[1].toLowerCase().replace(/\s+/g, ' ');
+    const hours = this.fractionalHours[value] ?? Number(value.replace(',', '.'));
+
+    return {
+      match: match[0],
+      hours
+    };
+  }
 
 });
