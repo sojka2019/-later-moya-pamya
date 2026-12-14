@@ -2587,31 +2587,19 @@ if (russianFractionalHoursMatch) {
   text = text.replace(russianFractionalHoursMatch[0], ' ');
 }
   
-// Український дробовий відносний час:
-// через півтори години, дві з половиною години тощо
-const ukrainianFractionalHoursMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(півтори|півтора|півтора\s+години|дві\s+з\s+половиною|три\s+з\s+половиною|чотири\s+з\s+половиною|1[,.]5|2[,.]5|3[,.]5|4[,.]5)\s*(?:годину|години|годин)?(?![\p{L}\p{N}])/iu
-);
+// Український дробовий відносний час — окремий модуль
+const activeLanguage = localStorage.getItem('app-language') || 'uk';
 
-if (ukrainianFractionalHoursMatch) {
-  const value = ukrainianFractionalHoursMatch[1]
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
+if (activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseFractionalHours(text);
 
-  const hours = {
-    'півтори': 1.5,
-    'півтора': 1.5,
-    'півтора години': 1.5,
-    'дві з половиною': 2.5,
-    'три з половиною': 3.5,
-    'чотири з половиною': 4.5
-  }[value] ?? Number(value.replace(',', '.'));
+  if (result) {
+    date = new Date(now.getTime() + result.hours * 60 * 60 * 1000);
+    hasDate = true;
+    hasTime = true;
 
-  date = new Date(now.getTime() + hours * 60 * 60 * 1000);
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(ukrainianFractionalHoursMatch[0], ' ');
+    text = text.replace(result.match, ' ');
+  }
 }
   
    const amounts = {
