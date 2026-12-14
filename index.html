@@ -5716,25 +5716,28 @@ if (ukrainianWithoutMatch && !timeMatch) {
       ukMinuteAlternatives.join("|") +
       ")";
 
+    // Український розмовний час: "чверть на дев'яту"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseQuarterTo(text);
+
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+
+       timeMatch = [result.match];
+       timeMatch.index = text.indexOf(result.match);
+       timeMatch.input = text;
+
+        console.log("УКРАЇНСЬКИЙ ЧАС ІЗ МОДУЛЯ:", result);
+      }
+    }
+    
     const ukPatterns = [
       {
        regex: new RegExp(
          "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
        ),
         getTime: m => [ukHours[m[1].toLowerCase()] - 1, 30]
-      },
-      {
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(?:чверть|чверт|чвер|четверть)\\s+на\\s+(" +
-          ukHour + "|1[0-2]|[1-9])(?:-ту|-тую)?(?![\\p{L}\\p{N}])",
-          "iu"
-        ),
-        getTime: m => [
-          ((
-            ukHours[m[1].toLowerCase()] ?? Number(m[1])
-          ) + 23) % 24,
-          15
-        ]
       },
       {
         // Цифрова форма після розпізнавання голосу:
@@ -6280,7 +6283,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       timeMatch = null;
     }
 
-    if (timeMatch) {
+    if (timeMatch && timeMatch[1] !== undefined) {
       hour = /^\d+$/.test(timeMatch[1])
         ? Number(timeMatch[1])
         : hourWords[timeMatch[1].toLowerCase()];
