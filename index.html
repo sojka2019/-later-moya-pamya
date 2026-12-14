@@ -2281,7 +2281,7 @@ $('saveNote').onclick=()=>{
   closeModal();
 };
 $('search').addEventListener('input', () => {
-  resetCategoryFilter();
+  window.resetCategoryFilter();
   render();
 });
 document.querySelector('.categories').addEventListener('click', e => {
@@ -7109,7 +7109,7 @@ $('micHint').textContent = readyLabels[1];
 };
 
 recognition.start()};
-resetCategoryFilter();
+window.resetCategoryFilter();
 load();
 </script>
 <script>
