@@ -2811,7 +2811,7 @@ for (const [tenValue, tenWords] of Object.entries(ukRelativeTens)) {
   }
 }
 
-// Німецькі складені числа для відносного часу: 30–59
+// Німецькі складені числа для відносного часу: 30–60
 const germanRelativeUnits = {
   1: 'ein',
   2: 'zwei',
@@ -2827,14 +2827,15 @@ const germanRelativeUnits = {
 const germanRelativeTens = {
   30: 'dreißig',
   40: 'vierzig',
-  50: 'fünfzig'
+  50: 'fünfzig',
+  60: 'sechzig'
 };
 
 for (const [tenValue, tenWord] of Object.entries(germanRelativeTens)) {
-  // Додаємо самостійні десятки: dreißig, vierzig, fünfzig
+ // Додаємо самостійні десятки: dreißig, vierzig, fünfzig, sechzig
   amounts[tenWord] = Number(tenValue);
 
-  // Додаємо складені числа: einunddreißig ... neunundfünfzig
+ // Додаємо складені числа: einunddreißig ... neunundsechzig
   for (const [unitValue, unitWord] of Object.entries(germanRelativeUnits)) {
     amounts[`${unitWord}und${tenWord}`] =
       Number(tenValue) + Number(unitValue);
