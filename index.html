@@ -4178,7 +4178,25 @@ const monthDateRegex = new RegExp(
   ')(?:(?:\\s+(?:de|of))?\\s+(\\d{4})(?:\\s+(?:року|Jahr))?)?(?![\\p{L}])',
   'iu'
 );
-const monthMatch = text.match(monthDateRegex);
+// Захист німецького розмовного часу від помилкового розпізнавання як дати
+const germanHalfDigitalGuardMatch = text.match(
+  /(?<![\p{L}\p{N}])(?:\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(?:uhr\s+)?(?:nach|vor)\s+\d{1,2}:30(?:\s+uhr)?(?![\p{L}\p{N}])/iu
+);
+
+const overlapsGermanHalfDigital = match =>
+  !!(
+    match &&
+    germanHalfDigitalGuardMatch &&
+    match.index < germanHalfDigitalGuardMatch.index + germanHalfDigitalGuardMatch[0].length &&
+    match.index + match[0].length > germanHalfDigitalGuardMatch.index
+  );
+
+const monthMatchCandidate = text.match(monthDateRegex);
+const monthMatch = overlapsGermanHalfDigital(monthMatchCandidate)
+  ? null
+  : monthMatchCandidate;
+
+console.log('Перевірка дати:', text, monthMatch);
 console.log('Перевірка дати:', text, monthMatch);
   
 const monthFirstRegex = new RegExp(
@@ -4190,7 +4208,10 @@ const monthFirstRegex = new RegExp(
   'iu'
 );
 
-const monthFirstMatch = text.match(monthFirstRegex);
+const monthFirstMatchCandidate = text.match(monthFirstRegex);
+const monthFirstMatch = overlapsGermanHalfDigital(monthFirstMatchCandidate)
+  ? null
+  : monthFirstMatchCandidate;
 console.log('ПЕРЕВІРКА MONTH-FIRST:', monthFirstRegex, monthFirstMatch);
 if (monthMatch || monthFirstMatch) {
  const matched =
@@ -4937,7 +4958,7 @@ if (numericDateMatch) {
   // наприклад: fünf nach 7:30, fünf vor 7:30
 
   const germanHalfDigitalMatch = text.match(
-    /(?<![\p{L}\p{N}])(?:(\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(nach|vor)\s+)(\d{1,2}):30(?:\s*uhr)?(?![\p{L}\p{N}])/iu
+    /(?<![\p{L}\p{N}])(\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(?:uhr\s+)?(nach|vor)\s+(\d{1,2}):30(?:\s*uhr)?(?![\p{L}\p{N}])/iu
   );
 
   if (germanHalfDigitalMatch && !timeMatch) {
