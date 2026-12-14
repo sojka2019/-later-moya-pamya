@@ -107,7 +107,7 @@ export const ukLanguage = Object.freeze({
       match: match[0],
       hours
     };
-  }
+  },
 
   // Український розмовний час: "пів на восьму"
   parseHalfTo(text) {
