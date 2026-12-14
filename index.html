@@ -4933,6 +4933,61 @@ if (numericDateMatch) {
     `viertel\\s+(nach|vor)\\s+(${germanHourPattern}|\\d{1,2})` +
     ')(?![\\p{L}\\p{N}])';
 
+  // Спеціальне правило: nach/vor перед цифровим часом,
+  // наприклад: fünf nach 7:30, fünf vor 7:30
+
+  const germanHalfDigitalMatch = text.match(
+    /(?<![\p{L}\p{N}])(?:(\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(nach|vor)\s+)(\d{1,2}):30(?:\s*uhr)?(?![\p{L}\p{N}])/iu
+  );
+
+  if (germanHalfDigitalMatch && !timeMatch) {
+    const getGermanNumber = value =>
+      /^\d+$/.test(value)
+        ? Number(value)
+        : germanNumbers[value.toLowerCase()];
+
+    const minutes = getGermanNumber(germanHalfDigitalMatch[1]);
+    const baseHour = Number(germanHalfDigitalMatch[3]);
+
+    if (
+      Number.isFinite(minutes) &&
+      Number.isFinite(baseHour) &&
+      minutes >= 1 &&
+      minutes <= 29 &&
+      baseHour >= 1 &&
+      baseHour <= 12
+    ) {
+      hour = germanHalfDigitalMatch[2] === 'nach'
+        ? baseHour
+        : baseHour - 1;
+
+      minute = germanHalfDigitalMatch[2] === 'nach'
+        ? 30 + minutes
+        : 30 - minutes;
+
+      if (hour < 0) hour = 23;
+
+      const germanPrefixMatch = text
+        .slice(0, germanHalfDigitalMatch.index)
+        .match(/um\s*$/iu);
+
+      if (germanPrefixMatch) {
+        germanHalfDigitalMatch[0] =
+          germanPrefixMatch[0] + germanHalfDigitalMatch[0];
+
+        germanHalfDigitalMatch.index -= germanPrefixMatch[0].length;
+      }
+
+      timeMatch = germanHalfDigitalMatch;
+
+      console.log('GERMAN HALF DIGITAL TIME:', {
+        match: germanHalfDigitalMatch[0],
+        hour,
+        minute
+      });
+    }
+  } 
+  
   const germanTimeMatch = text.match(
     new RegExp(germanTimePattern, 'iu')
   );
