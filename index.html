@@ -7288,5 +7288,15 @@ document.addEventListener('visibilitychange', () => {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-  </script>
+   </script>
+
+<script type="module">
+  import { ukLanguage } from './voice-parser/languages/uk.js';
+
+  window.ukLanguage = ukLanguage;
+
+  console.log('Український модуль завантажено:', window.ukLanguage.locale);
+</script>
+
 </body>
+
