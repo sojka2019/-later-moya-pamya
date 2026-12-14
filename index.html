@@ -2309,13 +2309,13 @@ document.querySelector('.categories').addEventListener('click', e => {
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
-function resetCategoryFilter() {
+window.resetCategoryFilter = function() {
   activeFilter = 'Усе';
 
   document.querySelectorAll('.category-box').forEach(b => {
     b.classList.toggle('active', b.dataset.filter === 'Усе');
   });
-}
+};
 
 $('showUpcomingNotes').addEventListener('click', () => {
   showAllNotes = false;
@@ -7271,7 +7271,7 @@ document.addEventListener('visibilitychange', () => {
 
     const target = button.dataset.screen;
     if (target === 'screenReminders' || target === 'screenCategories') {
-      resetCategoryFilter();
+     window.resetCategoryFilter();
     }
      
     if (target === 'screenSettings') {
