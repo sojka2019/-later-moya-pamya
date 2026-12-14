@@ -4961,7 +4961,7 @@ if (numericDateMatch) {
     /(?<![\p{L}\p{N}])(\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(?:uhr\s+)?(nach|vor)\s+(\d{1,2}):30(?:\s*uhr)?(?![\p{L}\p{N}])/iu
   );
 
-  if (germanHalfDigitalMatch && !timeMatch) {
+   if (germanHalfDigitalMatch && !timeMatch) {
     const getGermanNumber = value =>
       /^\d+$/.test(value)
         ? Number(value)
@@ -4978,15 +4978,11 @@ if (numericDateMatch) {
       baseHour >= 1 &&
       baseHour <= 12
     ) {
-      hour = germanHalfDigitalMatch[2] === 'nach'
-        ? baseHour
-        : baseHour - 1;
+      hour = baseHour;
 
       minute = germanHalfDigitalMatch[2] === 'nach'
         ? 30 + minutes
         : 30 - minutes;
-
-      if (hour < 0) hour = 23;
 
       const germanPrefixMatch = text
         .slice(0, germanHalfDigitalMatch.index)
@@ -5007,7 +5003,7 @@ if (numericDateMatch) {
         minute
       });
     }
-  } 
+  }
   
   const germanTimeMatch = text.match(
     new RegExp(germanTimePattern, 'iu')
