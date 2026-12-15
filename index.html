@@ -5792,6 +5792,19 @@ if (ukrainianWithoutMatch && !timeMatch) {
         console.log("УКРАЇНСЬКІ ХВИЛИНИ З МОДУЛЯ:", result);
       }
     }
+
+    // Український час: "за п'ять хвилин восьма"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseMinutesBeforeHour(text);
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+        console.log("УКРАЇНСЬКІ ХВИЛИНИ ДО ГОДИНИ З МОДУЛЯ:", result);
+      }
+    }
     
     const ukPatterns = [
       {
