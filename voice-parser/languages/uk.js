@@ -923,4 +923,62 @@ export const ukLanguage = Object.freeze({
       minute: 60 - minute
     };
   },
+
+  // Український час: "о восьмій нуль одна" = 08:01
+  parseHourWithSpokenMinutes(text) {
+    const minuteWords = {
+      "нуль": 0,
+      "нуль одна": 1,
+      "нуль одну": 1,
+      "нуль дві": 2,
+      "нуль двох": 2,
+      "нуль три": 3,
+      "нуль чотири": 4,
+      "нуль п'ять": 5,
+      "нуль дев'ять": 9,
+      "одна": 1,
+      "одну": 1,
+      "дві": 2,
+      "три": 3,
+      "чотири": 4,
+      "п'ять": 5,
+      "десять": 10,
+      "п'ятнадцять": 15,
+      "двадцять": 20,
+      "тридцять": 30,
+      "сорок": 40,
+      "п'ятдесят": 50
+    };
+
+    const hourAlternatives = Object.keys(this.ukHours)
+      .sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+    const minuteAlternatives = Object.keys(minuteWords)
+      .sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+    const match = text.match(
+      new RegExp(
+        "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" +
+        hourAlternatives.join("|") +
+        ")\\s+(" +
+        minuteAlternatives.join("|") +
+        ")(?![\\p{L}\\p{N}])",
+        "iu"
+      )
+    );
+
+    if (!match) return null;
+
+    const hour = this.ukHours[match[1].toLowerCase()];
+    const minuteText = match[2].toLowerCase().replace(/’/g, "'");
+    const minute = minuteWords[minuteText];
+
+    return {
+      match: match[0],
+      hour,
+      minute
+    };
+  },
 });
