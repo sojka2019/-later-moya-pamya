@@ -6078,8 +6078,8 @@ const hoursTo = {
     timeMatch = ukrainianHalfDigitalMatch;
   }
 
-  console.log('UK HALF DIGITAL:', ukrainianHalfDigitalMatch?.[0]);
-  console.log('CURRENT TIME MATCH:', timeMatch?.[0]);
+  alert('UK HALF DIGITAL: ' + (ukrainianHalfDigitalMatch?.[0] || 'немає') +
+      '\nCURRENT TIME MATCH: ' + (timeMatch?.[0] || 'немає'));
   console.log('ПЕРЕВІРКА ЦИФРОВОГО ЧАСУ:', timeMatch && timeMatch[0], hour, minute);
 
 console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
