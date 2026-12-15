@@ -200,4 +200,21 @@ export const ukLanguage = Object.freeze({
       minute: 15
     };
   },
+
+  // Українська конструкція: "половина восьмої" = 07:30
+  parseHalfHour(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])половина\s+(першої|першу|другої|другу|третьої|третю|четвертої|четверту|п’ятої|п'ятої|п’яту|п'яту|шостої|шосту|сьомої|сьому|восьмої|восьму|дев’ятої|дев'ятої|дев’яту|дев'яту|десятої|десяту|одинадцятої|одинадцяту|дванадцятої|дванадцяту)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const targetHour = this.ukHours[match[1].toLowerCase()];
+
+    return {
+      match: match[0],
+      hour: (targetHour + 23) % 24,
+      minute: 30
+    };
+  },
 });
