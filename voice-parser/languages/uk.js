@@ -183,4 +183,21 @@ export const ukLanguage = Object.freeze({
       minute: 45
     };
   },
+
+    // Українська конструкція: "чверть по восьмій" = 08:15
+  parseQuarterPast(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])(?:чверть|четверть)\s+по\s+(першій|першої|другій|другої|третій|третьої|четвертій|четвертої|п’ятій|п'ятій|шостій|шостої|сьомій|сьомої|восьмій|восьмої|дев’ятій|дев'ятій|десятій|десятої|одинадцятій|одинадцятої|дванадцятій|дванадцятої)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const targetHour = this.ukHours[match[1].toLowerCase()];
+
+    return {
+      match: match[0],
+      hour: targetHour,
+      minute: 15
+    };
+  },
 });
