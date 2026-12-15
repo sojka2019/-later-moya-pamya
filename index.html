@@ -5844,6 +5844,19 @@ if (ukrainianWithoutMatch && !timeMatch) {
         console.log("УКРАЇНСЬКІ ХВИЛИНИ ДО ГОДИНИ З МОДУЛЯ:", result);
       }
     }
+
+    // Український час: "без десяти хвилин восьмої"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseMinutesWithoutHour(text);
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+        console.log("УКРАЇНСЬКІ ХВИЛИНИ БЕЗ ГОДИНИ З МОДУЛЯ:", result);
+      }
+    }
     
     const ukPatterns = [
       {
