@@ -6545,10 +6545,17 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     hasTime = true;
     hasDate = true; 
 
+    const timeMatchText =
+      escapeRegex(timeMatch[0]) +
+      (activeLanguage === 'uk' &&
+       /^половина\s+\d{1,2}$/iu.test(timeMatch[0])
+        ? '(?:-(?:ї|ої))?'
+        : '');
+
      text = text.replace(
         new RegExp(
           '(?<![\\p{L}\\p{N}])(?:(?:о|об|at|во)\\s+)?' +
-          escapeRegex(timeMatch[0]) +
+          timeMatchText +
           '(?:\\s+(?:час(?:а|ов|у)?|годин(?:а|и|і|у|ою)?|heure(?:s)?|uhr)(?![\\p{L}\\p{N}]))?' +
           '(?:\\s+минут(?:а|ы|у|е)?(?![\\p{L}\\p{N}]))?' +
           '(?:\\s+(?:' + periodPattern + ')(?![\\p{L}\\p{N}]))?' +
