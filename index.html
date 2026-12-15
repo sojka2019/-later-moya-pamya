@@ -5887,21 +5887,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
           15
         ]
       }, 
-      {
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+до\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
-        ),
-        getTime: m => {
-          console.log("ПЕРЕВІРКА ХВИЛИН ДО:", {
-            match: m[0],
-            minute: m[1],
-            hour: m[2],
-            minuteValue: ukMinutes[normalizeUkMinute(m[1])],
-            hourValue: ukHours[m[2].toLowerCase()]
-          });
-          return [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]];
-        }
-      },
+     
       {
         // Українська форма з цифровою годиною:
         // "за 5 хвилин 10" = 09:55
