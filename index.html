@@ -5916,12 +5916,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
         ]
       },
       {
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])без\\s+(" + ukMinute + ")(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
-        ),
-        getTime: m => [(ukHours[m[2].toLowerCase()] + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
-      },
-      {
         // Український час: "о восьмій нуль одна" = 08:01
         regex: new RegExp(
           "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(" +
