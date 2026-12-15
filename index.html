@@ -5819,6 +5819,19 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
+    // Український час: "без десяти хвилин восьмої"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseMinutesWithoutHour(text);
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+        console.log("УКРАЇНСЬКІ ХВИЛИНИ БЕЗ ГОДИНИ З МОДУЛЯ:", result);
+      }
+    }
+
     // Український час: "сім хвилин одинадцятої"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseMinutesWithHourGenitive(text);
@@ -5845,19 +5858,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
-    // Український час: "без десяти хвилин восьмої"
-    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
-      const result = window.ukLanguage.parseMinutesWithoutHour(text);
-      if (result) {
-        hour = result.hour;
-        minute = result.minute;
-        timeMatch = [result.match];
-        timeMatch.index = text.indexOf(result.match);
-        timeMatch.input = text;
-        console.log("УКРАЇНСЬКІ ХВИЛИНИ БЕЗ ГОДИНИ З МОДУЛЯ:", result);
-      }
-    }
-    
     const ukPatterns = [
       {
        regex: new RegExp(
