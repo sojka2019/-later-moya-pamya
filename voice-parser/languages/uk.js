@@ -956,7 +956,7 @@ export const ukLanguage = Object.freeze({
 
     const minuteAlternatives = Object.keys(minuteWords)
       .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]"));
 
     const match = text.match(
       new RegExp(
