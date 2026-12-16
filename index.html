@@ -5806,6 +5806,12 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
+    console.log("ПЕРЕД УКРАЇНСЬКИМИ МЕТОДАМИ:", {
+      timeMatch,
+      activeLanguage,
+      text
+    });
+
     // Український час: "п'ять хвилин по восьмій"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseMinutesPastHour(text);
