@@ -5851,6 +5851,19 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
+    // Український час: "о восьмій нуль одна" = 08:01
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseHourWithSpokenMinutes(text);
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+        console.log("УКРАЇНСЬКА ГОДИНА З ПРОМОВЛЕНИМИ ХВИЛИНАМИ З МОДУЛЯ:", result);
+      }
+    }
+    
     // Український час: "сім хвилин одинадцятої"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseMinutesWithHourGenitive(text);
@@ -5919,22 +5932,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
           15
         ]
       }, 
-      {
-        // Український час: "о восьмій нуль одна" = 08:01
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])(?:о\\s+)?(" + ukHour + ")\\s+(" +
-          "нуль\\s+(?:одна|одну|дві|двох|три|чотири|п'ять|п’ять|дев'ять|дев’ять)" +
-          "|нуль|одна|одну|дві|три|чотири|п'ять|п’ять|десять|п'ятнадцять|п’ятнадцять|двадцять|тридцять|сорок|п'ятдесят|п’ятдесят" +
-          ")(?![\\p{L}\\p{N}])",
-          "iu"
-        ),
-        getTime: m => [
-          ukHours[m[1].toLowerCase()],
-          m[2].toLowerCase().startsWith("нуль ")
-            ? ukMinutes[m[2].toLowerCase().replace(/\s+/g, " ")]
-            : ukMinutes[normalizeUkMinute(m[2].toLowerCase())]
-        ]
-      },
       {
         // Скорочена форма після розпізнавання голосу: "за 10 8" = 07:50
         regex: new RegExp(
