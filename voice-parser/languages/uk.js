@@ -552,11 +552,23 @@ export const ukLanguage = Object.freeze({
       )
     );
 
-    if (!match) return null;
+    if (!match) {
+      console.log("UK parseMinutesPastHour: збіг не знайдено", {
+        text,
+        minutePattern,
+        hourPattern
+      });
+      return null;
+    }
+
+    console.log("UK parseMinutesPastHour: знайдено", match);
 
     const minuteText = match[1].toLowerCase().replace(/’/g, "'");
     const minute = minuteWords[minuteText] ?? Number(minuteText);
-    const targetHour = this.ukHours[match[2].toLowerCase()];
+    const hourText = match[2].toLowerCase();
+    const targetHour = /^\d+$/.test(hourText)
+      ? Number(hourText)
+      : this.ukHours[hourText];
 
     return {
       match: match[0],
