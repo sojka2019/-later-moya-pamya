@@ -5851,19 +5851,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
-    // Український час: "о восьмій нуль одна" = 08:01
-    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
-      const result = window.ukLanguage.parseHourWithSpokenMinutes(text);
-      if (result) {
-        hour = result.hour;
-        minute = result.minute;
-        timeMatch = [result.match];
-        timeMatch.index = text.indexOf(result.match);
-        timeMatch.input = text;
-        console.log("УКРАЇНСЬКА ГОДИНА З ПРОМОВЛЕНИМИ ХВИЛИНАМИ З МОДУЛЯ:", result);
-      }
-    }
-
     // Український час: "сім хвилин одинадцятої"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseMinutesWithHourGenitive(text);
