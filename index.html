@@ -5870,6 +5870,11 @@ if (ukrainianWithoutMatch && !timeMatch) {
 
     // Український час: "за 5 хвилин 10" або "без десяти хвилин 8"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      console.log("ПЕРЕВІРКА ПЕРЕД DIGITAL HOUR:", {
+        text,
+        activeLanguage,
+        timeMatch
+      });
       const result = window.ukLanguage.parseMinutesBeforeDigitalHour(text);
       if (result) {
         hour = result.hour;
