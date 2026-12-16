@@ -172,6 +172,7 @@ export const ukLanguage = Object.freeze({
   // "без чверті дев'яту" = 08:45
   // "чверть до восьмої" = 07:45
   // "за чверть до восьмої" = 07:45
+  // Цифрові форми: "за чверть 9-та", "за чверть 9:00", "за чверть 9" = 08:45
   parseQuarterBefore(text) {
     const hourPattern =
       "(першої|першу|другої|другу|третьої|третю|четвертої|четверту|п’ятої|п'ятої|п’яту|п'яту|шостої|шосту|сьомої|сьому|восьмої|восьму|дев’ятої|дев'ятої|дев’яту|дев'яту|десятої|десяту|одинадцятої|одинадцяту|дванадцятої|дванадцяту)";
@@ -194,11 +195,17 @@ export const ukLanguage = Object.freeze({
       )
     );
 
-    const match = beforeMatch || toMatch;
+    const digitalMatch = text.match(
+      /(?<![\p{L}\p{N}])за\s+чверть\s+(1[0-2]|[1-9])(?::00|-(?:та|тої|ої|й|а|я))?(?![\p{L}\p{N}]|:\d)/iu
+    );
+
+    const match = beforeMatch || toMatch || digitalMatch;
 
     if (!match) return null;
 
-    const targetHour = this.ukHours[match[1].toLowerCase()];
+    const targetHour = digitalMatch && match === digitalMatch
+      ? Number(match[1])
+      : this.ukHours[match[1].toLowerCase()];
 
     return {
       match: match[0],
