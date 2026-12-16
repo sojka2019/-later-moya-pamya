@@ -5907,12 +5907,6 @@ if (ukrainianWithoutMatch && !timeMatch) {
 
     const ukPatterns = [
       {
-       regex: new RegExp(
-         "(?<![\\p{L}\\p{N}])(?:о\\s+)?пів\\s+на\\s+(" + ukHour + ")(?![\\p{L}\\p{N}])", "iu"
-       ),
-        getTime: m => [ukHours[m[1].toLowerCase()] - 1, 30]
-      },
-      {
         // Цифрова форма після розпізнавання голосу:
         // "за чверть 9-та" або "за чверть 9:00" = 08:45
         regex: /(?<![\p{L}\p{N}])за\s+чверть\s+(1[0-2]|[1-9])(?::00|-(?:та|тої|ої|й|а|я))?(?![\p{L}\p{N}]|:\d)/iu,
