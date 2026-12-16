@@ -5779,6 +5779,21 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
+    // Український розмовний час: "чверть сьомої"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseQuarterGenitive(text);
+
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+
+        console.log("УКРАЇНСЬКИЙ ЧАС ІЗ МОДУЛЯ:", result);
+      }
+    }
+
     // Український розмовний час: "половина восьмої"
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseHalfHour(text);
