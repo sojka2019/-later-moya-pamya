@@ -224,6 +224,23 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Українська конструкція: "чверть сьомої" = 06:15
+  parseQuarterGenitive(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])(?:чверть|четверть)\s+(першої|другої|третьої|четвертої|п’ятої|п'ятої|шостої|сьомої|восьмої|дев’ятої|дев'ятої|десятої|одинадцятої|дванадцятої)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const targetHour = this.ukHours[match[1].toLowerCase()];
+
+    return {
+      match: match[0],
+      hour: (targetHour + 23) % 24,
+      minute: 15
+    };
+  },
+
   // Українська конструкція: "половина восьмої" = 07:30
   parseHalfHour(text) {
     const match = text.match(
