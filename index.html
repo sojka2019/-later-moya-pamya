@@ -5418,7 +5418,10 @@ if (russianBeginningHourMatch) {
   )
 ) : null;
 
-if (russianClockMatch) {
+if (
+  russianClockMatch &&
+  !/за\s+$/iu.test(text.slice(0, russianClockMatch.index))
+) {
   console.log('RUSSIAN CLOCK MATCH:', russianClockMatch[0]);
   console.log('RUSSIAN CLOCK GROUPS:', russianClockMatch);
 
