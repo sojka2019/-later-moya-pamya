@@ -5925,15 +5925,7 @@ if (ukrainianWithoutMatch && !timeMatch) {
       }
     }
 
-    const ukPatterns = [
-      {
-        // Скорочена форма після розпізнавання голосу: "за 10 8" = 07:50
-        regex: new RegExp(
-          "(?<![\\p{L}\\p{N}])за\\s+" + ukMinute + "(?:\\s+|\\s*[-–—.]\\s*)(1[0-2]|[1-9])(?![\\p{L}\\p{N}])", "iu"
-        ),
-        getTime: m => [(Number(m[2]) + 23) % 24, 60 - ukMinutes[normalizeUkMinute(m[1])]]
-      }
-    ];
+    const ukPatterns = [];
 
     console.log("UK BLOCK: text =", text);
     console.log("UK BLOCK: timeMatch BEFORE =", timeMatch);
