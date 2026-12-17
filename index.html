@@ -2508,6 +2508,22 @@ if (hoursAndHalfMatch) {
 
     text = text.replace(russianColonRelativeResult.match, ' ');
   }
+
+  // Російський відносний час: хвилини
+  const russianRelativeMinutesResult =
+    window.ruLanguage?.parseRelativeMinutes(text);
+
+  if (russianRelativeMinutesResult) {
+    date = new Date(
+      now.getTime() +
+      russianRelativeMinutesResult.minutes * 60 * 1000
+    );
+
+    hasDate = true;
+    hasTime = true;
+
+    text = text.replace(russianRelativeMinutesResult.match, ' ');
+  }
   
  // Російський складений відносний час: години + хвилини
   const russianHoursMinutesResult =
