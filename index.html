@@ -2886,7 +2886,7 @@ const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianFractionalHoursMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianDigitalHoursMinutesMatch && !ukrainianHoursMinutesMatch) {
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !russianFractionalHoursMatch && !russianHoursMinutesMatch && !ukrainianHourMinutesMatch && !ukrainianDigitalHoursMinutesMatch && !ukrainianHoursMinutesMatch) {
   date = new Date(now.getTime() + 60 * 60 * 1000);
   hasDate = true;
   hasTime = true;
@@ -2946,7 +2946,6 @@ if (
   !halfHourMatch &&
   !hoursAndHalfMatch &&
   !spanishHourAndHalfMatch &&
-  !ukrainianFractionalHoursMatch &&
   !russianFractionalHoursMatch &&
   !russianHoursMinutesMatch &&
   !ukrainianHourMinutesMatch &&
