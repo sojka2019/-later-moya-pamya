@@ -2492,6 +2492,23 @@ if (hoursAndHalfMatch) {
   text = text.replace(hoursAndHalfMatch[0], ' ');
 }
 
+   // Російський складений відносний час: години + хвилини
+  const russianHoursMinutesResult =
+    window.ruLanguage?.parseHoursMinutes(text);
+
+  if (russianHoursMinutesResult) {
+    date = new Date(
+      now.getTime() +
+      (russianHoursMinutesResult.hours * 60 +
+       russianHoursMinutesResult.minutes) * 60 * 1000
+    );
+
+    hasDate = true;
+    hasTime = true;
+
+    text = text.replace(russianHoursMinutesResult.match, ' ');
+  }
+
  // Російський відносний час у форматі N:MM
   const russianColonRelativeResult =
     window.ruLanguage?.parseColonRelative(text);
@@ -2525,22 +2542,11 @@ if (hoursAndHalfMatch) {
     text = text.replace(russianRelativeMinutesResult.match, ' ');
   }
   
- // Російський складений відносний час: години + хвилини
-  const russianHoursMinutesResult =
-    window.ruLanguage?.parseHoursMinutes(text);
-
-  if (russianHoursMinutesResult) {
-    date = new Date(
-      now.getTime() +
-      (russianHoursMinutesResult.hours * 60 +
-       russianHoursMinutesResult.minutes) * 60 * 1000
-    );
-
-    hasDate = true;
-    hasTime = true;
-
-    text = text.replace(russianHoursMinutesResult.match, ' ');
-  }
+  console.log('ПІСЛЯ РОСІЙСЬКОГО СКЛАДЕНОГО ЧАСУ:', {
+    result: russianHoursMinutesResult,
+    text,
+    date: date.toISOString()
+  });
   
  // Російський дробовий відносний час
   const russianFractionalHoursResult =
@@ -2991,6 +2997,8 @@ if (
 
   text = text.replace(relativeTimeMatch[0], ' ');
 }
+
+   console.log('СТАРЕ ЗАГАЛЬНЕ ПРАВИЛО:', relativeTimeMatch);
   
   // Іспанською: por la mañana — вранці, а не завтра
   const spanishMorningMatch = text.match(
