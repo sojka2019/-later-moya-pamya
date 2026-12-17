@@ -153,10 +153,10 @@ export const ruLanguage = Object.freeze({
     };
   },
 
-    // Російський дробовий відносний час: "через полтора часа"
+ // Російський дробовий відносний час: "через полчаса", "через полтора часа"
   parseFractionalHours(text) {
     const match = text.match(
-      /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
+      /(?<![\p{L}\p{N}])через\s+(полчаса|полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s*(?:час(?:а|ов)?)?(?![\p{L}\p{N}])/iu
     );
 
     if (!match) return null;
@@ -164,6 +164,7 @@ export const ruLanguage = Object.freeze({
     const value = match[1].toLowerCase();
 
     const hours = {
+      'полчаса': 0.5,
       'полтора': 1.5,
       'полторы': 1.5,
       'полутора': 1.5,
@@ -175,6 +176,6 @@ export const ruLanguage = Object.freeze({
       match: match[0],
       hours
     };
-  }
+  },
 
 });
