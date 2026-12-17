@@ -2492,26 +2492,22 @@ if (hoursAndHalfMatch) {
   text = text.replace(hoursAndHalfMatch[0], ' ');
 }
 
-// Російський відносний час у форматі N:MM
-// Наприклад: "через 5:00" = через 5 годин
-// "через 17:21 минуту" = через 17 годин 21 хвилину
-const russianColonRelativeMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(\d{1,2}):([0-5]\d)(?:\s+минуту)?(?![\p{L}\p{N}])/iu
-);
+ // Російський відносний час у форматі N:MM
+  const russianColonRelativeResult =
+    window.ruLanguage?.parseColonRelative(text);
 
-if (russianColonRelativeMatch) {
-  const hours = Number(russianColonRelativeMatch[1]);
-  const minutes = Number(russianColonRelativeMatch[2]);
+  if (russianColonRelativeResult) {
+    date = new Date(
+      now.getTime() +
+      (russianColonRelativeResult.hours * 60 +
+       russianColonRelativeResult.minutes) * 60 * 1000
+    );
 
-  date = new Date(
-    now.getTime() + (hours * 60 + minutes) * 60 * 1000
-  );
+    hasDate = true;
+    hasTime = true;
 
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(russianColonRelativeMatch[0], ' ');
-}
+    text = text.replace(russianColonRelativeResult.match, ' ');
+  }
   
 // Російський складений відносний час: години + хвилини
 const russianHoursMinutesMatch = text.match(
