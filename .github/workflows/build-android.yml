@@ -1145,7 +1145,7 @@ jobs:
           EOF_REMINDERS
       - name: Install web and Capacitor packages
         working-directory: native-app
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --verbose
       - name: Check native reminder module 
         working-directory: native-app 
         run: | 
