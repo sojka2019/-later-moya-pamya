@@ -2509,59 +2509,22 @@ if (hoursAndHalfMatch) {
     text = text.replace(russianColonRelativeResult.match, ' ');
   }
   
-// Російський складений відносний час: години + хвилини
-const russianHoursMinutesMatch = text.match(
-  /(?<![\p{L}\p{N}])через\s+(?:(\d+|один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три|двадцать\s+четыре|двадцать\s+пять|тридцать)\s+)?час(?:а|ов)?(?:\s+и)?\s+(?:в\s+)?(\d+|один|одна|одну|две?|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать\s+один|двадцать\s+два|двадцать\s+три|двадцать\s+четыре|двадцать\s+пять|тридцать пять|тридцать|сорок пять|сорок|пятьдесят пять|пятьдесят)\s+минут(?:у|ы)?(?![\p{L}\p{N}])/iu
-);
+ // Російський складений відносний час: години + хвилини
+  const russianHoursMinutesResult =
+    window.ruLanguage?.parseHoursMinutes(text);
 
-if (russianHoursMinutesMatch) {
-  const russianNumbers = {
-    'один': 1, 'одна': 1, 'одну': 1,
-    'два': 2, 'две': 2, 'три': 3,
-    'четыре': 4, 'пять': 5, 'шесть': 6,
-    'семь': 7, 'восемь': 8, 'девять': 9,
-    'десять': 10, 'одиннадцать': 11,
-    'двенадцать': 12, 'тринадцать': 13,
-    'четырнадцать': 14, 'пятнадцать': 15,
-    'шестнадцать': 16, 'семнадцать': 17,
-    'восемнадцать': 18, 'девятнадцать': 19,
-    'двадцать': 20, 'двадцать один': 21,
-    'двадцать два': 22, 'двадцать три': 23,
-    'двадцать четыре': 24, 'двадцать пять': 25,
-    'тридцать': 30,
-    'тридцать пять': 35,
-    'сорок': 40,
-    'сорок пять': 45,
-    'пятьдесят': 50,
-    'пятьдесят пять': 55
-  };
+  if (russianHoursMinutesResult) {
+    date = new Date(
+      now.getTime() +
+      (russianHoursMinutesResult.hours * 60 +
+       russianHoursMinutesResult.minutes) * 60 * 1000
+    );
 
-  const hourWord = (russianHoursMinutesMatch[1] || '1')
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
+    hasDate = true;
+    hasTime = true;
 
-  const minuteWord = russianHoursMinutesMatch[2]
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
-
-  const hours = /^\d+$/.test(hourWord)
-    ? Number(hourWord)
-    : russianNumbers[hourWord];
-
-  const minutes = /^\d+$/.test(minuteWord)
-    ? Number(minuteWord)
-    : russianNumbers[minuteWord];
-
-  date = new Date(
-    now.getTime() + (hours * 60 + minutes) * 60 * 1000
-  );
-
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(russianHoursMinutesMatch[0], ' ');
-}
-
+    text = text.replace(russianHoursMinutesResult.match, ' ');
+  }
 // Російський відносний час: полтора часа и дробные часы
 const russianFractionalHoursMatch = text.match(
   /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|два\s+с\s+половиной|три\s+с\s+половиной|1[,.]5|2[,.]5|3[,.]5)\s+час(?:а|ов)?(?![\p{L}\p{N}])/iu
