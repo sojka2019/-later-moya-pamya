@@ -5163,17 +5163,15 @@ if (!timeMatch) {
   }
 }
   
-// Російський цифровий час: 0:30, 00:30,
-// 0 30, 00 30, 0 часов 30 минут
+// Російський цифровий час опівночі
 if (!timeMatch) {
-  const russianMidnightMatch = text.match(
-    /(?<![\p{L}\p{N}])(?:0{1,2}\s*:\s*30|0{1,2}\s+30|0{1,2}\s+час(?:а|ов)?\s+30\s+минут(?:ы|а)?)(?![\p{L}\p{N}])/iu
-  );
+  const russianMidnightResult =
+    window.ruLanguage?.parseMidnightTime(text);
 
-  if (russianMidnightMatch) {
-    hour = 0;
-    minute = 30;
-    timeMatch = russianMidnightMatch;
+  if (russianMidnightResult) {
+    hour = russianMidnightResult.hour;
+    minute = russianMidnightResult.minute;
+    timeMatch = [russianMidnightResult.match];
   }
 }
   
