@@ -556,4 +556,18 @@ export const ruLanguage = Object.freeze({
     return null;
   },
 
+  parseMidnightTime(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])(?:0{1,2}\s*:\s*30|0{1,2}\s+30|0{1,2}\s+час(?:а|ов)?\s+30\s+минут(?:ы|а)?)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    return {
+      match: match[0],
+      hour: 0,
+      minute: 30
+    };
+  },
+
 });
