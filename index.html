@@ -6042,49 +6042,15 @@ if (!timeMatch) {
     }
   }
 
-  // Російські конструкції: "без четверти восьми",
-  // "без десяти минут восемь", "без десяти час дня"
+  // Російські конструкції часу з "без"
   if (!timeMatch) {
-    const russianMinutesBeforeMatch = text.match(
-      /(?<![\p{L}\p{N}])без\s+(?:(четверти)|(?:(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?))(?:(?:и\s+)?(?:в\s+)?)?(один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|час|часа|2[0-3]|1[0-9]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
-    );
+    const russianMinutesBeforeResult =
+      window.ruLanguage?.parseMinutesBefore(text);
 
-    if (russianMinutesBeforeMatch) {
-      const minutesBefore = {
-        'пяти': 5, 'пять': 5, '5': 5,
-        'десяти': 10, 'десять': 10, '10': 10,
-        'пятнадцати': 15, 'пятнадцать': 15, '15': 15,
-        'двадцати': 20, 'двадцать': 20
-      };
-
-      const hoursBefore = {
-        'один': 1, 'одна': 1, 'одного': 1, 'одной': 1,
-        'два': 2, 'две': 2, 'двух': 2,
-        'три': 3, 'трех': 3, 'трёх': 3,
-        'четыре': 4, 'четырех': 4, 'четырёх': 4,
-        'пять': 5, 'шесть': 6, 'семь': 7,
-        'восемь': 8, 'девять': 9, 'десять': 10,
-        'одиннадцать': 11, 'двенадцать': 12,
-         'час': 1, 'часа': 2
-      };
-
-      const targetText = russianMinutesBeforeMatch[3].toLowerCase();
-      const targetHour = hoursBefore[targetText] ?? Number(targetText);
-
-      hour = (targetHour + 11) % 12;
-
-      minute = russianMinutesBeforeMatch[1]
-        ? 45
-        : 60 - minutesBefore[russianMinutesBeforeMatch[2].toLowerCase()];
-
-      timeMatch = russianMinutesBeforeMatch;
-
-      console.log(
-        'РОСІЙСЬКИЙ ЧАС БЕЗ:',
-        russianMinutesBeforeMatch[0],
-        hour,
-        minute
-      );
+    if (russianMinutesBeforeResult) {
+      hour = russianMinutesBeforeResult.hour;
+      minute = russianMinutesBeforeResult.minute;
+      timeMatch = [russianMinutesBeforeResult.match];
     }
   }
   
