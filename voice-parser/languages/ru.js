@@ -570,4 +570,22 @@ export const ruLanguage = Object.freeze({
     };
   },
 
+  parseZeroHourTime(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])0\s+час(?:ов|а)?\s+(\d{1,2})\s+минут(?:а|ы)?(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const minutes = Number(match[1]);
+
+    if (minutes < 0 || minutes > 59) return null;
+
+    return {
+      match: match[0],
+      hour: 0,
+      minute: minutes
+    };
+  },
+
 });
