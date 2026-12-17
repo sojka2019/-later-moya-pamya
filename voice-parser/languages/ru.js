@@ -285,4 +285,275 @@ export const ruLanguage = Object.freeze({
     };
   },
 
+  // Російський розмовний і цифровий час
+  parseClockTime(text) {
+    const russianMinuteUnits = {
+      'одна': 1, 'одну': 1, 'одной': 1,
+      'две': 2, 'двух': 2,
+      'три': 3, 'трех': 3, 'трёх': 3,
+      'четыре': 4, 'четырех': 4, 'четырёх': 4,
+      'пять': 5, 'пяти': 5,
+      'шесть': 6, 'шести': 6,
+      'семь': 7, 'семи': 7,
+      'восемь': 8, 'восьми': 8,
+      'девять': 9, 'девяти': 9
+    };
+
+    const russianMinuteTens = {
+      'десять': 10, 'десяти': 10,
+      'двадцать': 20, 'двадцати': 20,
+      'тридцать': 30, 'тридцати': 30,
+      'сорок': 40, 'сорока': 40,
+      'пятьдесят': 50, 'пятидесяти': 50
+    };
+
+    const russianMinuteTeens = {
+      'одиннадцать': 11, 'одиннадцати': 11,
+      'двенадцать': 12, 'двенадцати': 12,
+      'тринадцать': 13, 'тринадцати': 13,
+      'четырнадцать': 14, 'четырнадцати': 14,
+      'пятнадцать': 15, 'пятнадцати': 15,
+      'шестнадцать': 16, 'шестнадцати': 16,
+      'семнадцать': 17, 'семнадцати': 17,
+      'восемнадцать': 18, 'восемнадцати': 18,
+      'девятнадцать': 19, 'девятнадцати': 19
+    };
+
+    const unitWords = Object.keys(russianMinuteUnits)
+      .sort((a, b) => b.length - a.length)
+      .join('|');
+
+    const tensWords = Object.keys(russianMinuteTens)
+      .sort((a, b) => b.length - a.length)
+      .join('|');
+
+    const teenWords = Object.keys(russianMinuteTeens)
+      .sort((a, b) => b.length - a.length)
+      .join('|');
+
+    const minuteNumberPattern =
+      `(?:(?:${tensWords})\\s+(?:${unitWords})|${teenWords}|\\d{1,2}|${tensWords}|${unitWords})`;
+
+    function parseRussianMinutes(value) {
+      const normalized = value.toLowerCase().trim();
+
+      if (/^\d{1,2}$/u.test(normalized)) {
+        return Number(normalized);
+      }
+
+      if (russianMinuteTeens[normalized] !== undefined) {
+        return russianMinuteTeens[normalized];
+      }
+
+      const parts = normalized.split(/\s+/u);
+
+      if (parts.length === 1) {
+        return russianMinuteUnits[parts[0]] ??
+          russianMinuteTens[parts[0]] ??
+          NaN;
+      }
+
+      const tens = russianMinuteTens[parts[0]];
+      const units = russianMinuteUnits[parts[1]];
+
+      if (tens === undefined || units === undefined) {
+        return NaN;
+      }
+
+      return tens + units;
+    }
+
+    // 1. Російський 24-годинний час
+    const russian24HourMatch = text.match(
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])` +
+        `(двадцать(?:\\s+(?:один|одна|два|две|три))?)\\s+` +
+        `час(?:а|ов)?\\s+` +
+        `(${minuteNumberPattern})\\s+минут(?:а|ы)?` +
+        `(?![\\p{L}\\p{N}])`,
+        'iu'
+      )
+    );
+
+    if (russian24HourMatch) {
+      const russian24Hours = {
+        'двадцать': 20,
+        'двадцать один': 21,
+        'двадцать одна': 21,
+        'двадцать два': 22,
+        'двадцать две': 22,
+        'двадцать три': 23
+      };
+
+      const hourValue =
+        russian24Hours[russian24HourMatch[1].toLowerCase()];
+
+      const minuteValue =
+        parseRussianMinutes(russian24HourMatch[2]);
+
+      if (
+        Number.isFinite(hourValue) &&
+        Number.isFinite(minuteValue) &&
+        minuteValue >= 0 &&
+        minuteValue <= 59
+      ) {
+        return {
+          match: russian24HourMatch[0],
+          hour: hourValue,
+          minute: minuteValue
+        };
+      }
+    }
+
+    // Таблиця порядкових годин
+    const russianOrdinalHours = {
+      'первого': 1, 'первова': 1,
+      'второго': 2, 'второва': 2,
+      'третьего': 3, 'третьева': 3,
+      'четвертого': 4, 'четвёртого': 4, 'четвертова': 4,
+      'пятого': 5, 'пятова': 5,
+      'шестого': 6, 'шестова': 6,
+      'седьмого': 7, 'седьмова': 7,
+      'восьмого': 8, 'восьмова': 8,
+      'девятого': 9, 'девятова': 9,
+      'десятого': 10, 'десятова': 10,
+      'одиннадцатого': 11, 'одинацотова': 11,
+      'двенадцатого': 12, 'двенадцатова': 12
+    };
+
+    // 2. Початок години: "в начале восьмого" = 07:00
+    const russianBeginningHourMatch = text.match(
+      /(?<![\p{L}\p{N}])в\s*начале\s+(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianBeginningHourMatch) {
+      const targetHour =
+        russianOrdinalHours[russianBeginningHourMatch[1].toLowerCase()];
+
+      if (targetHour !== undefined) {
+        return {
+          match: russianBeginningHourMatch[0],
+          hour: targetHour - 1,
+          minute: 0
+        };
+      }
+    }
+
+    // 3. Кінець години: "в конце седьмого" = 06:50
+    const russianEndingHourMatch = text.match(
+      /(?<![\p{L}\p{N}])в\s*конце\s+(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianEndingHourMatch) {
+      const targetHour =
+        russianOrdinalHours[russianEndingHourMatch[1].toLowerCase()];
+
+      if (targetHour !== undefined) {
+        return {
+          match: russianEndingHourMatch[0],
+          hour: targetHour - 1,
+          minute: 50
+        };
+      }
+    }
+
+    // 4. Інші російські розмовні конструкції часу
+    const russianClockMatch = text.match(
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])` +
+        `(?:без\\s+четверти\\s+` +
+        `(2[0-3]|1[0-9]|[1-9]|один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|пяти|шесть|шести|семь|семи|восемь|восьми|девять|девяти|десять|десяти|одиннадцать|одиннадцати|двенадцать|двенадцати|тринадцать|тринадцати|четырнадцать|четырнадцати|пятнадцать|пятнадцати|шестнадцать|шестнадцати|семнадцать|семнадцати|восемнадцать|восемнадцати|девятнадцать|девятнадцати)(?::00)?` +
+        `|` +
+        `без\\s+(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
+        `(2[0-3]|1[0-9]|[1-9]|один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|пяти|шесть|шести|семь|семи|восемь|восьми|девять|девяти|десять|десяти|одиннадцать|одиннадцати|двенадцать|двенадцати|тринадцать|тринадцати|четырнадцать|четырнадцати|пятнадцать|пятнадцати|шестнадцать|шестнадцати|семнадцать|семнадцати|восемнадцать|восемнадцати|девятнадцать|девятнадцати)(?::00)?` +
+        `|` +
+        `(${minuteNumberPattern})\\s+(?:минут(?:а|ы)?\\s+)?` +
+        `(первого|первова|второго|второва|третьего|третьева|четвертого|четвёртого|четвертова|пятого|пятова|шестого|шестова|седьмого|седьмова|восьмого|восьмова|девятого|девятова|десятого|десятова|одиннадцатого|одинацотова|двенадцатого|двенадцатова)` +
+        `(?:\\s+минут(?:а|ы)?)?)` +
+        `(?![\\p{L}\\p{N}])`,
+        'iu'
+      )
+    );
+
+    if (
+      russianClockMatch &&
+      !/за\s+$/iu.test(text.slice(0, russianClockMatch.index))
+    ) {
+      const russianHours = {
+        'один': 1, 'одна': 1, 'одного': 1, 'одной': 1,
+        'два': 2, 'две': 2, 'двух': 2,
+        'три': 3, 'трех': 3, 'трёх': 3,
+        'четыре': 4, 'четырех': 4, 'четырёх': 4,
+        'пять': 5, 'пяти': 5,
+        'шесть': 6, 'шести': 6,
+        'семь': 7, 'семи': 7,
+        'восемь': 8, 'восьми': 8,
+        'девять': 9, 'девяти': 9,
+        'десять': 10, 'десяти': 10,
+        'одиннадцать': 11, 'одиннадцати': 11,
+        'двенадцать': 12, 'двенадцати': 12,
+        'тринадцать': 13, 'тринадцати': 13,
+        'четырнадцать': 14, 'четырнадцати': 14,
+        'пятнадцать': 15, 'пятнадцати': 15,
+        'шестнадцать': 16, 'шестнадцати': 16,
+        'семнадцать': 17, 'семнадцати': 17,
+        'восемнадцать': 18, 'восемнадцати': 18,
+        'девятнадцать': 19, 'девятнадцати': 19
+      };
+
+      // Без четверти
+      if (russianClockMatch[1]) {
+        const targetHour =
+          russianHours[russianClockMatch[1].toLowerCase()] ??
+          Number(russianClockMatch[1]);
+
+        return {
+          match: russianClockMatch[0],
+          hour: targetHour > 12
+            ? targetHour - 1
+            : (targetHour + 11) % 12,
+          minute: 45
+        };
+      }
+
+      // Без N минут
+      if (russianClockMatch[2]) {
+        const targetHour =
+          russianHours[russianClockMatch[3].toLowerCase()] ??
+          Number(russianClockMatch[3]);
+
+        const minutes = parseRussianMinutes(russianClockMatch[2]);
+
+        if (minutes >= 1 && minutes <= 59) {
+          return {
+            match: russianClockMatch[0],
+            hour: (targetHour + 11) % 12,
+            minute: 60 - minutes
+          };
+        }
+      }
+
+      // N минут такого-то часа
+      if (russianClockMatch[4]) {
+        const minutes = parseRussianMinutes(russianClockMatch[4]);
+        const targetHour =
+          russianOrdinalHours[russianClockMatch[5].toLowerCase()];
+
+        if (
+          minutes >= 1 &&
+          minutes <= 59 &&
+          targetHour !== undefined
+        ) {
+          return {
+            match: russianClockMatch[0],
+            hour: (targetHour + 11) % 12,
+            minute: minutes
+          };
+        }
+      }
+    }
+
+    return null;
+  },
+
 });
