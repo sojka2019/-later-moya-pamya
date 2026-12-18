@@ -6437,6 +6437,7 @@ if (!hasTime) {
       console.log('DAY PERIOD MATCH:', period.hour, match[0]);
 
       defaultHour = period.hour;
+      hasTime = true;
       text = text.replace(period.regex, ' ');
       break;
     }
