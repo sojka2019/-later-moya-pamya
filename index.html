@@ -5527,6 +5527,22 @@ if (
       }
     }
 
+    // Український цифровий час зі словесними хвилинами:
+    // "о 7 п'ятнадцять", "о 8 годині двадцять п'ять хвилин"
+    if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+      const result = window.ukLanguage.parseDigitalHourWithSpokenMinutes?.(text);
+
+      if (result) {
+        hour = result.hour;
+        minute = result.minute;
+        timeMatch = [result.match];
+        timeMatch.index = text.indexOf(result.match);
+        timeMatch.input = text;
+
+        console.log("УКРАЇНСЬКА ЦИФРОВА ГОДИНА ЗІ СЛОВЕСНИМИ ХВИЛИНАМИ:", result);
+      }
+    }
+
     // Український час: "о восьмій нуль одна" = 08:01
     if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
       const result = window.ukLanguage.parseHourWithSpokenMinutes(text);
@@ -5737,7 +5753,7 @@ if (!timeMatch && activeLanguage === 'uk') {
 }
    
    // 1. Час цифрами та хвилинами словами: "о 7 п'ятнадцять"
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage !== 'uk') {
     timeMatch = text.match(
       new RegExp(
         '(?<![\\p{L}\\p{N}])(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*(\\d{1,2})\\s+(' +
