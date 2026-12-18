@@ -963,6 +963,128 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Український цифровий час зі словесними хвилинами:
+  // "о 7 п'ятнадцять", "о 8 годині двадцять п'ять хвилин"
+  parseDigitalHourWithSpokenMinutes(text) {
+    const minuteWords = {};
+
+    const addForms = (value, forms) => {
+      for (const form of forms) {
+        minuteWords[form.toLowerCase().replace(/’/g, "'")] = value;
+      }
+    };
+
+    const units = {
+      1: ["одна", "одну", "однієї"],
+      2: ["дві", "двох"],
+      3: ["три", "трьох"],
+      4: ["чотири", "чотирьох"],
+      5: ["п'ять", "п'яти"],
+      6: ["шість", "шести"],
+      7: ["сім", "семи"],
+      8: ["вісім", "восьми"],
+      9: ["дев'ять", "дев'яти"]
+    };
+
+    const teens = [
+      ["десять", "десяти"],
+      ["одинадцять", "одинадцяти"],
+      ["дванадцять", "дванадцяти"],
+      ["тринадцять", "тринадцяти"],
+      ["чотирнадцять", "чотирнадцяти"],
+      ["п'ятнадцять", "п'ятнадцяти"],
+      ["шістнадцять", "шістнадцяти"],
+      ["сімнадцять", "сімнадцяти"],
+      ["вісімнадцять", "вісімнадцяти"],
+      ["дев'ятнадцять", "дев'ятнадцяти"]
+    ];
+
+    const tens = [
+      { value: 20, forms: ["двадцять", "двадцяти"] },
+      { value: 30, forms: ["тридцять", "тридцяти"] },
+      { value: 40, forms: ["сорок", "сорока"] },
+      { value: 50, forms: ["п'ятдесят", "п'ятдесяти"] }
+    ];
+
+    for (const [value, forms] of Object.entries(units)) {
+      addForms(Number(value), forms);
+    }
+
+    teens.forEach((forms, index) => {
+      addForms(index + 10, forms);
+    });
+
+    for (const ten of tens) {
+      addForms(ten.value, ten.forms);
+
+      for (const [unit, forms] of Object.entries(units)) {
+        for (const tenForm of ten.forms) {
+          for (const unitForm of forms) {
+            addForms(
+              ten.value + Number(unit),
+              [tenForm + " " + unitForm]
+            );
+          }
+        }
+      }
+    }
+
+    Object.assign(minuteWords, {
+      "нуль": 0,
+      "нуль одна": 1,
+      "нуль одну": 1,
+      "нуль дві": 2,
+      "нуль двох": 2,
+      "нуль три": 3,
+      "нуль чотири": 4,
+      "нуль п'ять": 5,
+      "нуль дев'ять": 9
+    });
+
+    const minuteAlternatives = Object.keys(minuteWords)
+      .sort((a, b) => b.length - a.length)
+      .map(word =>
+        word
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/'/g, "['’]")
+      );
+
+    const minutePattern = minuteAlternatives.join("|");
+
+    const match = text.match(
+      new RegExp(
+        "(?<![\\p{L}\\p{N}])(?:о|об|на|в|у)\\s*(\\d{1,2})" +
+        "(?:\\s+годин(?:і|у|а|и)?)?\\s+(" +
+        minutePattern +
+        ")(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])",
+        "iu"
+      )
+    );
+
+    if (!match) return null;
+
+    const hour = Number(match[1]);
+    const minuteText = match[2].toLowerCase().replace(/’/g, "'");
+    const minute = minuteWords[minuteText] ?? Number(minuteText);
+
+    if (
+      !Number.isInteger(hour) ||
+      hour < 0 ||
+      hour > 23 ||
+      !Number.isInteger(minute) ||
+      minute < 0 ||
+      minute > 59
+    ) {
+      return null;
+    }
+
+    return {
+      match: match[0],
+      hour,
+      minute
+    };
+  },
+
   // Український час: "о восьмій двадцять п'ять" = 08:25
   // Також підтримує "о восьмій нуль п'ять" = 08:05
   parseHourWithSpokenMinutes(text) {
