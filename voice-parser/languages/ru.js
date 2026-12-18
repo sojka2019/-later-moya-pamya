@@ -622,4 +622,25 @@ export const ruLanguage = Object.freeze({
     };
   },
 
+  parseBeforeMidnight(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])за\s+(пять|пяти|5|десять|10|пятнадцать|15|двадцать|20)\s+(?:минут\s+)?до\s+полуночи(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const minutes = {
+      'пять': 5, 'пяти': 5, '5': 5,
+      'десять': 10, '10': 10,
+      'пятнадцать': 15, '15': 15,
+      'двадцать': 20, '20': 20
+    };
+
+    return {
+      match: match[0],
+      hour: 23,
+      minute: 60 - minutes[match[1].toLowerCase()]
+    };
+  },
+
 });
