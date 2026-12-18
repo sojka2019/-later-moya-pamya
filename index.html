@@ -5029,20 +5029,22 @@ if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
   }
 }
 
-// Російські розмовні форми: "половина восьмого",
-// "в половине восьмого", "четверть одиннадцатого"
+// Російські розмовні форми часу:
+// "полвосьмого", "половина восьмого", "в половине восьмого",
+// "половину восьмого", "четверть одиннадцатого",
+// "три четверти восьмого", "без четверти восьмого"
+
 if (!timeMatch) {
-   const russianHalfQuarterMatch = text.match(
-     /(?<![\p{L}\p{N}])(?:(без)\s+)?(?:в\s+)?(три\s+четверти|половина|половине|половину|половины|пол|четверть|четверти)[\s-]+(первого|первова|второго|второва|третьего|третьева|четвертого|четвёртого|четвертова|пятого|пятова|шестого|шестова|седьмого|седьмова|восьмого|восьмова|девятого|девятова|десятого|десятова|одиннадцатого|одинацотова|двенадцатого|двенадцатова|1[0-2]|[1-9])(?::00)?(?![\p{L}\p{N}])/iu
-   );
+  const russianHalfQuarterMatch = text.match(
+    /(?<![\p{L}\p{N}])(?:(без)\s+)?(?:в\s+)?(пол|половина|половине|половину|половины|четверть|четверти|три\s+четверти)[\s-]*(первого|первова|второго|второва|третьего|третьева|четвертого|четвёртого|четвертова|пятого|пятова|шестого|шестова|седьмого|седьмова|восьмого|восьмова|девятого|девятова|десятого|десятова|одиннадцатого|одинацотова|двенадцатого|двенадцатова|1[0-2]|[1-9])(?![\p{L}\p{N}])/iu
+  );
 
   if (russianHalfQuarterMatch) {
     const ordinalHours = {
-      'первого': 1,  'первова': 1,
+      'первого': 1, 'первова': 1,
       'второго': 2, 'второва': 2,
       'третьего': 3, 'третьева': 3,
-      'четвертого': 4, 'четвертова': 4,
-      'четвёртого': 4, 
+      'четвертого': 4, 'четвёртого': 4, 'четвертова': 4,
       'пятого': 5, 'пятова': 5,
       'шестого': 6, 'шестова': 6,
       'седьмого': 7, 'седьмова': 7,
@@ -5056,21 +5058,29 @@ if (!timeMatch) {
     const prefix = russianHalfQuarterMatch[1]?.toLowerCase();
     const word = russianHalfQuarterMatch[2].toLowerCase();
     const target = russianHalfQuarterMatch[3].toLowerCase();
-    const targetHour = ordinalHours[target] ?? Number(target);
 
-    hour = (targetHour + 11) % 12;
+    const isHalf = /^(?:пол|половина|половине|половину|половины)$/iu.test(word);
+    const isQuarter = /^(?:четверть|четверти)$/iu.test(word);
+    const isThreeQuarter = /^три\s+четверти$/iu.test(word);
 
-   if (prefix === 'без') {
-     minute = 45;
-   } else if (/^три\s+четверти$/iu.test(word)) {
-     minute = 45;
-   } else if (/^(?:половина|половине|половину|половины|пол)$/iu.test(word)) {
-     minute = 30;
-   } else {
-     minute = 15;
-   }
+    // "без" підтримуємо тільки з "четверть"
+    if (!prefix || (prefix === 'без' && isQuarter)) {
+      const targetHour = ordinalHours[target] ?? Number(target);
 
-    timeMatch = russianHalfQuarterMatch;
+      hour = (targetHour + 11) % 12;
+
+      if (prefix === 'без') {
+        minute = 45;
+      } else if (isHalf) {
+        minute = 30;
+      } else if (isThreeQuarter) {
+        minute = 45;
+      } else {
+        minute = 15;
+      }
+
+      timeMatch = russianHalfQuarterMatch;
+    }
   }
 }
   
@@ -5079,34 +5089,6 @@ if (!timeMatch) {
 // "десять минут двенадцатого" = 11:10
 // "двадцать минут третьего" = 02:20
 
-if (!timeMatch) {
-  // Російські форми половини години:
-  // "полвосьмого", "половина восьмого"
-  const russianHalfMatch = text.match(
-    /(?<![\p{L}\p{N}])(?:пол|половина\s+|половине\s+(?:часу\s+)?)(первого|первова|второго|второва|третьего|третьева|четвертого|четвёртого|четвертова|пятого|пятова|шестого|шестова|седьмого|седьмова|восьмого|восьмова|девятого|девятова|десятого|десятова|одиннадцатого|одинацотова|двенадцатого|двенадцатова)(?![\p{L}\p{N}])/iu
-  );
-
-  if (russianHalfMatch) {
-   const russianHalfHours = {
-     'первого': 1, 'первова': 1,
-     'второго': 2, 'второва': 2,
-     'третьего': 3, 'третьева': 3,
-     'четвертого': 4, 'четвёртого': 4, 'четвертова': 4,
-     'пятого': 5, 'пятова': 5,
-     'шестого': 6, 'шестова': 6,
-     'седьмого': 7, 'седьмова': 7,
-     'восьмого': 8, 'восьмова': 8,
-     'девятого': 9, 'девятова': 9,
-     'десятого': 10, 'десятова': 10,
-     'одиннадцатого': 11, 'одинацотова': 11,
-     'двенадцатого': 12, 'двенадцатова': 12
-   };
-
-    hour = (russianHalfHours[russianHalfMatch[1].toLowerCase()] + 11) % 12;
-    minute = 30;
-    timeMatch = russianHalfMatch;
-  }
-}
 
 // Російський час до півночі
 if (!timeMatch) {
@@ -5173,7 +5155,11 @@ const ukrainianWithoutMatch = text.match(
   /(?<![\p{L}\p{N}])без\s+(5|п’яти|п'яти|пяти|п’ятьох|п'ятьох)\s+(один|одна|два|дві|три|чотири|п’ять|п'ять|шість|сім|вісім|дев’ять|дев'ять|десять|одинадцять|дванадцять)(?![\p{L}\p{N}])/iu
 );
 
-if (ukrainianWithoutMatch && !timeMatch) {
+if (
+  activeLanguage === 'uk' &&
+  ukrainianWithoutMatch &&
+  !timeMatch
+) {
   const ukrainianHours = {
     'один': 1, 'одна': 1,
     'два': 2, 'дві': 2,
@@ -5190,9 +5176,9 @@ if (ukrainianWithoutMatch && !timeMatch) {
 }
 
   // Російський час: "за пятнадцать минут до десяти"
-  if (!timeMatch) {
-    const russianBeforeHourResult =
-      window.ruLanguage?.parseBeforeHour(text);
+  if (!timeMatch && activeLanguage === 'ru') {
+   const russianBeforeHourResult =
+     window.ruLanguage?.parseBeforeHour(text);
 
     if (russianBeforeHourResult) {
       hour = russianBeforeHourResult.hour;
@@ -5555,7 +5541,11 @@ if (ukrainianWithoutMatch && !timeMatch) {
   /(?<![\p{L}\p{N}])(1|2|3|4|5|6|7|8|9|10|15|20|три|пять|десять|десят|пятнадцать|двадцать)\s+по\s+(1[0-2]|[1-9]|первой|второй|третьей|четвертой|четвёртой|пятой|шестой|седьмой|восьмой|девятой|десятой|одиннадцатой|двенадцатой)(?![\p{L}\p{N}])/iu
 );
 
-  if (colloquialPastMatch && !timeMatch) {
+  if (
+    activeLanguage === 'ru' &&
+    colloquialPastMatch &&
+    !timeMatch
+  ) {
    const colloquialMinutes = {
     '1': 1, '2': 2, '3': 3, '4': 4, '5': 5,
     '6': 6, '7': 7, '8': 8, '9': 9,
@@ -5598,7 +5588,11 @@ const colloquialToMatch = text.match(
     minute,
     activeLanguage
   });
-  if (colloquialToMatch && !timeMatch) {
+  if (
+    activeLanguage === 'ru' &&
+    colloquialToMatch &&
+    !timeMatch
+  ) {
      const minutesTo = {
       '5': 5, '10': 10, '15': 15, '20': 20,
       'пять': 5,
@@ -5629,7 +5623,7 @@ const colloquialToMatch = text.match(
   }
 
   // Скорочена українська форма після розпізнавання: "за 5:10" = 09:55
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage === 'uk') {
     const ukShortColonMatch = text.match(
       /(?<![\p{L}\p{N}])за\s+(5|10|15|20|25|30|35|40|45|50|55):([1-9]|1[0-2])(?![\p{L}\p{N}])/iu
     );
@@ -5664,20 +5658,22 @@ const colloquialToMatch = text.match(
     /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?:-(?:ї|ої))?(?::00)?(?![\p{L}\p{N}]|:\d)/iu
   );
 
- if (!timeMatch && ukrainianHalfDigitalMatch) {
+ if (
+   activeLanguage === 'uk' &&
+   !timeMatch &&
+   ukrainianHalfDigitalMatch
+ ) {
     hour = (Number(ukrainianHalfDigitalMatch[1]) + 23) % 24;
     minute = 30;
     timeMatch = ukrainianHalfDigitalMatch;
   }
 
-  alert('UK HALF DIGITAL: ' + (ukrainianHalfDigitalMatch?.[0] || 'немає') +
-      '\nCURRENT TIME MATCH: ' + (timeMatch?.[0] || 'немає'));
   console.log('ПЕРЕВІРКА ЦИФРОВОГО ЧАСУ:', timeMatch && timeMatch[0], hour, minute);
 
 console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
 
 // Український цифровий час із порядковим закінченням: "о 7-й ранку"
-if (!timeMatch) {
+if (!timeMatch && activeLanguage === 'uk') {
   timeMatch = text.match(
     /(?<![\p{L}\p{N}])(?:о|об|на|в|у)\s*(\d{1,2})-(?:й|го|ий|а|я|ої)\s*(ранку|вранці|зранку|увечері|ввечері|вечора|дня|ночі)(?![\p{L}\p{N}])/iu
   );
@@ -5708,7 +5704,7 @@ if (!timeMatch) {
   }
 
   // Французький цифровий час: "14h", "17h30"
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage === 'fr') {
     const frenchTimeMatch = text.match(
       /(?<![\p{L}\p{N}])(?:à\s*)?(\d{1,2})\s*h\s*(\d{2})?(?![\p{L}\p{N}])/iu
     );
@@ -5721,7 +5717,7 @@ if (!timeMatch) {
   }
 
   // Російські конструкції часу з "без"
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage === 'ru') {
     const russianMinutesBeforeResult =
       window.ruLanguage?.parseMinutesBefore(text);
 
@@ -5808,7 +5804,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   : hourPattern;
 
    // Англійський цифровий час словами: six thirty, seven fifteen тощо
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage === 'en') {
     const englishWordTimeMatch = text.match(
       /(?<![\p{L}\p{N}])(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:oh\s+)?(five|ten|fifteen|twenty-five|twenty five|twenty|thirty-five|thirty five|thirty|forty-five|forty five|forty|fifty-five|fifty five|fifty)(?![\p{L}\p{N}])/iu
     );
@@ -5845,7 +5841,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   }
 
   // Російський розмовний час: "в третьем часу" = 03:00
-  if (!timeMatch) {
+  if (!timeMatch && activeLanguage === 'ru') {
     const russianThirdHourMatch = text.match(
       /(?<![\p{L}\p{N}])в\s+третьем\s+часу(?:\s+(утра|утром|дня|днём|днем|вечера|вечером|ночи|ночью))?(?![\p{L}\p{N}])/iu
     );
