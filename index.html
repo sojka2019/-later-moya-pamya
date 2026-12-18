@@ -4232,9 +4232,12 @@ if (month === undefined) {
 
       distance = matrix[a.length][b.length];
 
-      return distance <= 1
-        ? { month: months[name], distance }
-        : null;
+      return distance === 1 &&
+        a.length >= 5 &&
+        b.length >= 5 &&
+        !/^\d+$/.test(a)
+          ? { month: months[name], distance }
+          : null;
     })
     .filter(Boolean);
 
