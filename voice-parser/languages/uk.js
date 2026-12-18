@@ -963,9 +963,77 @@ export const ukLanguage = Object.freeze({
     };
   },
 
-  // Український час: "о восьмій нуль одна" = 08:01
+  // Український час: "о восьмій двадцять п'ять" = 08:25
+  // Також підтримує "о восьмій нуль п'ять" = 08:05
   parseHourWithSpokenMinutes(text) {
-    const minuteWords = {
+    const minuteWords = {};
+
+    const addForms = (value, forms) => {
+      for (const form of forms) {
+        minuteWords[form.toLowerCase().replace(/’/g, "'")] = value;
+      }
+    };
+
+    const units = {
+      1: ["одна", "одну", "однієї"],
+      2: ["дві", "двох"],
+      3: ["три", "трьох"],
+      4: ["чотири", "чотирьох"],
+      5: ["п'ять", "п'яти"],
+      6: ["шість", "шести"],
+      7: ["сім", "семи"],
+      8: ["вісім", "восьми"],
+      9: ["дев'ять", "дев'яти"]
+    };
+
+    const teens = [
+      ["десять", "десяти"],
+      ["одинадцять", "одинадцяти"],
+      ["дванадцять", "дванадцяти"],
+      ["тринадцять", "тринадцяти"],
+      ["чотирнадцять", "чотирнадцяти"],
+      ["п'ятнадцять", "п'ятнадцяти"],
+      ["шістнадцять", "шістнадцяти"],
+      ["сімнадцять", "сімнадцяти"],
+      ["вісімнадцять", "вісімнадцяти"],
+      ["дев'ятнадцять", "дев'ятнадцяти"]
+    ];
+
+    const tens = [
+      { value: 20, forms: ["двадцять", "двадцяти"] },
+      { value: 30, forms: ["тридцять", "тридцяти"] },
+      { value: 40, forms: ["сорок", "сорока"] },
+      { value: 50, forms: ["п'ятдесят", "п'ятдесяти"] }
+    ];
+
+    // Окремі хвилини від 1 до 9
+    for (const [value, forms] of Object.entries(units)) {
+      addForms(Number(value), forms);
+    }
+
+    // Хвилини від 10 до 19
+    teens.forEach((forms, index) => {
+      addForms(index + 10, forms);
+    });
+
+    // Десятки та складені числа від 21 до 59
+    for (const ten of tens) {
+      addForms(ten.value, ten.forms);
+
+      for (const [unit, forms] of Object.entries(units)) {
+        for (const tenForm of ten.forms) {
+          for (const unitForm of forms) {
+            addForms(
+              ten.value + Number(unit),
+              [tenForm + " " + unitForm]
+            );
+          }
+        }
+      }
+    }
+
+    // Нульові хвилини та вимовлені цифри
+    Object.assign(minuteWords, {
       "нуль": 0,
       "нуль одна": 1,
       "нуль одну": 1,
@@ -974,28 +1042,22 @@ export const ukLanguage = Object.freeze({
       "нуль три": 3,
       "нуль чотири": 4,
       "нуль п'ять": 5,
-      "нуль дев'ять": 9,
-      "одна": 1,
-      "одну": 1,
-      "дві": 2,
-      "три": 3,
-      "чотири": 4,
-      "п'ять": 5,
-      "десять": 10,
-      "п'ятнадцять": 15,
-      "двадцять": 20,
-      "тридцять": 30,
-      "сорок": 40,
-      "п'ятдесят": 50
-    };
+      "нуль дев'ять": 9
+    });
 
     const hourAlternatives = Object.keys(this.ukHours)
       .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      .map(word =>
+        word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      );
 
     const minuteAlternatives = Object.keys(minuteWords)
       .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]"));
+      .map(word =>
+        word
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/'/g, "['’]")
+      );
 
     const match = text.match(
       new RegExp(
@@ -1011,8 +1073,21 @@ export const ukLanguage = Object.freeze({
     if (!match) return null;
 
     const hour = this.ukHours[match[1].toLowerCase()];
-    const minuteText = match[2].toLowerCase().replace(/’/g, "'");
+
+    const minuteText = match[2]
+      .toLowerCase()
+      .replace(/’/g, "'");
+
     const minute = minuteWords[minuteText];
+
+    if (
+      !Number.isFinite(hour) ||
+      !Number.isFinite(minute) ||
+      minute < 0 ||
+      minute > 59
+    ) {
+      return null;
+    }
 
     return {
       match: match[0],
