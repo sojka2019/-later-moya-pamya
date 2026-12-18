@@ -5108,24 +5108,15 @@ if (!timeMatch) {
   }
 }
 
-// Російський час до півночі:
-// "за пять минут до полуночи" = 23:55
+// Російський час до півночі
 if (!timeMatch) {
-  const russianBeforeMidnightMatch = text.match(
-    /(?<![\p{L}\p{N}])за\s+(пять|пяти|5|десять|10|пятнадцать|15|двадцать|20)\s+(?:минут\s+)?до\s+полуночи(?![\p{L}\p{N}])/iu
-  );
+  const russianBeforeMidnightResult =
+    window.ruLanguage?.parseBeforeMidnight(text);
 
-  if (russianBeforeMidnightMatch) {
-    const minutes = {
-      'пять': 5, 'пяти': 5, '5': 5,
-      'десять': 10, '10': 10,
-      'пятнадцать': 15, '15': 15,
-      'двадцать': 20, '20': 20
-    };
-
-    hour = 23;
-    minute = 60 - minutes[russianBeforeMidnightMatch[1].toLowerCase()];
-    timeMatch = russianBeforeMidnightMatch;
+  if (russianBeforeMidnightResult) {
+    hour = russianBeforeMidnightResult.hour;
+    minute = russianBeforeMidnightResult.minute;
+    timeMatch = [russianBeforeMidnightResult.match];
   }
 }
   
