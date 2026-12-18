@@ -588,4 +588,38 @@ export const ruLanguage = Object.freeze({
     };
   },
 
+  parseQuarterTo(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])за\s+четверть(?:\s+часа)?\s+до\s+(десяти|десять|одного|двух|трех|трёх|четырех|четырёх|пяти|шести|семи|восьми|девяти|одиннадцати|двенадцати|10|[1-9]|1[0-2])(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const russianQuarterHours = {
+      'одного': 1,
+      'двух': 2,
+      'трех': 3, 'трёх': 3,
+      'четырех': 4, 'четырёх': 4,
+      'пяти': 5,
+      'шести': 6,
+      'семи': 7,
+      'восьми': 8,
+      'девяти': 9,
+      'десять': 10,
+      'десяти': 10,
+      'одиннадцати': 11,
+      'двенадцати': 12
+    };
+
+    const targetHour =
+      russianQuarterHours[match[1].toLowerCase()] ??
+      Number(match[1]);
+
+    return {
+      match: match[0],
+      hour: (targetHour + 23) % 24,
+      minute: 45
+    };
+  },
+
 });
