@@ -4797,9 +4797,39 @@ if (numericDateMatch) {
   let timeMatch;
   let hour;
   let minute = 0;
+
+  // Перехідний адаптер до єдиного формату результату часу
+  function normalizeTimeResult(match, hour, minute, sourceText) {
+    if (!match) return null;
+
+    const matchedText =
+      typeof match[0] === 'string'
+        ? match[0]
+        : typeof match.match === 'string'
+          ? match.match
+          : '';
+
+    if (!matchedText) return null;
+
+    const index = Number.isInteger(match.index)
+      ? match.index
+      : sourceText.indexOf(matchedText);
+
+    if (index < 0) return null;
+
+    return {
+      text: matchedText,
+      index,
+      end: index + matchedText.length,
+      hour,
+      minute,
+      captures: Array.isArray(match)
+        ? Array.from(match).slice(1)
+        : []
+    };
+  }
   
-  
-    // Англійський розмовний час: half past, quarter past, ten to тощо
+  // Англійський розмовний час: half past, quarter past, ten to тощо
   if (!timeMatch) {
     const englishTimeMatch = text.match(
       /(?<![\p{L}\p{N}])(?:(five and a half|twenty-five|twenty five|a quarter|fifteen|quarter|thirty|twenty|half|five|ten)\s+(past|to)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}))(?![\p{L}\p{N}])/iu
@@ -5974,6 +6004,17 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     hour = Number(splitMinuteMatch[1]);
     minute = 45;
   }
+
+  // Створюємо єдиний результат розпізнавання часу
+  const timeResult = normalizeTimeResult(
+    timeMatch,
+    hour,
+    minute,
+    text
+  );
+
+  console.log('ЄДИНИЙ ФОРМАТ ЧАСУ:', timeResult);
+  
  if (!relativeTimeMatch && timeMatch && Number.isFinite(hour) && !(friendActionContext && timeMatch[0].toLowerCase().includes('другу'))) {
    const periodRegex = new RegExp(
       '(?<![\\p{L}\\p{N}])(?:' + periodPattern + ')(?![\\p{L}\\p{N}])',
