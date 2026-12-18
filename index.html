@@ -5175,18 +5175,15 @@ if (!timeMatch) {
   }
 }
   
-// Російський цифровий час: "0 часов 15 минут" = 00:15
-const russianZeroHourMatch = !timeMatch ? text.match(
-  /(?<![\p{L}\p{N}])0\s+час(?:ов|а)?\s+(\d{1,2})\s+минут(?:а|ы)?(?![\p{L}\p{N}])/iu
-) : null;
+// Російський цифровий час: 0 часов N минут
+if (!timeMatch) {
+  const russianZeroHourResult =
+    window.ruLanguage?.parseZeroHourTime(text);
 
-if (russianZeroHourMatch) {
-  const zeroMinutes = Number(russianZeroHourMatch[1]);
-
-  if (zeroMinutes >= 0 && zeroMinutes <= 59) {
-    hour = 0;
-    minute = zeroMinutes;
-    timeMatch = russianZeroHourMatch;
+  if (russianZeroHourResult) {
+    hour = russianZeroHourResult.hour;
+    minute = russianZeroHourResult.minute;
+    timeMatch = [russianZeroHourResult.match];
   }
 }
 
