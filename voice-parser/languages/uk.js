@@ -963,6 +963,22 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Український цифровий час із порядковим закінченням: "о 7-й ранку"
+  parseOrdinalTime(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])(?:о|об|на|в|у)\s*(1[0-2]|[1-9])-(?:й|го|ий|а|я|ої)\s*(ранку|вранці|зранку|увечері|ввечері|вечора|дня|ночі)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    return {
+      match: match[0],
+      hour: Number(match[1]),
+      minute: 0,
+      period: match[2].toLowerCase()
+    };
+  },
+
   // Українська цифрова конструкція: "за 5 хвилин 10" = 09:55
   // "без десяти хвилин 8" = 07:50
   parseMinutesBeforeDigitalHour(text) {
