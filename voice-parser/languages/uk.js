@@ -948,6 +948,21 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Українська форма: "половина 11:00" = 10:30
+  parseHalfDigitalTime(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?:-(?:ї|ої))?(?::00)?(?![\p{L}\p{N}]|:\d)/iu
+    );
+
+    if (!match) return null;
+
+    return {
+      match: match[0],
+      hour: (Number(match[1]) + 23) % 24,
+      minute: 30
+    };
+  },
+
   // Українська цифрова конструкція: "за 5 хвилин 10" = 09:55
   // "без десяти хвилин 8" = 07:50
   parseMinutesBeforeDigitalHour(text) {
