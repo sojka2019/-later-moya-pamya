@@ -6359,8 +6359,12 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
         day = findNthWeekday(year, month);
       }
            date.setFullYear(year, month, day);
-    } else {
-      let daysAhead = (weekday - now.getDay() + 7) % 7;
+   } else {
+     // Рахуємо день тижня від уже встановленої дати,
+     // а не завжди від сьогодні
+     const baseDate = new Date(date);
+
+     let daysAhead = (weekday - baseDate.getDay() + 7) % 7;
 
      const isThisDay = /^(?:this|цей|ця|це|цю|цього|цієї|цих)\s+/iu
        .test(weekdayMatch[0]);
@@ -6414,7 +6418,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       // Повертаємо розпізнаний час
       date.setHours(savedHour, savedMinute, 0, 0);
     } else {
-      date.setDate(now.getDate() + daysAhead);
+      date.setDate(baseDate.getDate() + daysAhead);
     }
 
     console.log('ДАТА ПІСЛЯ WEEKDAY:', {
@@ -6476,10 +6480,10 @@ const dayPeriods = [
    // Вечір — 19:00
    regex: /(?<![\p{L}\p{N}])(?:(?:в|у|am|in\s+the|le|di|por\s+la)\s+)?(?:вечір|вечором|вечері|ввечері|увечері|вечер|вечером|вечера|abend|abends|evening|du\s+soir|de\s+soir|soir|sera|wieczorem)(?![\p{L}\p{N}])/iu,
    hour: 19
-   },
+  },
   {
     // День — 14:00
-    regex: /(?<![\p{L}\p{N}])(?:(?:в|во)\s+)?(?:днём|днем)(?![\p{L}\p{N}])/iu,
+    regex: /(?<![\p{L}\p{N}])(?:(?:в|у|во)\s+)?(?:вдень|дньом|днем|днём|дня|день|деньом)(?![\p{L}\p{N}])/iu,
     hour: 14
   },
   {
