@@ -3360,9 +3360,11 @@ if (daysFromNowMatch) {
   }
 
   // ===== БАГАТОМОВНЕ ПРАВИЛО: ДРОБОВІ ТИЖНІ =====
-  const fractionalWeekMatch = text.match(
-    /(?<![\p{L}\p{N}])(?:через|in|after|dans|tra|fra|dentro de|en|za)\s+(?:півтора|полтора|один\s+з\s+половиною|одна\s+з\s+половиною|два\s+з\s+половиною|дві\s+з\s+половиною|две\s+с\s+половиной|два\s+с\s+половиной|one\s+and\s+a\s+half|one\s+and\s+half|two\s+and\s+a\s+half|two\s+and\s+half|anderthalb|anderthalbe|un\s+et\s+demi|une\s+et\s+demie|due\s+e\s+mezzo|due\s+e\s+mezza|półtora|półtorej|dwa\s+i\s+pół|dwie\s+i\s+pół|dos\s+y\s+medio|dos\s+y\s+media)\s+(?:неділі|неділю|тижні|тижня|тиждень|неделю|недели|Woche|Wochen|week|weeks|semaine|semaines|settimana|settimane|tydzień|tygodnie|tygodni|semana|semanas)(?![\p{L}\p{N}])/iu
-  );
+  const fractionalWeekMatch = activeLanguage !== 'uk'
+    ? text.match(
+        /(?<![\p{L}\p{N}])(?:через|in|after|dans|tra|fra|dentro de|en|za)\s+(?:півтора|полтора|один\s+з\s+половиною|одна\s+з\s+половиною|два\s+з\s+половиною|дві\s+з\s+половиною|две\s+с\s+половиной|два\s+с\s+половиной|one\s+and\s+a\s+half|one\s+and\s+half|two\s+and\s+a\s+half|two\s+and\s+half|anderthalb|anderthalbe|un\s+et\s+demi|une\s+et\s+demie|due\s+e\s+mezzo|due\s+e\s+mezza|półtora|półtorej|dwa\s+i\s+pół|dwie\s+i\s+pół|dos\s+y\s+medio|dos\s+y\s+media)\s+(?:неділі|неділю|тижні|тижня|тиждень|неделю|недели|Woche|Wochen|week|weeks|semaine|semaines|settimana|settimane|tydzień|tygodnie|tygodni|semana|semanas)(?![\p{L}\p{N}])/iu
+      )
+    : null;
 
   if (fractionalWeekMatch) {
     const phrase = fractionalWeekMatch[0].toLowerCase();
