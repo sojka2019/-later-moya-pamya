@@ -4291,6 +4291,13 @@ if (month === undefined) {
     hasDate = true;
     hasExplicitDate = true;
     text = text.replace(matched[0], ' ');
+   
+  console.log('ДАТА ПІСЛЯ MONTH DATE:', {
+    date,
+    hasDate,
+    hasExplicitDate,
+    matched: matched[0]
+  });
   } else {
     invalidExplicitDate = true;
   }
