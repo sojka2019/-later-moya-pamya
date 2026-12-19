@@ -6417,7 +6417,10 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
       month: date.getMonth() + 1,
       day: date.getDate(),
       hour: date.getHours(),
-      minute: date.getMinutes()
+      minute: date.getMinutes(),
+      hasTime,
+      hasExplicitClockTime,
+      defaultHour
     });
 
     hasDate = true;
