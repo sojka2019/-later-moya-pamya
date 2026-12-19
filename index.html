@@ -3342,6 +3342,26 @@ if (daysFromNowMatch) {
     hasDate = true;
     text = text.replace(fewWeeksMatch[0], ' ');
   }
+
+  // ===== БАГАТОМОВНЕ ПРАВИЛО: ДРОБОВІ ТИЖНІ =====
+  const fractionalWeekMatch = text.match(
+    /(?<![\p{L}\p{N}])(?:через|in|after|dans|tra|fra|dentro de|en|za)\s+(?:півтора|полтора|один\s+з\s+половиною|одна\s+з\s+половиною|два\s+з\s+половиною|дві\s+з\s+половиною|две\s+с\s+половиной|два\s+с\s+половиной|one\s+and\s+a\s+half|one\s+and\s+half|two\s+and\s+a\s+half|two\s+and\s+half|anderthalb|anderthalbe|un\s+et\s+demi|une\s+et\s+demie|due\s+e\s+mezzo|due\s+e\s+mezza|półtora|półtorej|dwa\s+i\s+pół|dwie\s+i\s+pół|dos\s+y\s+medio|dos\s+y\s+media)\s+(?:неділі|неділю|тижні|тижня|тиждень|неделю|недели|Woche|Wochen|week|weeks|semaine|semaines|settimana|settimane|tydzień|tygodnie|tygodni|semana|semanas)(?![\p{L}\p{N}])/iu
+  );
+
+  if (fractionalWeekMatch) {
+    const phrase = fractionalWeekMatch[0].toLowerCase();
+
+    const weeks = /(?:півтора|полтора|один\s+з\s+половиною|одна\s+з\s+половиною|one\s+and\s+a?\s*half|anderthalb|anderthalbe|un\s+et\s+demi|une\s+et\s+demie|półtora|półtorej)/iu.test(phrase)
+      ? 1.5
+      : 2.5;
+
+    date.setDate(date.getDate() + Math.ceil(weeks * 7));
+    date.setHours(9, 0, 0, 0);
+
+    hasDate = true;
+    hasTime = false;
+    text = text.replace(fractionalWeekMatch[0], ' ');
+  }
   
   const weekMatch = text.match(
     /(?<![\p{L}\p{N}])(?:через|in|after|dans|tra|fra|dentro de|en|za)\s+(одну|один|одна|дві|две|два|три|eine|einen|einer|ein|zwei|drei|one|a|two|three|un|une|deux|trois|una|uno|due|tre|dos|tres|jeden|jedna|jedną|dwa|dwie|trzy|1|2|3)\s+(?:неділю|неділі|тиждень|тижні|тижня|неделю|недели|Woche|Wochen|week|weeks|semaine|semaines|settimana|settimane|tydzień|tygodnie|tygodni|semana|semanas)(?![\p{L}\p{N}])/iu
