@@ -6446,6 +6446,8 @@ if (!hasTime) {
 
    if (!invalidExplicitDate && defaultHour !== null) {
      date.setHours(defaultHour, 0, 0, 0);
+   } else if (!invalidExplicitDate && hasDate && !hasTime) {
+     date.setHours(9, 0, 0, 0);
    }
   
   // 8. Прибираємо початкові слова-команди та зайві пробіли
