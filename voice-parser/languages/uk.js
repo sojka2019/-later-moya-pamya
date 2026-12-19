@@ -45,6 +45,33 @@ export const ukLanguage = Object.freeze({
     fractionalHoursPattern:
     /(?<![\p{L}\p{N}])через\s+(півтори|півтора|півтора\s+години|дві\s+з\s+половиною|три\s+з\s+половиною|чотири\s+з\s+половиною|1[,.]5|2[,.]5|3[,.]5|4[,.]5)\s*(?:годину|години|годин)(?![\p{L}\p{N}])/iu,
 
+  // Дробові тижні
+  fractionalWeeks: {
+    'півтора': 1.5,
+    'півтори': 1.5,
+    'один з половиною': 1.5,
+    'одна з половиною': 1.5,
+    'два з половиною': 2.5,
+    'дві з половиною': 2.5
+  },
+
+  fractionalWeeksPattern:
+    /(?<![\p{L}\p{N}])через\s+(півтора|півтори|один\s+з\s+половиною|одна\s+з\s+половиною|два\s+з\s+половиною|дві\s+з\s+половиною)\s+(?:тиждень|тижня|тижні|неділю|неділі)(?![\p{L}\p{N}])/iu,
+
+  // Перевірка дробових тижнів
+  parseFractionalWeeks(text) {
+    const match = text.match(this.fractionalWeeksPattern);
+    if (!match) return null;
+
+    const value = match[1].toLowerCase().replace(/\s+/g, ' ');
+    const weeks = this.fractionalWeeks[value];
+
+    return {
+      match: match[0],
+      weeks
+    };
+  },
+  
   // Українські складені числа для відносного часу
   relativeUnits: {
     1: ['один', 'одна', 'одну'],
