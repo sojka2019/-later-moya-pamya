@@ -2411,7 +2411,8 @@ function parseVoiceReminder(transcript) {
   let date = new Date(now);
   let hasDate = false;
   let hasExplicitDate = false;
-  let hasTime = false;
+  let hasTime = false; 
+  let hasExplicitClockTime = false;
   let defaultHour = null;
   let invalidExplicitDate = false;
 
@@ -6183,7 +6184,8 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
     date.setHours(hour, minute, 0, 0);
     hasTime = true;
-    hasDate = true; 
+    hasExplicitClockTime = true;
+    hasDate = true;
 
     const timeMatchText =
       escapeRegex(timeMatch[0]) +
@@ -6429,7 +6431,7 @@ const dayPeriods = [
 ];
 console.log('DAY PERIOD CHECK:', { text, hasTime });
 
-if (!hasTime) {
+if (!hasExplicitClockTime) {
   for (const period of dayPeriods) {
     const match = text.match(period.regex);
 
