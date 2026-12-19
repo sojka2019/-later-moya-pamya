@@ -6396,19 +6396,25 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
        weekday
      });
 
-     if (hasNextWeekPhrase) {
-       const currentMonday = new Date(now);
-       currentMonday.setDate(
-         now.getDate() - ((now.getDay() + 6) % 7)
-       );
+    if (hasNextWeekPhrase) {
+      // Зберігаємо розпізнаний час
+      const savedHour = date.getHours();
+      const savedMinute = date.getMinutes();
 
-       date.setTime(currentMonday.getTime());
-       date.setDate(
-         currentMonday.getDate() + 14 + ((weekday + 6) % 7)
-       );
-     } else {
-       date.setDate(now.getDate() + daysAhead);
-     }
+      const currentMonday = new Date(now);
+      currentMonday.setDate(
+        now.getDate() - ((now.getDay() + 6) % 7)
+      );
+
+      date.setTime(currentMonday.getTime());
+      date.setDate(
+        currentMonday.getDate() + 14 + ((weekday + 6) % 7)
+      );
+
+      // Повертаємо розпізнаний час
+      date.setHours(savedHour, savedMinute, 0, 0);
+    } else {
+      date.setDate(now.getDate() + daysAhead);
     }
 
     console.log('ДАТА ПІСЛЯ WEEKDAY:', {
