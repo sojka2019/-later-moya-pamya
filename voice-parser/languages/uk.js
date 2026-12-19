@@ -940,11 +940,18 @@ export const ukLanguage = Object.freeze({
     const minutePattern =
       "(?:[1-5][0-9]|[1-9]|" + minuteAlternatives.join("|") + ")";
 
+    const hourAlternatives = Object.keys(this.ukHours)
+      .sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+    const hourPattern =
+      "(?:1[0-2]|[1-9]|" + hourAlternatives.join("|") + ")";
+
     const match = text.match(
       new RegExp(
         "(?<![\\p{L}\\p{N}])(?:за|без)\\s+(" + minutePattern + ")" +
         "(?:\\s+хвилин(?:и|у)?|\\s+хвилина)?" +
-        "\\s+(1[0-2]|[1-9])" +
+        "\\s+(" + hourPattern + ")" +
         "(?![\\p{L}\\p{N}])",
         "iu"
       )
@@ -954,7 +961,8 @@ export const ukLanguage = Object.freeze({
 
     const minuteText = match[1].toLowerCase().replace(/’/g, "'");
     const minute = minuteWords[minuteText] ?? Number(minuteText);
-    const targetHour = Number(match[2]);
+    const hourText = match[2].toLowerCase().replace(/’/g, "'");
+    const targetHour = this.ukHours[hourText] ?? Number(hourText);
 
     return {
       match: match[0],
