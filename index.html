@@ -5263,29 +5263,19 @@ if (!timeMatch && activeLanguage === 'ru') {
   }
 }
   
-// Українська конструкція "без п'яти дев'ять"
-const ukrainianWithoutMatch = text.match(
-  /(?<![\p{L}\p{N}])без\s+(5|п’яти|п'яти|пяти|п’ятьох|п'ятьох)\s+(один|одна|два|дві|три|чотири|п’ять|п'ять|шість|сім|вісім|дев’ять|дев'ять|десять|одинадцять|дванадцять)(?![\p{L}\p{N}])/iu
-);
+// Українська конструкція: "без п'яти дев'ять"
+if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseFiveMinutesBeforeHour(text);
 
-if (
-  activeLanguage === 'uk' &&
-  ukrainianWithoutMatch &&
-  !timeMatch
-) {
-  const ukrainianHours = {
-    'один': 1, 'одна': 1,
-    'два': 2, 'дві': 2,
-    'три': 3, 'чотири': 4,
-    'п’ять': 5, "п'ять": 5,
-    'шість': 6, 'сім': 7, 'вісім': 8,
-    'дев’ять': 9, "дев'ять": 9,
-    'десять': 10, 'одинадцять': 11, 'дванадцять': 12
-  };
+  if (result) {
+    hour = result.hour;
+    minute = result.minute;
+    timeMatch = [result.match];
+    timeMatch.index = text.indexOf(result.match);
+    timeMatch.input = text;
 
-  hour = (ukrainianHours[ukrainianWithoutMatch[2].toLowerCase()] + 23) % 24;
-  minute = 55;
-  timeMatch = ukrainianWithoutMatch;
+    console.log("УКРАЇНСЬКІ 5 ХВИЛИН ДО ГОДИНИ З МОДУЛЯ:", result);
+  }
 }
 
   // Російський час: "за пятнадцать минут до десяти"
