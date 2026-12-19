@@ -6404,7 +6404,7 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
 
        date.setTime(currentMonday.getTime());
        date.setDate(
-         currentMonday.getDate() + 7 + ((weekday + 6) % 7)
+         currentMonday.getDate() + 14 + ((weekday + 6) % 7)
        );
      } else {
        date.setDate(now.getDate() + daysAhead);
