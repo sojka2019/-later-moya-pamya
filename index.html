@@ -2843,37 +2843,21 @@ if (activeLanguage === 'uk' && window.ukLanguage) {
 }
 
 // Український складений відносний час: години + хвилини
-const ukrainianHoursMinutesMatch = text.match(
-  new RegExp(
-    '(?<![\\p{L}\\p{N}])(?:через\\s+)?(' +
-    amountPattern +
-    '|\\d{1,2})\\s+годин(?:у|и)?\\s+(?:і\\s+)?(' +
-    amountPattern +
-    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
-    'iu'
-  )
-);
+if (activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseHoursAndMinutes(text);
 
-if (ukrainianHoursMinutesMatch) {
-  const hoursWord = ukrainianHoursMinutesMatch[1].toLowerCase();
-  const minutesWord = ukrainianHoursMinutesMatch[2].toLowerCase();
+  if (result) {
+    date = new Date(
+      now.getTime() + (result.hours * 60 + result.minutes) * 60 * 1000
+    );
 
-  const hours = /^\d+$/.test(hoursWord)
-    ? Number(hoursWord)
-    : amounts[hoursWord];
+    hasDate = true;
+    hasTime = true;
 
-  const minutes = /^\d+$/.test(minutesWord)
-    ? Number(minutesWord)
-    : amounts[minutesWord];
+    text = text.replace(result.match, ' ');
 
-  date = new Date(
-    now.getTime() + (hours * 60 + minutes) * 60 * 1000
-  );
-
-  hasDate = true;
-  hasTime = true;
-
-  text = text.replace(ukrainianHoursMinutesMatch[0], ' ');
+    console.log("УКРАЇНСЬКИЙ СКЛАДЕНИЙ ВІДНОСНИЙ ЧАС З МОДУЛЯ:", result);
+  }
 }
 
 // Український відносний час: через годину сорок, через годину 40
