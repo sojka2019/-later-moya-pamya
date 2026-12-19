@@ -979,6 +979,91 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Український відносний час: "через 21:00 і 25 хвилин"
+  parseDigitalHoursAndMinutes(text) {
+    const units = {
+      1: ['один', 'одна', 'одну'],
+      2: ['два', 'дві'],
+      3: ['три'],
+      4: ['чотири'],
+      5: ['п’ять', "п'ять"],
+      6: ['шість'],
+      7: ['сім'],
+      8: ['вісім'],
+      9: ['дев’ять', "дев'ять"]
+    };
+
+    const tens = {
+      20: ['двадцять'],
+      30: ['тридцять'],
+      40: ['сорок'],
+      50: ['п’ятдесят', "п'ятдесят"]
+    };
+
+    const amounts = {
+      один: 1, одна: 1, одну: 1,
+      два: 2, дві: 2,
+      три: 3, чотири: 4,
+      п’ять: 5, "п'ять": 5,
+      шість: 6, сім: 7,
+      вісім: 8,
+      дев’ять: 9, "дев'ять": 9,
+      десять: 10, одинадцять: 11,
+      дванадцять: 12, тринадцять: 13,
+      чотирнадцять: 14,
+      п’ятнадцять: 15, "п'ятнадцять": 15,
+      шістнадцять: 16, сімнадцять: 17,
+      вісімнадцять: 18,
+      дев’ятнадцять: 19, "дев'ятнадцять": 19
+    };
+
+    for (const [ten, words] of Object.entries(tens)) {
+      for (const tenWord of words) {
+        amounts[tenWord] = Number(ten);
+
+        for (const [unit, forms] of Object.entries(units)) {
+          for (const unitWord of forms) {
+            amounts[`${tenWord} ${unitWord}`] =
+              Number(ten) + Number(unit);
+          }
+        }
+      }
+    }
+
+    const wordsPattern = Object.keys(amounts)
+      .sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|');
+
+    const match = text.match(
+      new RegExp(
+        '(?<![\\p{L}\\p{N}])через\\s+(1[0-9]|2[0-3]|[1-9]):00\\s+і\\s+(' +
+        wordsPattern +
+        '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
+        'iu'
+      )
+    );
+
+    if (!match) return null;
+
+    const hours = Number(match[1]);
+    const minuteText = match[2].toLowerCase();
+
+    const minutes = /^\d+$/.test(minuteText)
+      ? Number(minuteText)
+      : amounts[minuteText];
+
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+      return null;
+    }
+
+    return {
+      match: match[0],
+      hours,
+      minutes
+    };
+  },
+
   // Українська цифрова конструкція: "за 5 хвилин 10" = 09:55
   // "без десяти хвилин 8" = 07:50
   parseMinutesBeforeDigitalHour(text) {
