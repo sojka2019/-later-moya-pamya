@@ -933,6 +933,21 @@ export const ukLanguage = Object.freeze({
     };
   },
 
+  // Скорочена українська форма: "за 5:10" = 09:55
+  parseShortColonTime(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])за\s+(5|10|15|20|25|30|35|40|45|50|55):([1-9]|1[0-2])(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    return {
+      match: match[0],
+      hour: (Number(match[2]) + 23) % 24,
+      minute: 60 - Number(match[1])
+    };
+  },
+
   // Українська цифрова конструкція: "за 5 хвилин 10" = 09:55
   // "без десяти хвилин 8" = 07:50
   parseMinutesBeforeDigitalHour(text) {
