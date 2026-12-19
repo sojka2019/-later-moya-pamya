@@ -2576,19 +2576,35 @@ if (hoursAndHalfMatch) {
     text = text.replace(russianFractionalHoursResult.match, ' ');
   }
   
-// Український дробовий відносний час — окремий модуль
+ // Український дробовий відносний час — окремий модуль
 
-if (activeLanguage === 'uk' && window.ukLanguage) {
-  const result = window.ukLanguage.parseFractionalHours(text);
+  if (activeLanguage === 'uk' && window.ukLanguage) {
+    const result = window.ukLanguage.parseFractionalHours(text);
 
-  if (result) {
-    date = new Date(now.getTime() + result.hours * 60 * 60 * 1000);
-    hasDate = true;
-    hasTime = true;
+    if (result) {
+      date = new Date(now.getTime() + result.hours * 60 * 60 * 1000);
+      hasDate = true;
+      hasTime = true;
 
-    text = text.replace(result.match, ' ');
+      text = text.replace(result.match, ' ');
+    }
+
+    // Українські дробові тижні
+    const fractionalWeeksResult =
+      window.ukLanguage.parseFractionalWeeks(text);
+
+    if (fractionalWeeksResult) {
+      date.setDate(
+        date.getDate() + Math.ceil(fractionalWeeksResult.weeks * 7)
+      );
+      date.setHours(9, 0, 0, 0);
+
+      hasDate = true;
+      hasTime = false;
+
+      text = text.replace(fractionalWeeksResult.match, ' ');
+    }
   }
-}
   
    const amounts = {
   // Українська
