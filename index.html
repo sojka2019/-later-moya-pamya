@@ -6411,6 +6411,15 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
      }
     }
 
+    console.log('ДАТА ПІСЛЯ WEEKDAY:', {
+      date: date.toString(),
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+      hour: date.getHours(),
+      minute: date.getMinutes()
+    });
+
     hasDate = true;
     hasExplicitDate = true;
     text = text.replace(weekdayMatch[0], ' ');
