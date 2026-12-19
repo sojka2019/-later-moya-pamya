@@ -2824,31 +2824,21 @@ const amountPattern = Object.keys(amounts)
   .join('|');
   
 // Український відносний час у цифровій формі:
-// "через 21:00 і 25 хвилин" або "через 21:00 і три хвилини"
-const ukrainianDigitalHoursMinutesMatch = text.match(
-  new RegExp(
-    '(?<![\\p{L}\\p{N}])через\\s+(\\d{1,2}):00\\s+і\\s+(' +
-    amountPattern +
-    '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
-    'iu'
-  )
-);
-if (ukrainianDigitalHoursMinutesMatch) {
-  const hours = Number(ukrainianDigitalHoursMinutesMatch[1]);
-  const minutesWord = ukrainianDigitalHoursMinutesMatch[2].toLowerCase();
-  const minutes = /^\d+$/.test(minutesWord)
-    ? Number(minutesWord)
-    : amounts[minutesWord];
+// "через 21:00 і 25 хвилин"
+if (activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseDigitalHoursAndMinutes(text);
 
-  if (hours >= 1 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+  if (result) {
     date = new Date(
-      now.getTime() + (hours * 60 + minutes) * 60 * 1000
+      now.getTime() + (result.hours * 60 + result.minutes) * 60 * 1000
     );
 
     hasDate = true;
     hasTime = true;
 
-    text = text.replace(ukrainianDigitalHoursMinutesMatch[0], ' ');
+    text = text.replace(result.match, ' ');
+
+    console.log("УКРАЇНСЬКИЙ ВІДНОСНИЙ ЦИФРОВИЙ ЧАС З МОДУЛЯ:", result);
   }
 }
 
@@ -5873,7 +5863,13 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
   }
 
     // Цифровий час без прийменника: "22:00", "17:30"
-  if (!timeMatch) {
+    if (
+      !timeMatch &&
+      !(
+        activeLanguage === 'uk' &&
+        /(?<![\p{L}\p{N}])через\s+\d{1,2}:00\s+і\s+/.test(text)
+      )
+    ) {
     timeMatch = text.match(
       /(?<![\p{L}\p{N}])(\d{1,2}):(\d{2})(?![\p{L}\p{N}]|:\d)/u
     );
@@ -5883,6 +5879,7 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
       minute = Number(timeMatch[2]);
     }
   }
+  
  // Не розпізнаємо числа як час, якщо перед ними вказано ціну
 const compactNumberForPriceCheck = text.match(
   /(?<![\p{L}\p{N}])([01]\d|2[0-3])([0-5]\d)(?![\p{L}\p{N}])/u
