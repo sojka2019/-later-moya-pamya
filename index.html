@@ -5773,20 +5773,23 @@ const colloquialToMatch = text.match(
     }
   }
 
-  // Українська форма після розпізнавання голосу:
-  // "половина 11:00" = 10:30
-  const ukrainianHalfDigitalMatch = text.match(
-    /(?<![\p{L}\p{N}])половина\s+(1[0-2]|[1-9])(?:-(?:ї|ої))?(?::00)?(?![\p{L}\p{N}]|:\d)/iu
-  );
+  // Українська форма: "половина 11:00"
+  if (
+    activeLanguage === 'uk' &&
+    !timeMatch &&
+    window.ukLanguage
+  ) {
+    const result = window.ukLanguage.parseHalfDigitalTime(text);
 
- if (
-   activeLanguage === 'uk' &&
-   !timeMatch &&
-   ukrainianHalfDigitalMatch
- ) {
-    hour = (Number(ukrainianHalfDigitalMatch[1]) + 23) % 24;
-    minute = 30;
-    timeMatch = ukrainianHalfDigitalMatch;
+    if (result) {
+      hour = result.hour;
+      minute = result.minute;
+      timeMatch = [result.match];
+      timeMatch.index = text.indexOf(result.match);
+      timeMatch.input = text;
+
+      console.log("УКРАЇНСЬКИЙ ЧАС «ПОЛОВИНА» З МОДУЛЯ:", result);
+    }
   }
 
   console.log('ПЕРЕВІРКА ЦИФРОВОГО ЧАСУ:', timeMatch && timeMatch[0], hour, minute);
