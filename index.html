@@ -2930,7 +2930,14 @@ const relativeTimeMatch = text.match(
     'iu'
   )
 );
- 
+
+ console.log("ДІАГНОСТИКА ВІДНОСНОГО ЧАСУ:", {
+   activeLanguage,
+   text,
+   ukProtectionMatches: /(?<![\p{L}\p{N}])через\s+(?:одну\s+)?годину\s+\d{1,2}(?:\s+хвилин(?:а|у|и)?)?(?![\p{L}\p{N}])/iu.test(text),
+   relativeTimeMatch: relativeTimeMatch?.[0]
+ });
+  
 if (
   relativeTimeMatch &&
   !halfHourMatch &&
