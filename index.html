@@ -2890,7 +2890,7 @@ const oneHourMatch = text.match(
   /(?<![\p{L}\p{N}])(?:через\s+годину|через\s+один\s+час|через\s+час|через\s+одну\s+годину|in einer Stunde|in one hour|dans une heure|tra un'ora|fra un'ora|za godzinę|za jedną godzinę|dentro de una hora|en una hora)(?![\p{L}\p{N}])/iu
 );
 
-if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch && !ukrainianHourMinutesMatch && !ukrainianHoursMinutesMatch) {
+if (oneHourMatch && !halfHourMatch && !hoursAndHalfMatch && !spanishHourAndHalfMatch) {
   date = new Date(now.getTime() + 60 * 60 * 1000);
   hasDate = true;
   hasTime = true;
@@ -2929,13 +2929,6 @@ if (englishHoursMinutesMatch) {
   text = text.replace(englishHoursMinutesMatch[0], ' ');
 }
 
-console.log(
-  'UK HOURS MINUTES MATCH:',
-  ukrainianHoursMinutesMatch,
-  'TEXT:',
-  text
-);
-  
 const relativeTimeMatch = text.match(
   new RegExp(
     '(?<![\\p{L}\\p{N}])(?:za|через|in|dans|tra|fra|dentro de|en)\\s+(?:(\\d+|' +
@@ -2950,8 +2943,6 @@ if (
   !halfHourMatch &&
   !hoursAndHalfMatch &&
   !spanishHourAndHalfMatch &&
-  !ukrainianHourMinutesMatch &&
-  !ukrainianHoursMinutesMatch &&
   !englishHoursMinutesMatch
 ) {
   const amountWord = (relativeTimeMatch[1] || '1').toLowerCase();
