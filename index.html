@@ -5119,7 +5119,12 @@ if (!timeMatch && activeLanguage === 'uk' && window.ukLanguage) {
   if (result) {
     hour = result.hour;
     minute = result.minute;
-    timeMatch = { 0: result.match, index: text.indexOf(result.match) };
+
+    timeMatch = [result.match];
+    timeMatch.index = text.indexOf(result.match);
+    timeMatch.input = text;
+
+    console.log("УКРАЇНСЬКИЙ ЧАС ІЗ МОДУЛЯ:", result);
   }
 }
 
