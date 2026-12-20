@@ -2582,7 +2582,9 @@ if (hoursAndHalfMatch) {
     const result = window.ukLanguage.parseFractionalHours(text);
 
     if (result) {
-      date = new Date(now.getTime() + result.hours * 60 * 60 * 1000);
+      date = new Date(
+        now.getTime() + (result.hours * 60 + result.minutes) * 60 * 1000
+      );
       hasDate = true;
       hasTime = true;
 
