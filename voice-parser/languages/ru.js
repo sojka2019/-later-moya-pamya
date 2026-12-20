@@ -142,9 +142,17 @@ export const ruLanguage = Object.freeze({
       ? hours[match[2].toLowerCase()]
       : Number(match[3]);
 
+    if (!Number.isFinite(targetHour) || targetHour < 1 || targetHour > 23) {
+      return null;
+    }
+
+    const resultHour = match[3]
+      ? (targetHour > 12 ? targetHour - 1 : (targetHour + 11) % 12)
+      : (targetHour + 11) % 12;
+
     return {
       match: match[0],
-      hour: (targetHour + 11) % 12,
+      hour: resultHour,
       minute: 60 - minutes[match[1].toLowerCase()]
     };
   },
