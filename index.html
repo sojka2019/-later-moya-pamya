@@ -2861,27 +2861,20 @@ if (activeLanguage === 'uk' && window.ukLanguage) {
 }
 
 // Український відносний час: через годину сорок, через годину 40
-const ukrainianHourMinutesMatch = text.match(
-  new RegExp(
-    '(?<![\\p{L}\\p{N}])через\\s+(?:одну\\s+)?годину\\s+(' +
-    amountPattern +
-    '|\\d{1,2})(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])',
-    'iu'
-  )
-);
+if (activeLanguage === 'uk' && window.ukLanguage) {
+  const result = window.ukLanguage.parseHourAndMinutes(text);
 
-if (ukrainianHourMinutesMatch) {
-  const minutesWord = ukrainianHourMinutesMatch[1].toLowerCase();
+  if (result) {
+    date = new Date(
+      now.getTime() + (result.hours * 60 + result.minutes) * 60 * 1000
+    );
 
-  const minutes = /^\d+$/.test(minutesWord)
-    ? Number(minutesWord)
-    : amounts[minutesWord];
-
-  if (minutes >= 1 && minutes <= 59) {
-    date = new Date(now.getTime() + (60 + minutes) * 60 * 1000);
     hasDate = true;
     hasTime = true;
-    text = text.replace(ukrainianHourMinutesMatch[0], ' ');
+
+    text = text.replace(result.match, ' ');
+
+    console.log("УКРАЇНСЬКИЙ ЧАС 'ЧЕРЕЗ ГОДИНУ + ХВИЛИНИ' З МОДУЛЯ:", result);
   }
 }
   
