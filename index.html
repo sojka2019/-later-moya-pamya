@@ -6082,11 +6082,18 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
   );
 
   console.log('ЄДИНИЙ ФОРМАТ ЧАСУ:', timeResult);
+
+  console.log('ПЕРЕВІРКА FRIEND ACTION:', {
+    friendActionContext,
+    timeMatch: timeMatch?.[0],
+    hour,
+    minute
+  });
   
- if (!relativeTimeMatch && timeMatch && Number.isFinite(hour) && !(friendActionContext && timeMatch[0].toLowerCase().includes('другу'))) {
-   const periodRegex = new RegExp(
-      '(?<![\\p{L}\\p{N}])(?:' + periodPattern + ')(?![\\p{L}\\p{N}])',
-      'giu'
+  if (!relativeTimeMatch && timeMatch && Number.isFinite(hour) && !(friendActionContext && timeMatch[0].toLowerCase().includes('другу'))) {
+    const periodRegex = new RegExp(
+       '(?<![\\p{L}\\p{N}])(?:' + periodPattern + ')(?![\\p{L}\\p{N}])',
+       'giu'
     );
 
     const timeRegex = new RegExp(
