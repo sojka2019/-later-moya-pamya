@@ -2940,6 +2940,10 @@ if (
   !(
     activeLanguage === 'uk' &&
     /(?<![\p{L}\p{N}])через\s+\d{1,2}\s+годин(?:у|и)?\s+і\s+\d{1,2}\s+хвилин(?:у|и)?(?![\p{L}\p{N}])/iu.test(text)
+  ) &&
+  !(
+    activeLanguage === 'uk' &&
+    /(?<![\p{L}\p{N}])через\s+(?:одну\s+)?годину\s+\d{1,2}(?:\s+хвилин(?:а|у|и)?)?(?![\p{L}\p{N}])/iu.test(text)
   )
 ) {
   const amountWord = (relativeTimeMatch[1] || '1').toLowerCase();
