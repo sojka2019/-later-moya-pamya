@@ -72,6 +72,26 @@ export const ruLanguage = Object.freeze({
     };
   },
 
+  // Російські дробові тижні: "через полтора недели"
+  parseFractionalWeeks(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])через\s+(полтора|полторы|полутора|один\s+с\s+половиной|одна\s+с\s+половиной|два\s+с\s+половиной|две\s+с\s+половиной|1[,.]5|2[,.]5)\s+недел(?:ю|и)(?![\p{L}\p{N}])/iu
+    );
+
+    if (!match) return null;
+
+    const phrase = match[1].toLowerCase();
+
+    const weeks = /^(?:полтора|полторы|полутора|один\s+с\s+половиной|одна\s+с\s+половиной|1[,.]5)$/iu.test(phrase)
+      ? 1.5
+      : 2.5;
+
+    return {
+      match: match[0],
+      weeks
+    };
+  },
+
   // Російський відносний час у форматі N:MM
   parseColonRelative(text) {
     const match = text.match(
