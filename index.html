@@ -2951,6 +2951,11 @@ const relativeTimeMatch = text.match(
   
 if (
   relativeTimeMatch &&
+  !(
+    activeLanguage === 'ru' &&
+    /минут/.test(relativeTimeMatch[2].toLowerCase()) &&
+    Number(relativeTimeMatch[1]) > 60
+  ) &&
   !halfHourMatch &&
   !hoursAndHalfMatch &&
   !spanishHourAndHalfMatch &&
