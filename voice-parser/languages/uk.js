@@ -1032,14 +1032,16 @@ export const ukLanguage = Object.freeze({
 
     const wordsPattern = Object.keys(amounts)
       .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('|');
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+
+    const minutesPattern = `(?:${wordsPattern}|\\d{1,2})`;
 
     const match = text.match(
       new RegExp(
         '(?<![\\p{L}\\p{N}])через\\s+(1[0-9]|2[0-3]|[1-9]):00\\s+і\\s+(' +
         wordsPattern +
-        '|\\d{1,2})(?:\\s+хвилин(?:у|и)?)?(?![\\p{L}\\p{N}])',
+        ")(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])",
         'iu'
       )
     );
@@ -1339,7 +1341,7 @@ export const ukLanguage = Object.freeze({
     if (!match) return null;
 
     const minutesText = match[1].toLowerCase();
-    const minutes = /^\\d+$/.test(minutesText)
+    const minutes = /^\d+$/.test(minutesText)
       ? Number(minutesText)
       : amounts[minutesText];
 
