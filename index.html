@@ -5824,6 +5824,22 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
       console.log("УКРАЇНСЬКИЙ ПОРЯДКОВИЙ ЧАС З МОДУЛЯ:", result);
     }
   }
+
+  // Російські конструкції часу з "без"
+  if (!timeMatch && activeLanguage === 'ru' && window.ruLanguage) {
+    const russianMinutesBeforeResult =
+      window.ruLanguage.parseMinutesBefore(text);
+
+    console.log('РЕЗУЛЬТАТ parseMinutesBefore:', russianMinutesBeforeResult);
+
+    if (russianMinutesBeforeResult) {
+      hour = russianMinutesBeforeResult.hour;
+      minute = russianMinutesBeforeResult.minute;
+      timeMatch = [russianMinutesBeforeResult.match];
+      timeMatch.index = text.indexOf(russianMinutesBeforeResult.match);
+      timeMatch.input = text;
+    }
+  }
    
    // 1. Час цифрами та хвилинами словами: "о 7 п'ятнадцять"
   if (!timeMatch && activeLanguage !== 'uk') {
