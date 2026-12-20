@@ -557,7 +557,9 @@ export const ruLanguage = Object.freeze({
         if (minutes >= 1 && minutes <= 59) {
           return {
             match: russianClockMatch[0],
-            hour: (targetHour + 11) % 12,
+            hour: targetHour > 12
+              ? targetHour - 1
+              : (targetHour + 11) % 12,
             minute: 60 - minutes
           };
         }
