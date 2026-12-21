@@ -2590,22 +2590,6 @@ if (hoursAndHalfMatch) {
 
       text = text.replace(result.match, ' ');
     }
-
-    // Українські дробові тижні
-    const fractionalWeeksResult =
-      window.ukLanguage.parseFractionalWeeks(text);
-
-    if (fractionalWeeksResult) {
-      date.setDate(
-        date.getDate() + Math.ceil(fractionalWeeksResult.weeks * 7)
-      );
-      date.setHours(9, 0, 0, 0);
-
-      hasDate = true;
-      hasTime = false;
-
-      text = text.replace(fractionalWeeksResult.match, ' ');
-    }
   }
   
    const amounts = {
