@@ -2935,6 +2935,22 @@ const relativeTimeMatch = text.match(
   
 if (
   relativeTimeMatch &&
+    !(
+    activeLanguage === 'ru' &&
+    (
+      (
+        /^(?:час|часа|часов)$/.test(
+          relativeTimeMatch[2].toLowerCase()
+        ) &&
+        Number(
+          /^\d+$/.test(relativeTimeMatch[1] || '1')
+            ? relativeTimeMatch[1] || '1'
+            : amounts[(relativeTimeMatch[1] || '1').toLowerCase()]
+        ) > 24
+      ) ||
+      /(?<![\p{L}\p{N}])через\s+[\p{L}\d]+(?:\s+[\p{L}\d]+){0,2}\s+час(?:а|ов)?(?:\s+и)?\s+[\p{L}\d]+(?:\s+[\p{L}\d]+){0,2}\s+минут(?:у|ы)?(?![\p{L}\p{N}])/iu.test(text)
+    )
+  ) &&
   !(
     activeLanguage === 'ru' &&
     /минут/.test(relativeTimeMatch[2].toLowerCase()) &&
