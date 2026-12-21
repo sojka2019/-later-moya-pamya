@@ -204,11 +204,17 @@ export const ruLanguage = Object.freeze({
     const units =
       'один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять';
 
+    const teens =
+      'десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать';
+
     const tens =
       'двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто';
 
+    const hundredPattern =
+      String.raw`сто(?:\s+(?:${units}|${teens}|двадцать(?:\s+(?:${units}))?))?`;
+
     const numberPattern =
-      String.raw`(?:\d{1,3}|сто|(?:${tens})(?:\s+(?:${units}))?|${Object.keys(numbers).filter(n => n.includes(' ')).join('|')})`;
+      String.raw`(?:\d{1,3}|${hundredPattern}|(?:${tens})(?:\s+(?:${units}))?|${Object.keys(numbers).filter(n => n.includes(' ')).join('|')})`;
 
     const match = text.match(
       new RegExp(
@@ -221,18 +227,19 @@ export const ruLanguage = Object.freeze({
 
     const word = match[1].toLowerCase().replace(/\s+/g, ' ');
 
-    let minutes;
+    const parts = word.split(' ');
 
-    if (/^\d+$/.test(word)) {
-      minutes = Number(word);
-    } else if (numbers[word] !== undefined) {
-      minutes = numbers[word];
-    } else {
-      const parts = word.split(' ');
-      minutes =
-        (numbers[parts[0]] || 0) +
-        (numbers[parts[1]] || 0);
-    }
+    const minutes = /^\d+$/.test(word)
+      ? Number(word)
+      : parts[0] === 'сто'
+        ? 100 + parts.slice(1).reduce(
+            (sum, part) => sum + (numbers[part] || 0),
+            0
+          )
+        : parts.reduce(
+            (sum, part) => sum + (numbers[part] || 0),
+            0
+          );
 
     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 120) {
       return null;
