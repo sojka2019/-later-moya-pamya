@@ -2871,6 +2871,10 @@ const oneHourMatch = text.match(
 
 if (
   oneHourMatch &&
+  !(
+    activeLanguage === 'ru' &&
+    /(?<![\p{L}\p{N}])через\s+(?:один|одна|одну|\d+)\s+час(?:а|ов)?(?:\s+и)?\s+[\p{L}\d]+(?:\s+[\p{L}\d]+){0,2}\s+минут(?:у|ы)?(?![\p{L}\p{N}])/iu.test(text)
+  ) &&
   !halfHourMatch &&
   !hoursAndHalfMatch &&
   !spanishHourAndHalfMatch &&
