@@ -99,11 +99,15 @@ export const ruLanguage = Object.freeze({
     );
 
     if (!match) return null;
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
 
+    if (hours === 0 && minutes === 0) return null;
+    
     return {
       match: match[0],
-      hours: Number(match[1]),
-      minutes: Number(match[2])
+      hours,
+      minutes
     };
   },
 
