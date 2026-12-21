@@ -5882,20 +5882,6 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
     minute,
     text
   });
-
-  // Російські конструкції часу з "без"
-  if (!timeMatch && activeLanguage === 'ru') {
-    const russianMinutesBeforeResult =
-      window.ruLanguage?.parseMinutesBefore(text);
-
-    console.log('РЕЗУЛЬТАТ parseMinutesBefore:', russianMinutesBeforeResult);
-
-    if (russianMinutesBeforeResult) {
-      hour = russianMinutesBeforeResult.hour;
-      minute = russianMinutesBeforeResult.minute;
-      timeMatch = [russianMinutesBeforeResult.match];
-    }
-  }
   
   // 2. Цифровий час: "о 7:15", "о 18:30"
   if (!timeMatch) {
