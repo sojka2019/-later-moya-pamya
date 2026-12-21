@@ -197,29 +197,22 @@ export const ruLanguage = Object.freeze({
     };
   },
 
-  // Російський відносний час: від 1 до 60 хвилин
+  // Російський відносний час: від 1 до 120 хвилин
   parseRelativeMinutes(text) {
-    const numbers = {
-      'один': 1, 'одна': 1, 'одну': 1,
-      'две': 2, 'два': 2, 'три': 3,
-      'четыре': 4, 'пять': 5, 'шесть': 6,
-      'семь': 7, 'восемь': 8, 'девять': 9,
-      'десять': 10, 'одиннадцать': 11,
-      'двенадцать': 12, 'тринадцать': 13,
-      'четырнадцать': 14, 'пятнадцать': 15,
-      'шестнадцать': 16, 'семнадцать': 17,
-      'восемнадцать': 18, 'девятнадцать': 19,
-      'двадцать': 20, 'тридцать': 30,
-      'сорок': 40, 'пятьдесят': 50,
-      'шестьдесят': 60
-    };
+    const numbers = this.relativeAmounts;
 
-    const units = 'один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять';
-    const tens = 'двадцать|тридцать|сорок|пятьдесят';
+    const units =
+      'один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять';
+
+    const tens =
+      'двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто';
+
+    const numberPattern =
+      String.raw`(?:\d{1,3}|сто|(?:${tens})(?:\s+(?:${units}))?|${Object.keys(numbers).filter(n => n.includes(' ')).join('|')})`;
 
     const match = text.match(
       new RegExp(
-        String.raw`(?<![\p{L}\p{N}])через\s+(\d{1,2}|(?:${tens})\s+(?:${units})?|${Object.keys(numbers).join('|')})\s+минут(?:у|ы)?(?![\p{L}\p{N}])`,
+        String.raw`(?<![\p{L}\p{N}])через\s+(${numberPattern})\s+минут(?:у|ы)?(?![\p{L}\p{N}])`,
         'iu'
       )
     );
@@ -227,17 +220,29 @@ export const ruLanguage = Object.freeze({
     if (!match) return null;
 
     const word = match[1].toLowerCase().replace(/\s+/g, ' ');
-    const minutes = /^\d+$/.test(word)
-      ? Number(word)
-      : numbers[word.split(' ')[0]] +
-        (word.split(' ').length > 1 ? numbers[word.split(' ')[1]] : 0);
 
-    if (minutes < 1 || minutes > 60) return null;
+    let minutes;
+
+    if (/^\d+$/.test(word)) {
+      minutes = Number(word);
+    } else if (numbers[word] !== undefined) {
+      minutes = numbers[word];
+    } else {
+      const parts = word.split(' ');
+      minutes =
+        (numbers[parts[0]] || 0) +
+        (numbers[parts[1]] || 0);
+    }
+
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 120) {
+      return null;
+    }
 
     return {
       match: match[0],
-      hours: 0,
-      minutes
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60,
+      totalMinutes: minutes
     };
   },
 
