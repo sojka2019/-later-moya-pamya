@@ -6016,8 +6016,14 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     }
   }
   
-  // 3. Час словами: "о сьомій п'ятнадцять"
-  if (!timeMatch) {
+   // 3. Час словами: "о сьомій п'ятнадцять"
+   if (
+     !timeMatch &&
+     !(
+       activeLanguage === 'ru' &&
+       /(?<![\p{L}\p{N}])через\s+сто(?:\s+[\p{L}]+){0,2}\s+минут(?:у|ы)?(?![\p{L}\p{N}])/iu.test(text)
+     )
+   ) {
     timeMatch = text.match(
       new RegExp(
         '(?<![\\p{L}\\p{N}])(?:(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*)?(' +
