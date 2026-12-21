@@ -5904,6 +5904,10 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
       !(
         activeLanguage === 'uk' &&
         /(?<![\p{L}\p{N}])через\s+\d{1,2}:00\s+і\s+/.test(text)
+      ) &&
+      !(
+        activeLanguage === 'ru' &&
+        /(?<![\p{L}\p{N}])через\s+\d{1,2}:\d{2}(?![\p{L}\p{N}])/iu.test(text)
       )
     ) {
     timeMatch = text.match(
