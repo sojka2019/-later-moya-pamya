@@ -6602,6 +6602,16 @@ const dayPeriods = [
   }
 ];
 console.log('DAY PERIOD CHECK:', { text, hasTime });
+console.log('ДІАГНОСТИКА ПЕРЕД DAY PERIOD:', {
+  original,
+  text,
+  date: date.toISOString(),
+  hasDate,
+  hasTime,
+  hasExplicitClockTime,
+  defaultHour,
+  timeResult
+});
 
 if (!hasExplicitClockTime) {
   for (const period of dayPeriods) {
