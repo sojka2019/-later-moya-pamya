@@ -2544,7 +2544,7 @@ if (hoursAndHalfMatch) {
   if (russianRelativeMinutesResult) {
     date = new Date(
       now.getTime() +
-      russianRelativeMinutesResult.minutes * 60 * 1000
+      russianRelativeMinutesResult.totalMinutes * 60 * 1000
     );
 
     hasDate = true;
