@@ -218,7 +218,7 @@ export const ruLanguage = Object.freeze({
       String.raw`сто(?:\s+(?:${units}|${teens}|двадцать(?:\s+(?:${units}))?))?`;
 
     const numberPattern =
-      String.raw`(?:\d{1,3}|${hundredPattern}|(?:${tens})(?:\s+(?:${units}))?|${Object.keys(numbers).filter(n => n.includes(' ')).join('|')})`;
+      String.raw`(?:\d{1,3}|${hundredPattern}|(?:${tens})(?:\s+(?:${units}))?|${units}|${teens}|${Object.keys(numbers).filter(n => n.includes(' ')).join('|')})`;
 
     const match = text.match(
       new RegExp(
