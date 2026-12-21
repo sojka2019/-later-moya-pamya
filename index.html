@@ -5868,7 +5868,11 @@ console.log('ПЕРЕД ПРАВИЛОМ 7-Й:', timeMatch && timeMatch[0]);
   });
   
   // 2. Цифровий час: "о 7:15", "о 18:30"
-  if (!timeMatch) {
+  const invalidRussianZeroHourMatch =
+    activeLanguage === 'ru' &&
+    /(?<![\p{L}\p{N}])0\s+час(?:ов|а)?\s+\d{1,2}\s+минут(?:а|ы|у)?(?![\p{L}\p{N}])/iu.test(text);
+
+  if (!timeMatch && !invalidRussianZeroHourMatch) {
     timeMatch = text.match(
       new RegExp(
         '(?<![\\p{L}\\p{N}])(?:о|об|на|в|у|o|um|at|à|alle|a\\s+las|a\\s+la)\\s*(\\d{1,2})' +
