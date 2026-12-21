@@ -61,7 +61,7 @@ export const ruLanguage = Object.freeze({
   // Дробовий відносний час: "через полтора дня"
   parseFractionalDays(text) {
     const match = text.match(
-      /(?<![\p{L}\p{N}])через\s+(полтора|полутора|1[,.]5)\s+дня(?![\p{L}\p{N}])/iu
+      /(?<![\p{L}\p{N}])через\s+(полтора|полутора|1[,.]5)\s+(?:дня|суток)(?![\p{L}\p{N}])/iu
     );
 
     if (!match) return null;
