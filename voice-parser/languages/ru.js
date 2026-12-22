@@ -1,8 +1,69 @@
+import { parseWeekdayExpression } from '../shared/weekday-parser.js';
+import { parseCalendarDateExpression } from '../shared/calendar-date-parser.js';
+
 // Російська мова для голосового парсера.
 
 export const ruLanguage = Object.freeze({
 
   locale: 'ru-RU',
+  quantityUnits: Object.freeze([
+    'литр', 'литра', 'литры', 'литров', 'килограмм', 'килограмма', 'килограммов', 'килограммы', 'грамм', 'грамма', 'граммов', 'миллилитр', 'миллилитра', 'миллилитры', 'пачка', 'пачки', 'пачек', 'штука', 'штуки', 'штук', 'упаковка', 'упаковки', 'упаковок', 'коробка', 'коробки', 'коробок', 'пакет', 'пакеты', 'пакетов', 'бутылка', 'бутылки', 'бутылок', 'банка', 'банки', 'банок'
+  ]),
+
+  // Календарні словники російської мови (перенесені з index.html без зміни форм).
+  months: Object.freeze({
+    'января': 0, 'январь': 0, 'янв.': 0, 'янв': 0,
+    'февраля': 1, 'февраль': 1, 'февр.': 1, 'февр': 1,
+    'марта': 2, 'март': 2, 'мар.': 2, 'мар': 2,
+    'апреля': 3, 'апрель': 3, 'апр.': 3, 'апр': 3,
+    'мая': 4, 'май': 4,
+    'июня': 5, 'июнь': 5, 'июн.': 5, 'июн': 5,
+    'июля': 6, 'июль': 6, 'июл.': 6, 'июл': 6,
+    'августа': 7, 'август': 7, 'авг.': 7, 'авг': 7,
+    'сентября': 8, 'сентябрь': 8, 'сент.': 8, 'сент': 8, 'сен.': 8, 'сен': 8,
+    'октября': 9, 'октябрь': 9, 'окт.': 9, 'окт': 9,
+    'ноября': 10, 'ноябрь': 10, 'нояб.': 10, 'нояб': 10, 'ноя.': 10, 'ноя': 10,
+    'декабря': 11, 'декабрь': 11, 'дек.': 11, 'дек': 11
+  }),
+
+  dayWords: Object.freeze({
+    'первого': 1, 'второго': 2, 'третьего': 3, 'четвертого': 4,
+    'пятого': 5, 'шестого': 6, 'седьмого': 7, 'восьмого': 8,
+    'девятого': 9, 'десятого': 10, 'одиннадцатого': 11,
+    'двенадцатого': 12, 'тринадцатого': 13, 'четырнадцатого': 14,
+    'пятнадцатого': 15, 'шестнадцатого': 16, 'семнадцатого': 17,
+    'восемнадцатого': 18, 'девятнадцатого': 19, 'двадцатого': 20,
+    'двадцать первого': 21, 'двадцать второго': 22, 'двадцать третьего': 23,
+    'двадцать четвертого': 24, 'двадцать пятого': 25,
+    'двадцать шестого': 26, 'двадцать седьмого': 27,
+    'двадцать восьмого': 28, 'двадцать девятого': 29,
+    'тридцатого': 30, 'тридцать первого': 31
+  }),
+
+  weekdays: Object.freeze({
+    'понедельник': 1, 'понедельника': 1, 'понедельнику': 1,
+    'вторник': 2, 'вторника': 2, 'вторнику': 2,
+    'среда': 3, 'среды': 3, 'среду': 3, 'среде': 3,
+    'четверг': 4, 'четверга': 4, 'четвергу': 4,
+    'пятница': 5, 'пятницы': 5, 'пятницу': 5, 'пятнице': 5,
+    'суббота': 6, 'субботы': 6, 'субботу': 6, 'субботе': 6,
+    'воскресенье': 0, 'воскресенья': 0, 'воскресенью': 0
+  }),
+
+  weekdayModifiers: Object.freeze({
+    next: Object.freeze(['следующий', 'следующего', 'следующая', 'следующей', 'следующее', 'следующую', 'следующие', 'следующих']),
+    this: Object.freeze(['этот', 'эта', 'это', 'эту', 'этого', 'этой', 'эти', 'этих']),
+    prepositions: Object.freeze(['в', 'во', 'на']),
+  }),
+  weekdayOrdinals: Object.freeze({'первый': 1, 'первого': 1, 'первую': 1, 'первая': 1, 'второй': 2, 'второго': 2, 'вторую': 2, 'вторая': 2, 'третий': 3, 'третьего': 3, 'третью': 3, 'третья': 3, 'четвертый': 4, 'четвёртый': 4, 'четвертого': 4, 'четвёртого': 4, 'четвертую': 4, 'четвёртую': 4}),
+
+  parseCalendarDate(text) {
+    return parseCalendarDateExpression(text, this);
+  },
+
+  parseWeekday(text) {
+    return parseWeekdayExpression(text, this);
+  },
 
   // Російські числівники годин для спільного механізму часу
   clockHours: Object.freeze({
@@ -148,6 +209,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       hours
     };
   },
@@ -168,6 +230,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       weeks
     };
   },
@@ -186,6 +249,7 @@ export const ruLanguage = Object.freeze({
     
     return {
       match: match[0],
+      index: match.index,
       hours,
       minutes
     };
@@ -236,6 +300,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       hour: resultHour,
       minute: 60 - minutes[match[1].toLowerCase()]
     };
@@ -272,6 +337,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       hour: /^\d+$/u.test(targetText) && targetHour > 12
         ? targetHour - 1
         : (targetHour + 11) % 12,
@@ -331,6 +397,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       hours: Math.floor(minutes / 60),
       minutes: minutes % 60,
       totalMinutes: minutes
@@ -392,6 +459,7 @@ export const ruLanguage = Object.freeze({
 
     return {
       match: match[0],
+      index: match.index,
       hours,
       minutes
     };
@@ -418,6 +486,7 @@ parseFractionalHours(text) {
 
   return {
     match: match[0],
+      index: match.index,
     hours
   };
 },
@@ -704,6 +773,7 @@ parseFractionalHours(text) {
 
     return {
       match: match[0],
+      index: match.index,
       hour: 0,
       minute: 30
     };
@@ -722,6 +792,7 @@ parseFractionalHours(text) {
 
     return {
       match: match[0],
+      index: match.index,
       hour: 0,
       minute: minutes
     };
@@ -756,6 +827,7 @@ parseFractionalHours(text) {
 
     return {
       match: match[0],
+      index: match.index,
       hour: (targetHour + 23) % 24,
       minute: 45
     };
@@ -777,9 +849,241 @@ parseFractionalHours(text) {
 
     return {
       match: match[0],
+      index: match.index,
       hour: 23,
       minute: 60 - minutes[match[1].toLowerCase()]
     };
   },
 
+
+
+  // Російські розмовні форми: «полвосьмого», «четверть одиннадцатого» тощо.
+  parseHalfQuarter(text) {
+    const match = text.match(
+      /(?<![\p{L}\p{N}])(?:(без)\s+)?(?:в\s+)?(пол|половина|половине|половину|половины|четверть|четверти|три\s+четверти)[\s-]*(первого|первова|второго|второва|третьего|третьева|четвертого|четвёртого|четвертова|пятого|пятова|шестого|шестова|седьмого|седьмова|восьмого|восьмова|девятого|девятова|десятого|десятова|одиннадцатого|одинацотова|двенадцатого|двенадцатова|1[0-2]|[1-9])(?![\p{L}\p{N}])/iu
+    );
+    if (!match) return null;
+    const ordinals = {
+      'первого':1,'первова':1,'второго':2,'второва':2,'третьего':3,'третьева':3,
+      'четвертого':4,'четвёртого':4,'четвертова':4,'пятого':5,'пятова':5,
+      'шестого':6,'шестова':6,'седьмого':7,'седьмова':7,'восьмого':8,'восьмова':8,
+      'девятого':9,'девятова':9,'десятого':10,'десятова':10,
+      'одиннадцатого':11,'одинацотова':11,'двенадцатого':12,'двенадцатова':12
+    };
+    const prefix = match[1]?.toLowerCase();
+    const form = match[2].toLowerCase();
+    const target = ordinals[match[3].toLowerCase()] ?? Number(match[3]);
+    const half = /^(?:пол|половина|половине|половину|половины)$/iu.test(form);
+    const quarter = /^(?:четверть|четверти)$/iu.test(form);
+    const threeQuarter = /^три\s+четверти$/iu.test(form);
+    if (prefix === 'без' && !quarter) return null;
+    return { match: match[0], index: match.index, hour: (target + 11) % 12,
+      minute: prefix === 'без' || threeQuarter ? 45 : half ? 30 : 15 };
+  },
+
+  parseDayPeriod(text) {
+    const match = /(?<![\p{L}])(?:утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём)(?![\p{L}])/iu.exec(text);
+    if (!match) return null;
+    const word = match[0].toLocaleLowerCase('ru-RU');
+    const period = /^(?:утра|утром)$/u.test(word) ? 'morning'
+      : /^(?:дня|днем|днём)$/u.test(word) ? 'afternoon'
+      : /^(?:вечера|вечером)$/u.test(word) ? 'evening' : 'night';
+    return { match: match[0], index: match.index, period };
+  },
+
+  applyDayPeriod(hour, period) {
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
+    if (period === 'afternoon' || period === 'evening') return hour >= 1 && hour <= 11 ? hour + 12 : hour;
+    if (period === 'morning') return hour === 12 ? 0 : hour;
+    if (period === 'night') return hour === 12 ? 0 : hour;
+    return hour;
+  },
+
+  // Єдина точка входу для російського абсолютного часу.
+  parseAbsoluteTime(text) {
+    if (typeof text !== 'string') return null;
+    const methods = ['parseBeforeMidnight', 'parseQuarterTo', 'parseMidnightTime',
+      'parseZeroHourTime', 'parseHalfQuarter', 'parseBeforeHour', 'parseMinutesBefore', 'parseClockTime'];
+    let best = null;
+    // Російська форма «за пять минут девятого» — окрема граматика до порядкової години.
+    const ordinalTo = /(?<![\p{L}\p{N}])за\s+(5|10|15|20|пять|десять|десят|пятнадцать|двадцать)\s+(?:минут(?:а|ы)?\s+)?(первого|первый|первую|первого|второго|второй|вторую|третьего|третий|третью|четвертого|четвёртого|четвертый|четвертую|пятого|пятый|пятую|шестого|шестой|шестую|седьмого|седьмой|седьмую|восьмого|восьмой|восьмую|девятого|девятый|девятую|десятого|десятый|десятую|одиннадцатого|одиннадцатый|одиннадцатую|двенадцатого|двенадцатый|двенадцатую)(?![\p{L}\p{N}])/iu.exec(text);
+    if (ordinalTo) {
+      const hourWords = { первого:1, первый:1, первую:1, второго:2, второй:2, вторую:2,
+        третьего:3, третий:3, третью:3, четвертого:4, четвёртого:4, четвертый:4, четвертую:4,
+        пятого:5, пятый:5, пятую:5, шестого:6, шестой:6, шестую:6, седьмого:7, седьмой:7,
+        седьмую:7, восьмого:8, восьмой:8, восьмую:8, девятого:9, девятый:9, девятую:9,
+        десятого:10, десятый:10, десятую:10, одиннадцатого:11, одиннадцатый:11,
+        одиннадцатую:11, двенадцатого:12, двенадцатый:12, двенадцатую:12 };
+      const minutes = { '5':5, 'пять':5, '10':10, 'десять':10, 'десят':10,
+        '15':15, 'пятнадцать':15, '20':20, 'двадцать':20 }[ordinalTo[1].toLowerCase()];
+      const target = hourWords[ordinalTo[2].toLowerCase()];
+      if (target && minutes) best = { match: ordinalTo[0], index: ordinalTo.index,
+        end: ordinalTo.index + ordinalTo[0].length, hour: (target + 11) % 12,
+        minute: 60 - minutes, method: 'parseOrdinalMinutesTo' };
+    }
+    for (const method of methods) {
+      const result = this[method](text);
+      if (!result || typeof result.match !== 'string') continue;
+      const index = Number.isInteger(result.index) ? result.index : text.indexOf(result.match);
+      if (index < 0) continue;
+      const hour = result.hour;
+      const minute = result.minute;
+      if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) continue;
+      if (!best || index < best.index || (index === best.index && result.match.length > best.match.length)) {
+        best = { match: result.match, index, end: index + result.match.length, hour, minute, method };
+      }
+    }
+    // Цифровий час із/без прийменника; не приймаємо нульову годину поза окремим правилом вище.
+    if (!best) {
+      const digital = /(?<![\p{L}\p{N}])(?:(?:о|об|в|во|у)\s*)?(\d{1,2})(?:\s*[:.]\s*([0-5]\d))?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu.exec(text);
+      if (digital && (digital[2] !== undefined || digital[3] !== undefined)) {
+        const hour = Number(digital[1]);
+        if (hour <= 23) best = { match: digital[0], index: digital.index, end: digital.index + digital[0].length, hour, minute: Number(digital[2] || 0), method: 'digital' };
+      }
+    }
+    if (!best) return null;
+    const dayPeriod = this.parseDayPeriod(text);
+    if (dayPeriod && dayPeriod.index >= best.index && dayPeriod.index <= best.end) {
+      best.hour = this.applyDayPeriod(best.hour, dayPeriod.period);
+      best.match = text.slice(best.index, dayPeriod.index + dayPeriod.match.length);
+      best.end = dayPeriod.index + dayPeriod.match.length;
+    }
+    return { type: 'clockTime', match: best.match, index: best.index, end: best.end,
+      value: { hour: best.hour, minute: best.minute, period: dayPeriod?.period ?? null }, method: best.method };
+  },
+
+  // Відносні календарні дні: мовні числівники та одиниці залишаються локальними.
+  // Відносні календарні тижні: локальні числівники, одиниці та граматика.
+  parseRelativeWeeks(text) {
+    if (typeof text !== 'string') return null;
+
+    const nextMatch = text.match(new RegExp(String.raw`(?<![\p{L}\p{N}])(?:на\s+следующей\s+неделе|следующую\s+неделю|на\s+следующей\s+неделе)(?![\p{L}\p{N}])`, 'iu'));
+    if (nextMatch) return { match: nextMatch[0], index: nextMatch.index, weeks: 1 };
+
+    const fractionalMatch = text.match(new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?:через|за))\s+((?:полтора|полторы|один\s+с\s+половиной|два\s+с\s+половиной))\s+(?:(?:неделю|недели|недель|неделя))(?![\p{L}\p{N}])`, 'iu'));
+    if (fractionalMatch) {
+      const phrase = fractionalMatch[1].toLocaleLowerCase('ru-RU');
+      const oneAndHalf = /(?:півтора|півтори|полтора|полторы|anderthalb|anderthalbe|eineinhalb|one\s+and\s+a?\s*half|un\s+et\s+demi|une\s+et\s+demie|uno\s+e\s+mezzo|una\s+e\s+mezza|półtora|półtorej|uno\s+y\s+medio|una\s+y\s+media)/iu.test(phrase);
+      return { match: fractionalMatch[0], index: fractionalMatch.index, weeks: oneAndHalf ? 1.5 : 2.5 };
+    }
+
+    const regex = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:через|за)\s+(один|одна|одну|два|две|три|1|2|3)\s+(?:неделю|недели|недель|неделя)(?![\p{L}\p{N}])`, 'iu');
+    const match = text.match(regex);
+    if (!match) return null;
+    const word = match[1].toLocaleLowerCase('ru-RU');
+    const values = {'один': 1, 'одна': 1, 'одну': 1, 'два': 2, 'две': 2, 'три': 3, '1': 1, '2': 2, '3': 3};
+    const weeks = values[word];
+    if (!Number.isInteger(weeks) || weeks < 1 || weeks > 3) return null;
+    return { match: match[0],
+      index: match.index, weeks };
+  },
+
+  parseRelativeDays(text) {
+    if (typeof text !== 'string') return null;
+    const numbers = Object.freeze({
+      "один": 1,
+      "одна": 1,
+      "одну": 1,
+      "одного": 1,
+      "два": 2,
+      "две": 2,
+      "три": 3,
+      "четыре": 4,
+      "пять": 5,
+      "шесть": 6,
+      "семь": 7,
+      "восемь": 8,
+      "девять": 9,
+      "десять": 10,
+      "одиннадцать": 11,
+      "двенадцать": 12,
+      "тринадцать": 13,
+      "четырнадцать": 14,
+      "пятнадцать": 15,
+      "шестнадцать": 16,
+      "семнадцать": 17,
+      "восемнадцать": 18,
+      "девятнадцать": 19,
+      "двадцать": 20,
+      "двадцать один": 21,
+      "двадцать два": 22,
+      "двадцать три": 23,
+      "двадцать четыре": 24,
+      "двадцать пять": 25,
+      "двадцать шесть": 26,
+      "двадцать семь": 27,
+      "двадцать восемь": 28,
+      "двадцать девять": 29,
+      "тридцать": 30,
+      "тридцать один": 31
+    });
+    const numberPattern = String.raw`(?:двадцать\s+четыре|двадцать\s+восемь|двадцать\s+девять|двадцать\s+шесть|двадцать\s+один|двадцать\s+пять|двадцать\s+семь|тридцать\s+один|четырнадцать|восемнадцать|девятнадцать|двадцать\s+два|двадцать\s+три|одиннадцать|шестнадцать|двенадцать|тринадцать|пятнадцать|семнадцать|двадцать|тридцать|одного|четыре|восемь|девять|десять|шесть|один|одна|одну|пять|семь|два|две|три|\d{1,2})`;
+    const unitPattern = String.raw`(?:день|дня|дней|сутки|суток)`;
+    const prefixPattern = String.raw`(?:через)`;
+    const regex = new RegExp(
+      String.raw`(?<![\p{L}\p{N}])${prefixPattern}\s+(?:(${numberPattern})\s+)?(${unitPattern})(?![\p{L}\p{N}])`,
+      'iu'
+    );
+    const match = text.match(regex);
+    if (!match) return null;
+    const numberText = (match[1] || '1').toLocaleLowerCase('ru-RU');
+    const days = /^\d{1,2}$/u.test(numberText) ? Number(numberText) : numbers[numberText];
+    if (!Number.isInteger(days) || days < 1 || days > 31) return null;
+    return { match: match[0],
+      index: match.index, days };
+  },
+
+
+  // Відносні календарні місяці: локальні прийменники, числівники та форми одиниць.
+  parseRelativeMonths(text) {
+    if (typeof text !== 'string') return null;
+    const nextRegex = /(?<![\p{L}\p{N}])(?:следующ(?:ем\s+месяце|его\s+месяца)|на\s+следующий\s+месяц)(?![\p{L}\p{N}])/iu;
+    const nextMatch = text.match(nextRegex);
+    const numberPattern = String.raw`(?:один|одна|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|\d{1,2})`;
+    const unitPattern = String.raw`(?:месяц|месяца|месяцев)`;
+    const prefixPattern = String.raw`(?:через)`;
+    const relativeRegex = new RegExp(
+      String.raw`(?<![\p{L}\p{N}])${prefixPattern}\s+(${numberPattern})\s+${unitPattern}(?![\p{L}\p{N}])`,
+      'iu'
+    );
+    const relativeMatch = text.match(relativeRegex);
+    let match = nextMatch || relativeMatch;
+    if (!match) return null;
+
+    let months = 1;
+    if (relativeMatch && match === relativeMatch) {
+      const token = relativeMatch[1].toLocaleLowerCase('ru-RU');
+      const values = {
+        'один':1,'одна':1,'одно':1,'одну':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,'десять':10,'одиннадцать':11,'двенадцать':12
+      };
+      months = /^\d{1,2}$/u.test(token) ? Number(token) : values[token];
+      if (!Number.isInteger(months) || months < 1 || months > 31) return null;
+    }
+
+    // Необов'язковий конкретний день у цільовому місяці.
+    const tail = text.slice(match.index + match[0].length);
+    const dayMatch = tail.match(/^\s+(?:(?:on\s+the|am|le|il|el|w\s+dniu)\s*)?(\d{1,2})(?:st|nd|rd|th|er|e|º|°|-го)?(?:\s+(?:числа|Tag|day|jour|giorno|día|dniu))?/iu);
+    if (dayMatch) {
+      const day = Number(dayMatch[1]);
+      if (day < 1 || day > 31) return null;
+      return { match: match[0] + dayMatch[0], index: match.index, months, day, mode: 'explicitDay' };
+    }
+    return { match: match[0], index: match.index, months, mode: nextMatch && match === nextMatch ? 'firstDay' : 'preserveDay' };
+  },
+
+  /** Parse locale-specific relative year expressions. */
+  parseRelativeYears(text) {
+    if (typeof text !== 'string') return null;
+    const nextYear = /(?<![\p{L}\p{N}])(?:в\s+следующем\s+году|на\s+следующий\s+год)(?![\p{L}\p{N}])/iu.exec(text);
+    if (nextYear) return { match: nextYear[0], index: nextYear.index, years: 1 };
+    const halfYear = /(?<![\p{L}\p{N}])(?:через\s+полгода|через\s+пол\s+года)(?![\p{L}\p{N}])/iu.exec(text);
+    if (halfYear) return { match: halfYear[0], index: halfYear.index, years: 0.5, months: 6 };
+    const relativeYear = /(?<![\p{L}\p{N}])(?:через)\s+((?:\d{1,2}|(?:один|одна|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)))\s+(?:год|года|лет)(?![\p{L}\p{N}])/iu.exec(text);
+    if (!relativeYear) return null;
+    const token = relativeYear[1].toLocaleLowerCase('ru-RU');
+    const values = { 'один': 1, 'одна': 1, 'одно': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, 'пять': 5, 'шесть': 6, 'семь': 7, 'восемь': 8, 'девять': 9, 'десять': 10, 'одиннадцать': 11, 'двенадцать': 12 };
+    const years = /^\d{1,2}$/u.test(token) ? Number(token) : values[token];
+    if (!Number.isInteger(years) || years < 1 || years > 99) return null;
+    return { match: relativeYear[0], index: relativeYear.index, years };
+  },
 });
