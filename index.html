@@ -6636,7 +6636,7 @@ if (!hasExplicitClockTime) {
   
   // 8. Прибираємо початкові слова-команди та зайві пробіли
   text = text
-  .replace(/^\s*(?:нагадай(?:\s+мені)?|нагадати|нагадаємо|нагадуй(?:\s+мені)?|напомни(?:\s+мне)?|напоминай(?:\s+мне)?|erinnere\s+mich|erinner\s+mich|remind\s+me|rappelle[-\s]?moi|ricordami|przypomnij\s+mi|recuérdame|recuerdame)\s*[,!:.]?\s*/iu, '')
+  .replace(/^\s*(?:нагадай(?:\s+мені)?|нагадати|нагадаємо|нагадуй(?:\s+мені)?|напомни(?:ть)?(?:\s+мне)?|напоминай(?:\s+мне)?|erinnere\s+mich|erinner\s+mich|remind\s+me|rappelle[-\s]?moi|ricordami|przypomnij\s+mi|recuérdame|recuerdame)\s*[,!:.]?\s*/iu, '')
   .replace(/^\s*(?:будь\s+ласка|пожалуйста|bitte|please|s'il\s+vous\s+plaît|s’il\s+vous\s+plaît|s'il\s+te\s+plaît|s’il\s+te\s+plaît|per\s+favore|proszę|por\s+favor)\s*[,!:.]?\s*/iu, '')
   .replace(/\s+/g, ' ')
   .replace(/^[,.\s]+|[,.\s]+$/g, '')
