@@ -1,63 +1,271 @@
-import { correctMonthToken, isNumericDateBlocked } from './quantity-guard.js';
+import {
+  correctMonthToken,
+  isNumericDateBlocked
+} from './quantity-guard.js';
 
 const WORD_BOUNDARY_START = '(?<![\\p{L}\\p{N}])';
 const WORD_BOUNDARY_END = '(?![\\p{L}\\p{N}])';
 
 function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeWord(value, locale) {
+  return value.toLocaleLowerCase(locale || undefined).normalize('NFC');
 }
 
 function validDate(year, monthIndex, day) {
   if (!Number.isInteger(year) || year < 1000 || year > 9999) return false;
   if (!Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11) return false;
   if (!Number.isInteger(day) || day < 1 || day > 31) return false;
+
   const date = new Date(year, monthIndex, day);
-  return date.getFullYear() === year && date.getMonth() === monthIndex && date.getDate() === day;
+
+  return date.getFullYear() === year &&
+    date.getMonth() === monthIndex &&
+    date.getDate() === day;
 }
 
 function nextOccurrenceYear(monthIndex, day, now) {
+  if (
+    !Number.isInteger(monthIndex) ||
+    monthIndex < 0 ||
+    monthIndex > 11 ||
+    !Number.isInteger(day) ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null;
+  }
+
   const currentYear = now.getFullYear();
-  const candidate = new Date(currentYear, monthIndex, day);
-  const today = new Date(currentYear, now.getMonth(), now.getDate());
-  return candidate < today ? currentYear + 1 : currentYear;
+
+  if (validDate(currentYear, monthIndex, day)) {
+    const candidate = new Date(currentYear, monthIndex, day);
+    const today = new Date(
+      currentYear,
+      now.getMonth(),
+      now.getDate()
+    );
+
+    return candidate < today ? currentYear + 1 : currentYear;
+  }
+
+  if (!validDate(currentYear + 1, monthIndex, day)) {
+    return null;
+  }
+
+  return currentYear + 1;
 }
 
 const DATE_SYNTAX = Object.freeze({
-  uk: { prefix: '(?:до\\s+)?', connector: '' },
-  ru: { prefix: '(?:до\\s+)?', connector: '' },
-  de: { prefix: '(?:am\\s+)?', connector: '' },
-  en: { prefix: '(?:(?:on\\s+)?(?:the\\s+)?)?', connector: '(?:\\s+of)?' },
-  fr: { prefix: '(?:le\\s+)?', connector: '' },
-  it: { prefix: '(?:il\\s+)?', connector: '(?:\\s+di)?' },
-  pl: { prefix: '(?:(?:w\\s+dniu)\\s+)?', connector: '' },
-  es: { prefix: '(?:el\\s+)?', connector: '(?:\\s+de)?' }
+  uk: {
+    prefix: '(?:до\\s+)?',
+    connector: '',
+    monthFirstPrefix: ''
+  },
+  ru: {
+    prefix: '(?:до\\s+)?',
+    connector: '',
+    monthFirstPrefix: ''
+  },
+  de: {
+    prefix: '(?:am\\s+)?',
+    connector: '',
+    monthFirstPrefix: ''
+  },
+  en: {
+    prefix: '(?:(?:on\\s+)?(?:the\\s+)?)?',
+    connector: '(?:\\s+of)?',
+    monthFirstPrefix: '(?:on\\s+)?'
+  },
+  fr: {
+    prefix: '(?:le\\s+)?',
+    connector: '',
+    monthFirstPrefix: ''
+  },
+  it: {
+    prefix: '(?:il\\s+)?',
+    connector: '(?:\\s+di)?',
+    monthFirstPrefix: ''
+  },
+  pl: {
+    prefix: '(?:(?:w\\s+dniu)\\s+)?',
+    connector: '',
+    monthFirstPrefix: ''
+  },
+  es: {
+    prefix: '(?:el\\s+)?',
+    connector: '(?:\\s+de)?',
+    monthFirstPrefix: ''
+  }
 });
 
-function makeResult(matchText, index, value) {
-  return { match: matchText, index, end: index + matchText.length, ...value };
-}
-
-/** Parse explicit calendar dates using only the selected language's dictionaries. */
-export function parseCalendarDateExpression(text, language, now = new Date()) {
-  if (typeof text !== 'string' || !language?.months || !language?.dayWords) return null;
-
-  // ISO YYYY-MM-DD is language-independent.
-  const iso = new RegExp(`${WORD_BOUNDARY_START}(\\d{4})-(\\d{2})-(\\d{2})${WORD_BOUNDARY_END}`, 'u').exec(text);
-  if (iso) {
-    const year = Number(iso[1]);
-    const monthIndex = Number(iso[2]) - 1;
-    const day = Number(iso[3]);
-    return makeResult(iso[0], iso.index, { valid: validDate(year, monthIndex, day), year, month: monthIndex + 1, day, format: 'iso' });
+function makeResult(originalText, start, end, value) {
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > originalText.length
+  ) {
+    return null;
   }
 
-  // Numeric dates: dot means day.month; slash is accepted only when unambiguous.
-  const numeric = new RegExp(`${WORD_BOUNDARY_START}(\\d{1,2})([./])(\\d{1,2})(?:[./](\\d{4}))?${WORD_BOUNDARY_END}`, 'u').exec(text);
-  if (numeric && !isNumericDateBlocked(text, numeric, language)) {
+  return {
+    match: originalText.slice(start, end),
+    index: start,
+    end,
+    ...value
+  };
+}
+
+/**
+ * Build corrected parsing text while preserving exact original ranges.
+ *
+ * boundaryMap maps positions BETWEEN characters in corrected text
+ * to positions in the original text.
+ *
+ * Internal boundaries inside a corrected token are null, preventing
+ * partial matches from being mapped to incorrect original positions.
+ */
+function buildCorrectedText(text, language) {
+  const candidates = [
+    ...text.matchAll(
+      /(?<![\p{L}\p{N}])(?:\d{1,2}\.?|[\p{L}]+)\s+(\p{L}{4,})(?![\p{L}\p{N}])/gu
+    ),
+    ...text.matchAll(
+      /(?<![\p{L}\p{N}])(\p{L}{4,})\s+\d{1,2}(?:st|nd|rd|th|er)?(?![\p{L}\p{N}])/giu
+    )
+  ].sort((a, b) => a.index - b.index);
+
+  const corrections = [];
+  const usedRanges = [];
+
+  for (const candidate of candidates) {
+    const token = candidate[1];
+    const relativeOffset = candidate[0].indexOf(token);
+    const start = candidate.index + relativeOffset;
+    const end = start + token.length;
+
+    if (usedRanges.some(
+      range => start < range.end && end > range.start
+    )) {
+      continue;
+    }
+
+    const corrected = correctMonthToken(token, language);
+
+    if (!corrected || corrected === token) continue;
+
+    corrections.push({
+      start,
+      end,
+      original: token,
+      corrected
+    });
+
+    usedRanges.push({ start, end });
+  }
+
+  if (!corrections.length) {
+    return {
+      text,
+      boundaryMap: Array.from(
+        { length: text.length + 1 },
+        (_, index) => index
+      ),
+      corrections: []
+    };
+  }
+
+  let output = '';
+  const boundaryMap = [0];
+  let cursor = 0;
+
+  function appendUnchanged(start, end) {
+    output += text.slice(start, end);
+
+    for (let index = start + 1; index <= end; index++) {
+      boundaryMap.push(index);
+    }
+  }
+
+  for (const correction of corrections) {
+    appendUnchanged(cursor, correction.start);
+
+    output += correction.corrected;
+
+    for (let index = 1; index < correction.corrected.length; index++) {
+      boundaryMap.push(null);
+    }
+
+    boundaryMap.push(correction.end);
+
+    cursor = correction.end;
+  }
+
+  appendUnchanged(cursor, text.length);
+
+  return {
+    text: output,
+    boundaryMap,
+    corrections
+  };
+}
+
+/**
+ * Map a transformed-text range back to the original source text.
+ * A range may include a complete corrected token, but never only
+ * a fragment of one.
+ */
+function mapOriginalRange(boundaryMap, start, end, originalLength) {
+  if (
+    !Array.isArray(boundaryMap) ||
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end >= boundaryMap.length
+  ) {
+    return null;
+  }
+
+  const originalStart = boundaryMap[start];
+  const originalEnd = boundaryMap[end];
+
+  if (
+    !Number.isInteger(originalStart) ||
+    !Number.isInteger(originalEnd) ||
+    originalStart < 0 ||
+    originalEnd > originalLength ||
+    originalEnd <= originalStart
+  ) {
+    return null;
+  }
+
+  return {
+    start: originalStart,
+    end: originalEnd
+  };
+}
+
+function getNumericDateResult(text, now, language) {
+  const numericRegex = new RegExp(
+    `${WORD_BOUNDARY_START}(\\d{1,2})([./])(\\d{1,2})(?:[./](\\d{4}))?${WORD_BOUNDARY_END}`,
+    'gu'
+  );
+
+  for (const numeric of text.matchAll(numericRegex)) {
+    if (isNumericDateBlocked(text, numeric, language)) continue;
+
     const first = Number(numeric[1]);
     const second = Number(numeric[3]);
+
     let day;
     let monthIndex;
     let validOrder = true;
+
     if (numeric[2] === '.') {
       day = first;
       monthIndex = second - 1;
@@ -72,90 +280,264 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
       monthIndex = second - 1;
       validOrder = false;
     }
-    const year = numeric[4] ? Number(numeric[4]) : nextOccurrenceYear(monthIndex, day, now);
-    return makeResult(numeric[0], numeric.index, { valid: validOrder && validDate(year, monthIndex, day), year, month: monthIndex + 1, day, format: 'numeric' });
+
+    const year = numeric[4]
+      ? Number(numeric[4])
+      : nextOccurrenceYear(monthIndex, day, now);
+
+    const valid = validOrder &&
+      year !== null &&
+      validDate(year, monthIndex, day);
+
+    return makeResult(
+      text,
+      numeric.index,
+      numeric.index + numeric[0].length,
+      {
+        valid,
+        year,
+        month: monthIndex + 1,
+        day,
+        format: 'numeric'
+      }
+    );
   }
+
+  return null;
+}
+
+/**
+ * Parse explicit calendar dates using only the selected language's dictionaries.
+ */
+export function parseCalendarDateExpression(text, language, now = new Date()) {
+  if (
+    typeof text !== 'string' ||
+    !language?.months ||
+    !language?.dayWords
+  ) {
+    return null;
+  }
+
+  if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
+    throw new TypeError('now must be a valid Date');
+  }
+
+  // ISO YYYY-MM-DD is language-independent.
+  const isoRegex = new RegExp(
+    `${WORD_BOUNDARY_START}(\\d{4})-(\\d{2})-(\\d{2})${WORD_BOUNDARY_END}`,
+    'gu'
+  );
+
+  const iso = isoRegex.exec(text);
+
+  if (iso) {
+    const year = Number(iso[1]);
+    const monthIndex = Number(iso[2]) - 1;
+    const day = Number(iso[3]);
+
+    return makeResult(
+      text,
+      iso.index,
+      iso.index + iso[0].length,
+      {
+        valid: validDate(year, monthIndex, day),
+        year,
+        month: monthIndex + 1,
+        day,
+        format: 'iso'
+      }
+    );
+  }
+
+  // Check all numeric candidates, not only the first one.
+  const numericResult = getNumericDateResult(text, now, language);
+
+  if (numericResult) return numericResult;
+
+  const locale = language.locale || undefined;
 
   const monthEntries = Object.entries(language.months)
-    .filter(([name, month]) => typeof name === 'string' && Number.isInteger(month) && month >= 0 && month <= 11)
+    .filter(([name, month]) =>
+      typeof name === 'string' &&
+      name.length > 0 &&
+      Number.isInteger(month) &&
+      month >= 0 &&
+      month <= 11
+    )
     .sort((a, b) => b[0].length - a[0].length);
+
   const dayEntries = Object.entries(language.dayWords)
-    .filter(([name, day]) => typeof name === 'string' && Number.isInteger(day) && day >= 1 && day <= 31)
+    .filter(([name, day]) =>
+      typeof name === 'string' &&
+      name.length > 0 &&
+      Number.isInteger(day) &&
+      day >= 1 &&
+      day <= 31
+    )
     .sort((a, b) => b[0].length - a[0].length);
+
   if (!monthEntries.length || !dayEntries.length) return null;
 
-  const monthAlternation = monthEntries.map(([name]) => escapeRegex(name)).join('|');
-  const dayAlternation = dayEntries.map(([name]) => escapeRegex(name)).join('|');
+  const monthAlternation = monthEntries
+    .map(([name]) => escapeRegex(name))
+    .join('|');
 
-  // ASR typo correction is limited to a month-like word following a day token.
-  const monthTokenCandidates = [
-    ...text.matchAll(/(?<![\p{L}\p{N}])(?:\d{1,2}\.?|[\p{L}]+)\s+(\p{L}{4,})(?![\p{L}\p{N}])/gu),
-    ...text.matchAll(/(?<![\p{L}\p{N}])(\p{L}{4,})\s+\d{1,2}(?:st|nd|rd|th|er)?(?![\p{L}\p{N}])/giu)
-  ].sort((a, b) => a.index - b.index);
-  let correction = null;
-  for (const candidate of monthTokenCandidates) {
-    const token = candidate[1];
-    const corrected = correctMonthToken(token, language);
-    if (corrected) {
-      correction = { token, corrected, index: candidate.index + candidate[0].indexOf(token) };
-      break;
+  const dayAlternation = dayEntries
+    .map(([name]) => escapeRegex(name))
+    .join('|');
+
+  const corrected = buildCorrectedText(text, language);
+  const parseText = corrected.text;
+  const boundaryMap = corrected.boundaryMap;
+
+  const monthLookup = new Map(
+    monthEntries.map(([name, month]) => [
+      normalizeWord(name, locale),
+      month
+    ])
+  );
+
+  const dayLookup = new Map(
+    dayEntries.map(([name, day]) => [
+      normalizeWord(name, locale),
+      day
+    ])
+  );
+
+  const syntax = DATE_SYNTAX[
+    String(locale || '').slice(0, 2)
+  ] || {
+    prefix: '',
+    connector: '',
+    monthFirstPrefix: ''
+  };
+
+  const dayFirstRegex = new RegExp(
+    `${WORD_BOUNDARY_START}${syntax.prefix}` +
+    `(${dayAlternation}|\\d{1,2}(?:st|nd|rd|th|er)?\\.?)` +
+    `${syntax.connector}\\s+(${monthAlternation})` +
+    `\\.?` +
+    `(?:${syntax.connector}\\s+(\\d{4}))?` +
+    `${WORD_BOUNDARY_END}`,
+    'giu'
+  );
+
+  const monthFirstRegex = new RegExp(
+    `${WORD_BOUNDARY_START}${syntax.monthFirstPrefix}` +
+    `(${monthAlternation})\\.?\\s+` +
+    `(${dayAlternation}|\\d{1,2}(?:st|nd|rd|th|er)?)` +
+    `(?:,?\\s+(\\d{4}))?` +
+    `${WORD_BOUNDARY_END}`,
+    'giu'
+  );
+
+  const candidates = [];
+
+  for (const match of parseText.matchAll(dayFirstRegex)) {
+    candidates.push({
+      match,
+      order: 'day-first',
+      dayToken: match[1],
+      monthToken: match[2],
+      yearToken: match[3] || null
+    });
+  }
+
+  for (const match of parseText.matchAll(monthFirstRegex)) {
+    candidates.push({
+      match,
+      order: 'month-first',
+      dayToken: match[2],
+      monthToken: match[1],
+      yearToken: match[3] || null
+    });
+  }
+
+  candidates.sort((a, b) => {
+    if (a.match.index !== b.match.index) {
+      return a.match.index - b.match.index;
     }
-  }
-  const parseText = correction
-    ? text.slice(0, correction.index) + correction.corrected + text.slice(correction.index + correction.token.length)
-    : text;
 
-  const monthLookup = new Map(monthEntries.map(([name, month]) => [name.toLocaleLowerCase(language.locale), month]));
-  const dayLookup = new Map(dayEntries.map(([name, day]) => [name.toLocaleLowerCase(language.locale), day]));
-  const syntax = DATE_SYNTAX[String(language.locale || '').slice(0, 2)] || { prefix: '', connector: '' };
-
-  const dayFirst = new RegExp(
-    `${WORD_BOUNDARY_START}${syntax.prefix}(${dayAlternation}|\\d{1,2}(?:st|nd|rd|th|er)?\\.?)` +
-    `${syntax.connector}\\s+(${monthAlternation})\\.?(?:${syntax.connector}\\s+(\\d{4}))?${WORD_BOUNDARY_END}`,
-    'iu'
-  ).exec(parseText);
-
-  const monthFirst = new RegExp(
-    `${WORD_BOUNDARY_START}(?:on\\s+)?(${monthAlternation})\\.?\\s+(${dayAlternation}|\\d{1,2}(?:st|nd|rd|th|er)?)(?:,?\\s+(\\d{4}))?${WORD_BOUNDARY_END}`,
-    'iu'
-  ).exec(parseText);
-
-  let match = null;
-  let dayToken;
-  let monthToken;
-  let yearToken;
-  let monthFirstOrder = false;
-  if (dayFirst && monthFirst) {
-    if (monthFirst[3] && !dayFirst[3]) {
-      match = monthFirst; monthToken = monthFirst[1]; dayToken = monthFirst[2]; yearToken = monthFirst[3]; monthFirstOrder = true;
-    } else {
-      match = dayFirst; dayToken = dayFirst[1]; monthToken = dayFirst[2]; yearToken = dayFirst[3];
+    // Prefer a candidate with an explicit year when both patterns
+    // identify the same starting position.
+    if (Boolean(a.yearToken) !== Boolean(b.yearToken)) {
+      return a.yearToken ? -1 : 1;
     }
-  } else if (dayFirst) {
-    match = dayFirst; dayToken = dayFirst[1]; monthToken = dayFirst[2]; yearToken = dayFirst[3];
-  } else if (monthFirst) {
-    match = monthFirst; monthToken = monthFirst[1]; dayToken = monthFirst[2]; yearToken = monthFirst[3]; monthFirstOrder = true;
-  }
-  if (!match) return null;
 
-  // Preserve the German spoken half-hour guard from the legacy parser.
-  const germanHalfDigitalGuard = language.locale === 'de-DE' && /(?<![\p{L}\p{N}])(?:\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(?:uhr\s+)?(?:nach|vor)\s+\d{1,2}:30(?:\s+uhr)?(?![\p{L}\p{N}])/iu.exec(text);
-  if (germanHalfDigitalGuard && match.index < germanHalfDigitalGuard.index + germanHalfDigitalGuard[0].length && match.index + match[0].length > germanHalfDigitalGuard.index) return null;
-
-  const monthIndex = monthLookup.get(monthToken.toLocaleLowerCase(language.locale));
-  const normalizedDayToken = dayToken.toLocaleLowerCase(language.locale).replace(/[.,]$/u, '').replace(/(?:st|nd|rd|th|er)$/iu, '');
-  const day = dayLookup.get(normalizedDayToken) ?? Number(normalizedDayToken);
-  const year = yearToken ? Number(yearToken) : nextOccurrenceYear(monthIndex, day, now);
-  const valid = monthIndex !== undefined && validDate(year, monthIndex, day);
-
-  let originalMatch = match[0];
-  if (correction && match.index <= correction.index && correction.index < match.index + match[0].length) {
-    const tokenOffset = correction.index - match.index;
-    originalMatch = match[0].slice(0, tokenOffset) + correction.token + match[0].slice(tokenOffset + correction.corrected.length);
-  }
-  return makeResult(originalMatch, match.index, {
-    valid, year, month: monthIndex + 1, day,
-    format: monthFirstOrder ? 'month-first' : 'day-first',
-    correctedMonth: correction?.corrected || null
+    return b.match[0].length - a.match[0].length;
   });
+
+  for (const candidate of candidates) {
+    const match = candidate.match;
+
+    // Preserve the German spoken half-hour guard from the legacy parser.
+    const germanHalfDigitalGuard =
+      language.locale === 'de-DE' &&
+      /(?<![\p{L}\p{N}])(?:\d{1,2}|[a-zäöüß]+(?:und[a-zäöüß]+)?)\s+(?:uhr\s+)?(?:nach|vor)\s+\d{1,2}:30(?:\s+uhr)?(?![\p{L}\p{N}])/iu.exec(text);
+
+    const mappedRange = mapOriginalRange(
+      boundaryMap,
+      match.index,
+      match.index + match[0].length,
+      text.length
+    );
+
+    if (!mappedRange) continue;
+
+    if (
+      germanHalfDigitalGuard &&
+      mappedRange.start < germanHalfDigitalGuard.index + germanHalfDigitalGuard[0].length &&
+      mappedRange.end > germanHalfDigitalGuard.index
+    ) {
+      continue;
+    }
+
+    const monthKey = normalizeWord(candidate.monthToken, locale);
+    const monthIndex = monthLookup.get(monthKey);
+
+    const normalizedDayToken = normalizeWord(
+      candidate.dayToken,
+      locale
+    )
+      .replace(/[.,]$/u, '')
+      .replace(/(?:st|nd|rd|th|er)$/iu, '');
+
+    const day = dayLookup.get(normalizedDayToken) ??
+      (/^\d{1,2}$/u.test(normalizedDayToken)
+        ? Number(normalizedDayToken)
+        : NaN);
+
+    if (monthIndex === undefined || !Number.isInteger(day)) {
+      continue;
+    }
+
+    const year = candidate.yearToken
+      ? Number(candidate.yearToken)
+      : nextOccurrenceYear(monthIndex, day, now);
+
+    const valid = year !== null &&
+      validDate(year, monthIndex, day);
+
+    const originalResult = makeResult(
+      text,
+      mappedRange.start,
+      mappedRange.end,
+      {
+        valid,
+        year,
+        month: monthIndex + 1,
+        day,
+        format: candidate.order,
+        correctedMonth: corrected.corrections?.find(
+          correction =>
+            correction.start < mappedRange.end &&
+            correction.end > mappedRange.start
+        )?.corrected || null
+      }
+    );
+
+    if (originalResult) return originalResult;
+  }
+
+  return null;
 }
