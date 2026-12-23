@@ -40,22 +40,22 @@ function nextOccurrenceYear(monthIndex, day, now) {
 
   const currentYear = now.getFullYear();
 
-  if (validDate(currentYear, monthIndex, day)) {
-    const candidate = new Date(currentYear, monthIndex, day);
+  for (let year = currentYear; year <= currentYear + 8; year++) {
+    if (!validDate(year, monthIndex, day)) continue;
+
+    const candidate = new Date(year, monthIndex, day);
     const today = new Date(
       currentYear,
       now.getMonth(),
       now.getDate()
     );
 
-    return candidate < today ? currentYear + 1 : currentYear;
+    if (candidate >= today) {
+      return year;
+    }
   }
 
-  if (!validDate(currentYear + 1, monthIndex, day)) {
-    return null;
-  }
-
-  return currentYear + 1;
+  return null;
 }
 
 const DATE_SYNTAX = Object.freeze({
@@ -256,6 +256,8 @@ function getNumericDateResult(text, now, language) {
     'gu'
   );
 
+  let firstInvalidResult = null;
+
   for (const numeric of text.matchAll(numericRegex)) {
     if (isNumericDateBlocked(text, numeric, language)) continue;
 
@@ -289,7 +291,7 @@ function getNumericDateResult(text, now, language) {
       year !== null &&
       validDate(year, monthIndex, day);
 
-    return makeResult(
+    const result = makeResult(
       text,
       numeric.index,
       numeric.index + numeric[0].length,
@@ -301,9 +303,15 @@ function getNumericDateResult(text, now, language) {
         format: 'numeric'
       }
     );
+
+    if (valid && result) return result;
+
+    if (!firstInvalidResult && result) {
+      firstInvalidResult = result;
+    }
   }
 
-  return null;
+  return firstInvalidResult;
 }
 
 /**
@@ -352,7 +360,9 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
   // Check all numeric candidates, not only the first one.
   const numericResult = getNumericDateResult(text, now, language);
 
-  if (numericResult) return numericResult;
+  if (numericResult?.valid) return numericResult;
+
+  let firstInvalidResult = numericResult;
 
   const locale = language.locale || undefined;
 
@@ -376,7 +386,9 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
     )
     .sort((a, b) => b[0].length - a[0].length);
 
-  if (!monthEntries.length || !dayEntries.length) return null;
+if (!monthEntries.length || !dayEntries.length) {
+  return firstInvalidResult;
+}
 
   const monthAlternation = monthEntries
     .map(([name]) => escapeRegex(name))
@@ -536,8 +548,12 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
       }
     );
 
-    if (originalResult) return originalResult;
+    if (originalResult?.valid) return originalResult;
+
+    if (!firstInvalidResult && originalResult) {
+      firstInvalidResult = originalResult;
+    }
   }
 
-  return null;
+   return firstInvalidResult;
 }
