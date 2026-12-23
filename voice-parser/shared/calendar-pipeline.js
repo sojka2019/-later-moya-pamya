@@ -1,10 +1,9 @@
 /**
  * Ordered calendar extraction pipeline for the multilingual voice parser.
  *
- * This module deliberately extracts and classifies calendar expressions; it
- * does not mutate application state or choose a final Date on the caller's
- * behalf. The caller can apply `primaryDate` once, preserving an already
- * resolved date and time. All match positions refer to the original input.
+ * This module extracts and classifies calendar expressions without mutating
+ * application state or choosing a final Date on the caller's behalf.
+ * All match positions refer to the original input.
  */
 
 const CALENDAR_STAGE_ORDER = Object.freeze([
@@ -24,18 +23,57 @@ function removeRange(text, map, start, end) {
   };
 }
 
+/**
+ * Maps a range in the current text to the original text.
+ * Rejects ranges that cross removed text or contain invalid positions.
+ */
 function mapRange(map, start, end) {
-  if (start < 0 || end <= start || start >= map.length) return null;
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > map.length
+  ) {
+    return null;
+  }
+
+  const index = map[start];
+
+  for (let i = start + 1; i < end; i++) {
+    if (map[i] !== map[i - 1] + 1) return null;
+  }
+
   return {
-    index: map[start],
-    end: map[Math.min(end, map.length) - 1] + 1
+    index,
+    end: map[end - 1] + 1
   };
 }
 
 function runNamedStage(parser, stageName, text) {
-  if (stageName === 'calendarDate') return parser.parseCalendarDate(text);
-  if (stageName === 'weekdays') return parser.parseWeekday(text);
+  if (stageName === 'calendarDate') {
+    return parser.parseCalendarDate(text);
+  }
+
+  if (stageName === 'weekdays') {
+    return parser.parseWeekday(text);
+  }
+
   return parser.runRelativeStage(stageName, text);
+}
+
+function isValidStageResult(result, text) {
+  return Boolean(
+    result &&
+    typeof result.match === 'string' &&
+    result.match.length > 0 &&
+    Number.isInteger(result.index) &&
+    Number.isInteger(result.end) &&
+    result.index >= 0 &&
+    result.end <= text.length &&
+    result.end > result.index &&
+    text.slice(result.index, result.end) === result.match
+  );
 }
 
 /**
@@ -43,30 +81,53 @@ function runNamedStage(parser, stageName, text) {
  *
  * @param {string} text Original recognized phrase.
  * @param {object} parser Adapter returned by getVoiceParser().
- * @returns {{language:string|null, originalText:string, remainingText:string,
- *   matches:Array, primaryDate:object|null, weekday:object|null,
- *   context:{nextWeek:boolean}, invalidCalendarDate:object|null}}
+ * @returns {object}
  */
 export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
-  if (typeof text !== 'string') throw new TypeError('text must be a string');
-  if (!parser || typeof parser.runRelativeStage !== 'function' ||
-      typeof parser.parseCalendarDate !== 'function' ||
-      typeof parser.parseWeekday !== 'function') {
+  if (typeof text !== 'string') {
+    throw new TypeError('text must be a string');
+  }
+
+  if (
+    !parser ||
+    typeof parser.runRelativeStage !== 'function' ||
+    typeof parser.parseCalendarDate !== 'function' ||
+    typeof parser.parseWeekday !== 'function' ||
+    !Array.isArray(parser.relativeStageNames)
+  ) {
     throw new TypeError('parser must be a voice parser adapter');
   }
 
   let remainingText = text;
-  let sourceMap = Array.from({ length: text.length }, (_, index) => index);
+  let sourceMap = Array.from(
+    { length: text.length },
+    (_, index) => index
+  );
+
   const matches = [];
   let invalidCalendarDate = null;
 
   for (const stageName of CALENDAR_STAGE_ORDER) {
-    if (stageName !== 'calendarDate' && !parser.relativeStageNames.includes(stageName)) continue;
-    const result = runNamedStage(parser, stageName, remainingText);
-    if (!result) continue;
+    if (
+      stageName !== 'calendarDate' &&
+      !parser.relativeStageNames.includes(stageName)
+    ) {
+      continue;
+    }
 
-    const mapped = mapRange(sourceMap, result.index, result.end);
-    if (!mapped || remainingText.slice(result.index, result.end) !== result.match) continue;
+    const result = runNamedStage(parser, stageName, remainingText);
+
+    if (!isValidStageResult(result, remainingText)) {
+      continue;
+    }
+
+    const mapped = mapRange(
+      sourceMap,
+      result.index,
+      result.end
+    );
+
+    if (!mapped) continue;
 
     const entry = {
       ...result,
@@ -75,25 +136,40 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
       stage: stageName,
       role: stageName === 'calendarDate' ? 'absolute' : 'relative'
     };
+
     matches.push(entry);
 
-    if (stageName === 'calendarDate' && result.value?.valid === false) {
+    if (
+      stageName === 'calendarDate' &&
+      result.value?.valid === false
+    ) {
       invalidCalendarDate = entry;
     }
 
-    const removed = removeRange(remainingText, sourceMap, result.index, result.end);
+    const removed = removeRange(
+      remainingText,
+      sourceMap,
+      result.index,
+      result.end
+    );
+
     remainingText = removed.text;
     sourceMap = removed.map;
   }
 
-  // A weekday is parsed after relative-week text has been consumed. Thus
-  // “next week on Monday” becomes a weekday plus a nextWeek context, rather
-  // than two independent date shifts.
+  // Parse weekday after relative-week expressions have been extracted.
   let weekday = null;
+
   const weekdayResult = parser.parseWeekday(remainingText);
-  if (weekdayResult) {
-    const mapped = mapRange(sourceMap, weekdayResult.index, weekdayResult.end);
-    if (mapped && remainingText.slice(weekdayResult.index, weekdayResult.end) === weekdayResult.match) {
+
+  if (isValidStageResult(weekdayResult, remainingText)) {
+    const mapped = mapRange(
+      sourceMap,
+      weekdayResult.index,
+      weekdayResult.end
+    );
+
+    if (mapped) {
       weekday = {
         ...weekdayResult,
         index: mapped.index,
@@ -101,61 +177,131 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
         stage: 'weekdays',
         role: 'weekday'
       };
+
       matches.push(weekday);
-      const removed = removeRange(remainingText, sourceMap, weekdayResult.index, weekdayResult.end);
+
+      const removed = removeRange(
+        remainingText,
+        sourceMap,
+        weekdayResult.index,
+        weekdayResult.end
+      );
+
       remainingText = removed.text;
       sourceMap = removed.map;
     }
   }
 
-  // Clock parsing remains owned by the existing time parser. The pipeline
-  // accepts its normalized result and maps it back to the original phrase,
-  // so calendar extraction cannot discard or shift an already parsed time.
+  // Clock parsing remains owned by the existing time parser.
   let normalizedClockTime = null;
+
   if (clockTime !== null) {
-    if (clockTime.type !== 'clockTime' || typeof clockTime.match !== 'string' ||
-        !Number.isInteger(clockTime.index) || !Number.isInteger(clockTime.end) ||
-        clockTime.end - clockTime.index !== clockTime.match.length ||
-        !Number.isInteger(clockTime.value?.hour) || clockTime.value.hour < 0 || clockTime.value.hour > 23 ||
-        !Number.isInteger(clockTime.value?.minute) || clockTime.value.minute < 0 || clockTime.value.minute > 59 ||
-        text.slice(clockTime.index, clockTime.end) !== clockTime.match) {
-      throw new TypeError('clockTime must be a normalized clockTime result with a valid original-text range');
+    if (
+      clockTime.type !== 'clockTime' ||
+      typeof clockTime.match !== 'string' ||
+      clockTime.match.length === 0 ||
+      !Number.isInteger(clockTime.index) ||
+      !Number.isInteger(clockTime.end) ||
+      clockTime.index < 0 ||
+      clockTime.end > text.length ||
+      clockTime.end - clockTime.index !== clockTime.match.length ||
+      !Number.isInteger(clockTime.value?.hour) ||
+      clockTime.value.hour < 0 ||
+      clockTime.value.hour > 23 ||
+      !Number.isInteger(clockTime.value?.minute) ||
+      clockTime.value.minute < 0 ||
+      clockTime.value.minute > 59 ||
+      text.slice(clockTime.index, clockTime.end) !== clockTime.match
+    ) {
+      throw new TypeError(
+        'clockTime must be a normalized clockTime result with a valid original-text range'
+      );
     }
 
     const currentIndex = sourceMap.indexOf(clockTime.index);
-    if (currentIndex >= 0 && remainingText.slice(currentIndex, currentIndex + clockTime.match.length) === clockTime.match) {
-      normalizedClockTime = {
-        ...clockTime,
-        index: clockTime.index,
-        end: clockTime.end,
-        stage: 'clockTime',
-        role: 'time'
-      };
-      const removed = removeRange(remainingText, sourceMap, currentIndex, currentIndex + clockTime.match.length);
-      remainingText = removed.text;
-      sourceMap = removed.map;
-      matches.push(normalizedClockTime);
+
+    if (currentIndex >= 0) {
+      const currentEnd = currentIndex + clockTime.match.length;
+
+      const mapped = mapRange(
+        sourceMap,
+        currentIndex,
+        currentEnd
+      );
+
+      if (
+        mapped &&
+        mapped.index === clockTime.index &&
+        mapped.end === clockTime.end &&
+        remainingText.slice(currentIndex, currentEnd) === clockTime.match
+      ) {
+        normalizedClockTime = {
+          ...clockTime,
+          stage: 'clockTime',
+          role: 'time'
+        };
+
+        const removed = removeRange(
+          remainingText,
+          sourceMap,
+          currentIndex,
+          currentEnd
+        );
+
+        remainingText = removed.text;
+        sourceMap = removed.map;
+        matches.push(normalizedClockTime);
+      }
     }
   }
 
+  // Preserve the actual relative-week quantity.
   const relativeWeek = matches.find(item =>
-    item.stage === 'relativeWeeks' || item.stage === 'fractionalWeeks'
+    item.stage === 'relativeWeeks' ||
+    item.stage === 'fractionalWeeks'
   );
-  const nextWeek = Boolean(relativeWeek);
 
-  // A weekday is the concrete target when “next week” is present. The week
-  // quantity is retained as context and must not be applied a second time.
+  const relativeWeeks = Number.isFinite(relativeWeek?.value?.weeks)
+    ? relativeWeek.value.weeks
+    : null;
+
+  const nextWeek = relativeWeeks === 1;
+
+  // When a weekday and relative-week expression coexist,
+  // the weekday is the concrete target. Keep the week offset
+  // as context so it is not lost or applied twice.
+  const weekdayWithContext = weekday && relativeWeek
+    ? {
+        ...weekday,
+        context: {
+          nextWeek,
+          relativeWeeks
+        }
+      }
+    : weekday
+      ? {
+          ...weekday,
+          context: {
+            nextWeek: false,
+            relativeWeeks: null
+          }
+        }
+      : null;
+
   const primaryDate = invalidCalendarDate
     ? null
     : matches.find(item => item.stage === 'calendarDate') ||
-      (weekday && nextWeek ? { ...weekday, context: { nextWeek: true } } : null) ||
+      (weekdayWithContext && relativeWeek
+        ? weekdayWithContext
+        : null) ||
       matches.find(item => item.stage === 'relativeDays') ||
       matches.find(item => item.stage === 'fractionalDays') ||
-      matches.find(item => item.stage === 'relativeWeeks') ||
-      matches.find(item => item.stage === 'fractionalWeeks') ||
+      (relativeWeek && !weekday
+        ? relativeWeek
+        : null) ||
       matches.find(item => item.stage === 'relativeMonths') ||
       matches.find(item => item.stage === 'relativeYears') ||
-      (weekday ? { ...weekday, context: { nextWeek: false } } : null);
+      weekdayWithContext;
 
   matches.sort((a, b) => a.index - b.index);
 
@@ -167,7 +313,10 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
     primaryDate,
     weekday,
     clockTime: normalizedClockTime,
-    context: { nextWeek },
+    context: {
+      nextWeek,
+      relativeWeeks
+    },
     invalidCalendarDate
   };
 }
