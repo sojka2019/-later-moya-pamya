@@ -40,7 +40,7 @@ export function addCalendarMonths(baseDate, monthsToAdd) {
  */
 export function resolveRelativeMonthDate(baseDate, monthsToAdd = 1, {
   day = null,
-  mode = 'preserveDay'
+  mode = 'sameDay'
 } = {}) {
   assertValidDate(baseDate, 'baseDate');
 
@@ -48,8 +48,8 @@ export function resolveRelativeMonthDate(baseDate, monthsToAdd = 1, {
     throw new RangeError('monthsToAdd must be an integer from 1 to 1200');
   }
 
-  if (!['firstDay', 'preserveDay', 'explicitDay'].includes(mode)) {
-    throw new RangeError('mode must be firstDay, preserveDay, or explicitDay');
+  if (!['firstDay', 'sameDay', 'explicitDay'].includes(mode)) {
+    throw new RangeError('mode must be firstDay, sameDay, or explicitDay');
   }
 
   const result = addCalendarMonths(baseDate, monthsToAdd);
@@ -164,13 +164,12 @@ export function isValidCalendarDate(year, month, day) {
 /**
  * Resolve a parsed weekday expression to a local calendar date.
  *
- * relativeWeeks:
- * - null/undefined: use the normal weekday rules.
- * - positive number: select that many weeks ahead.
- * - fractional values select the next whole-week cycle.
- *
- * A weekday remains the target day. Fractional weeks are not converted
- * into arbitrary additional calendar days.
+ * Week semantics:
+ * - next: the matching weekday in the next calendar week.
+ * - this: the matching weekday in the current calendar week.
+ * - unspecified: the nearest upcoming matching weekday, including today.
+ * - relativeWeeks: selects the calendar week containing the exact relative
+ *   target date; the named weekday is then selected within that week.
  */
 export function resolveWeekdayDate(expression, {
   baseDate = new Date(),
@@ -208,101 +207,72 @@ export function resolveWeekdayDate(expression, {
   }
 
   const result = new Date(baseDate);
-
   const hour = hasTime ? result.getHours() : 9;
   const minute = hasTime ? result.getMinutes() : 0;
   const second = hasTime ? result.getSeconds() : 0;
   const millisecond = hasTime ? result.getMilliseconds() : 0;
-
-  const hasRelativeWeek = relativeWeeks !== null &&
-    relativeWeeks !== undefined;
+  const hasRelativeWeek = relativeWeeks !== null && relativeWeeks !== undefined;
 
   if (expression.mode === 'ordinal') {
     const ordinal = expression.ordinal;
-
     if (!Number.isInteger(ordinal) || ordinal < 1 || ordinal > 5) {
       throw new RangeError('weekday ordinal must be from 1 to 5');
     }
 
     const reference = startOfLocalDay(baseDate);
-    let year = reference.getFullYear();
-    let month = reference.getMonth();
+    const targetReference = hasRelativeWeek
+      ? new Date(reference.getTime() + relativeWeeks * 7 * 24 * 60 * 60 * 1000)
+      : reference;
+    let year = targetReference.getFullYear();
+    let month = targetReference.getMonth();
 
-    if (hasRelativeWeek || nextWeek) {
-      const weeks = hasRelativeWeek
-        ? Math.ceil(relativeWeeks)
-        : 1;
-
-      const shifted = addCalendarDays(reference, weeks * 7);
+    if (nextWeek && !hasRelativeWeek) {
+      const shifted = addCalendarDays(reference, 7);
       year = shifted.getFullYear();
       month = shifted.getMonth();
     }
 
-    let candidate = findNthWeekday(
-      year,
-      month,
-      expression.weekday,
-      ordinal
-    );
-
-    if (!candidate || candidate < reference) {
+    let candidate = findNthWeekday(year, month, expression.weekday, ordinal);
+    if (!candidate || candidate < targetReference) {
       const nextMonth = new Date(year, month + 1, 1);
       candidate = findNthWeekday(
-        nextMonth.getFullYear(),
-        nextMonth.getMonth(),
-        expression.weekday,
-        ordinal
+        nextMonth.getFullYear(), nextMonth.getMonth(), expression.weekday, ordinal
       );
     }
-
     if (!candidate) {
-      throw new RangeError(
-        'requested ordinal weekday does not exist in the target month'
-      );
+      throw new RangeError('requested ordinal weekday does not exist in the target month');
     }
-
-    result.setFullYear(
-      candidate.getFullYear(),
-      candidate.getMonth(),
-      candidate.getDate()
-    );
-  } else if (hasRelativeWeek || nextWeek) {
-    const weeks = hasRelativeWeek
-      ? Math.ceil(relativeWeeks)
-      : 1;
-
+    result.setFullYear(candidate.getFullYear(), candidate.getMonth(), candidate.getDate());
+  } else if (hasRelativeWeek || nextWeek || expression.mode === 'this' || expression.mode === 'next') {
     const reference = startOfLocalDay(baseDate);
-    const monday = new Date(reference);
+    let weekReference = reference;
 
-    monday.setDate(
-      monday.getDate() - ((monday.getDay() + 6) % 7)
-    );
-
-    const targetDayOffset = (expression.weekday + 6) % 7;
-
-    result.setTime(monday.getTime());
-    result.setDate(
-      monday.getDate() + weeks * 7 + targetDayOffset
-    );
-  } else {
-    let daysAhead = daysUntilWeekday(result, expression.weekday, {
-      inclusive: expression.mode !== 'next'
-    });
-
-    if (
-      expression.mode === 'unspecified' &&
-      daysAhead === 0 &&
-      result.getFullYear() === now.getFullYear() &&
-      result.getMonth() === now.getMonth() &&
-      result.getDate() === now.getDate()
-    ) {
-      const passed =
-        now.getHours() > hour ||
-        (now.getHours() === hour && now.getMinutes() >= minute);
-
-      if (passed) daysAhead = 7;
+    if (hasRelativeWeek) {
+      weekReference = new Date(reference.getTime() + relativeWeeks * 7 * 24 * 60 * 60 * 1000);
+    } else if (nextWeek || expression.mode === 'next') {
+      weekReference = addCalendarDays(reference, 7);
     }
 
+    const monday = new Date(weekReference);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const targetDayOffset = (expression.weekday + 6) % 7;
+    result.setTime(monday.getTime());
+    result.setDate(monday.getDate() + targetDayOffset);
+  } else {
+    let daysAhead = daysUntilWeekday(result, expression.weekday, { inclusive: true });
+
+    if (daysAhead === 0) {
+      const passed = now.getHours() > hour ||
+        (now.getHours() === hour && now.getMinutes() >= minute);
+      if (
+        result.getFullYear() === now.getFullYear() &&
+        result.getMonth() === now.getMonth() &&
+        result.getDate() === now.getDate() &&
+        passed
+      ) {
+        daysAhead = 7;
+      }
+    }
     result.setDate(result.getDate() + daysAhead);
   }
 
