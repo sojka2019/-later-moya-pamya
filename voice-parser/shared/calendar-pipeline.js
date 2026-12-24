@@ -141,7 +141,9 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
 
     if (
       stageName === 'calendarDate' &&
-      result.value?.valid === false
+      (result.value?.valid === false ||
+        result.value?.invalidExplicitDate === true ||
+        result.value?.requiresConfirmation === true)
     ) {
       invalidCalendarDate = entry;
     }
@@ -317,7 +319,11 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
       nextWeek,
       relativeWeeks
     },
-    invalidCalendarDate
+    invalidCalendarDate,
+    dateError: invalidCalendarDate?.value?.dateError || null,
+    requiresDateConfirmation: Boolean(
+      invalidCalendarDate?.value?.requiresConfirmation
+    )
   };
 }
 
