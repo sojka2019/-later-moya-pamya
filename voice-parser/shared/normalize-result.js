@@ -107,7 +107,11 @@ export function normalizeLegacyResult(text, raw, type) {
 
     case 'calendarDate':
       value = {};
-      for (const key of ['valid', 'year', 'month', 'day', 'format']) {
+      for (const key of [
+        'valid', 'calendarValid', 'invalidExplicitDate', 'year', 'yearExplicit',
+        'inferredLeapYear', 'month', 'day', 'format', 'dateError',
+        'correctedMonth', 'originalMonth', 'requiresConfirmation'
+      ]) {
         if (raw[key] !== undefined) value[key] = raw[key];
       }
       break;
