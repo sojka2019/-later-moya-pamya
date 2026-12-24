@@ -635,7 +635,7 @@ parseQuarterTo(text) {
       2: ["дві", "двох"],
       3: ["три", "трьох"],
       4: ["чотири", "чотирьох"],
-      5: ["п'ять", "п'яти"],
+      5: ["п’ять", "п'ять", "п’яти", "п'яти"],
       6: ["шість", "шести"],
       7: ["сім", "семи"],
       8: ["вісім", "восьми"],
@@ -682,9 +682,13 @@ parseQuarterTo(text) {
       }
     }
 
-    const alternatives = Object.keys(minuteWords)
-      .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+   const alternatives = Object.keys(minuteWords)
+     .sort((a, b) => b.length - a.length)
+     .map(word =>
+       word
+         .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+         .replace(/'/g, "['’ʼ]")
+     );
 
     const minutePattern =
       "(?:[1-5][0-9]|[1-9]|" + alternatives.join("|") + ")";
@@ -1187,10 +1191,11 @@ parseQuarterTo(text) {
     };
   },
 
-  // Український цифровий час із порядковим закінченням: "о 7-й ранку"
+  // Український цифровий час із порядковим закінченням: «о 7-й»
+  // Період доби розпізнається окремо через parseDayPeriods().
   parseOrdinalTime(text) {
     const match = text.match(
-      /(?<![\p{L}\p{N}])(?:о|об|на|в|у)\s*(1[0-2]|[1-9])-(?:й|го|ий|а|я|ої)\s*(ранку|вранці|зранку|увечері|ввечері|вечора|дня|ночі)(?![\p{L}\p{N}])/iu
+      /(?<![\p{L}\p{N}])(?:о|об|на|в|у)\s*(1[0-2]|[1-9])-(?:й|го|ий|а|я|ої)(?![\p{L}\p{N}])/iu
     );
 
     if (!match) return null;
@@ -1199,11 +1204,63 @@ parseQuarterTo(text) {
       match: match[0],
       index: match.index,
       hour: Number(match[1]),
-      minute: 0,
-      period: match[2].toLowerCase()
+      minute: 0
     };
   },
 
+  // Український час без хвилин:
+  // «о 8», «о восьмій», «о восьмій годині».
+  // Конструкція з «годин» дозволяється лише за наявності команди нагадування.
+  parseHourOnlyTime(text) {
+    if (typeof text !== 'string') return null;
+
+    const hasReminderCommand = this.commands.some(command =>
+      text.toLowerCase().includes(command.toLowerCase())
+    );
+
+    const hourAlternatives = Object.keys(this.ukHours)
+      .sort((a, b) => b.length - a.length)
+      .map(word =>
+        word
+          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          .replace(/['’ʼ]/g, "['’ʼ]")
+      );
+
+    const hourPattern =
+      `(?:\\d{1,2}|${hourAlternatives.join('|')})`;
+
+    const regex = new RegExp(
+      `(?<![\\p{L}\\p{N}])(?:о|об|на|в|у)\\s*(${hourPattern})` +
+      `(?:\\s+(годин(?:і|у|а|и)?))?` +
+      `(?![\\p{L}\\p{N}]|:\\d)`,
+      'iu'
+    );
+
+    const match = regex.exec(text);
+    if (!match) return null;
+
+    // «в 8 годин» без команди нагадування — неоднозначно.
+    if (/\s+годин(?![\p{L}])/iu.test(match[0]) && !hasReminderCommand) {
+      return null;
+    }
+
+    const hourText = match[1].toLowerCase();
+    const hour = /^\d+$/u.test(hourText)
+      ? Number(hourText)
+      : this.ukHours[hourText];
+
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+      return null;
+    }
+
+    return {
+      match: match[0],
+      index: match.index,
+      hour,
+      minute: 0
+    };
+  },
+  
   // Український відносний час: "через 21:00 і 25 хвилин"
   parseDigitalHoursAndMinutes(text) {
     const units = {
@@ -1265,7 +1322,7 @@ parseQuarterTo(text) {
     const match = text.match(
       new RegExp(
         '(?<![\\p{L}\\p{N}])через\\s+(1[0-9]|2[0-3]|[1-9]):00\\s+і\\s+(' +
-        wordsPattern +
+        minutesPattern +
         ")(?:\\s+хвилин(?:а|у|и)?)?(?![\\p{L}\\p{N}])",
         'iu'
       )
@@ -1987,6 +2044,109 @@ parseQuarterTo(text) {
     return { match: pattern[0], index: pattern.index, period };
   },
 
+  // Розпізнає всі українські маркери частини доби.
+  // Повертає збіги з точними позиціями в початковому тексті.
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex =
+      /(?<![\p{L}\p{N}])(?:після\s+обіду|після\s+обіда|до\s+обіду|пополудні|опівночі|опівдні|уранці|зранку|вранці|увечері|ввечері|вечором|вечора|вечір|ранком|ранку|вдень|днем|ночі|вночі|уночі|в\s+ночі|обідом|обіді|обід)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+
+    for (const match of text.matchAll(regex)) {
+      const token = match[0].toLocaleLowerCase('uk-UA');
+
+      let category;
+      let kind = 'period';
+
+      if (['опівдні', 'обід', 'обідом', 'обіді'].includes(token)) {
+        category = 'noon';
+        kind = 'exact';
+      } else if (token === 'опівночі') {
+        category = 'midnight';
+        kind = 'exact';
+      } else if (/ранк|вранці|зранку|уранці|до\s+обіду/u.test(token)) {
+        category = 'morning';
+      } else if (/після\s+обіду|після\s+обіда|пополудні|вдень|дня|днем/u.test(token)) {
+        category = 'afternoon';
+      } else if (/вечер|вечір|вечор/u.test(token)) {
+        category = 'evening';
+      } else if (/ніч|ноч/u.test(token)) {
+        category = 'night';
+      }
+
+      if (!category) continue;
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token,
+        category,
+        kind
+      });
+    }
+
+    // «дня» розпізнається як період лише після конкретного часу:
+    // «о восьмій дня», «о 8 дня», «о 18:00 дня».
+    const clockTime = this.parseAbsoluteTime(text);
+
+    const clockEnds = [];
+
+    // Часи, які вже розпізнає основний парсер.
+    if (clockTime) {
+      clockEnds.push(clockTime.end);
+    }
+
+    // Окремо підтримуємо годину без хвилин:
+    // цифрову («о 8») та словесну («о восьмій»).
+    const hourAlternatives = Object.keys(this.ukHours)
+      .sort((a, b) => b.length - a.length)
+      .map(word =>
+        word
+          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          .replace(/['’ʼ]/g, "['’ʼ]")
+      );
+
+    const hourPattern =
+      `(?:\\d{1,2}|${hourAlternatives.join('|')})`;
+
+    const spokenHourRegex = new RegExp(
+      `(?<![\\p{L}\\p{N}])(?:о|об|на|в|у)\\s*${hourPattern}` +
+      `(?:\\s+годин(?:і|у|а|и)?)?` +
+      `(?![\\p{L}\\p{N}])`,
+      'giu'
+    );
+
+    for (const match of text.matchAll(spokenHourRegex)) {
+      clockEnds.push(match.index + match[0].length);
+    }
+
+    for (const match of text.matchAll(
+      /(?<![\p{L}\p{N}])дня(?![\p{L}\p{N}])/giu
+    )) {
+      const hasClockImmediatelyBefore = clockEnds.some(end =>
+        text.slice(end, match.index).trim() === ''
+      );
+
+      if (!hasClockImmediatelyBefore) continue;
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token: 'дня',
+        category: 'afternoon',
+        kind: 'period'
+      });
+    }
+    // Повертаємо маркери в порядку їх появи в початковому тексті.
+    results.sort((a, b) => a.index - b.index);
+
+    return results;
+  },
+
   // Перетворення години з урахуванням явно названої частини доби.
   applyDayPeriod(hour, period) {
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
@@ -2004,9 +2164,14 @@ parseQuarterTo(text) {
   },
 
   // Єдина точка входу для абсолютного українського часу.
-  // Зберігає старі граматичні методи й нормалізує їхній результат.
+  // Повертає базовий час без застосування періоду доби.
   parseAbsoluteTime(text) {
     if (typeof text !== 'string') return null;
+
+  // Якщо це розпізнана відносна цифрова тривалість,
+  // абсолютний парсер не повинен шукати час усередині неї.
+  if (this.parseDigitalHoursAndMinutes(text)) return null;
+    
     const methods = [
       'parseHalfTo', 'parseQuarterTo', 'parseQuarterBefore', 'parseQuarterPast',
       'parseQuarterGenitive', 'parseHalfHour', 'parseMinutesOnHour',
@@ -2015,35 +2180,88 @@ parseQuarterTo(text) {
       'parseShortColonTime', 'parseHalfDigitalTime', 'parseOrdinalTime',
       'parseDigitalHoursAndMinutes', 'parseHoursAndMinutes',
       'parseMinutesBeforeDigitalHour', 'parseHourAndMinutes',
-      'parseDigitalHourWithSpokenMinutes', 'parseHourWithSpokenMinutes'
+      'parseDigitalHourWithSpokenMinutes', 'parseHourWithSpokenMinutes',
+      'parseHourOnlyTime'
     ];
+
     let best = null;
+
     const digital = /(?<![\p{L}\p{N}])(?:о|об|на|в|у)?\s*(\d{1,2}):(\d{2})(?![\p{L}\p{N}])/iu.exec(text);
-    if (digital) {
+
+    if (
+      digital &&
+      !/(?:^|\s)через\s*$/iu.test(text.slice(0, digital.index))
+    ) {
       const hour = Number(digital[1]);
       const minute = Number(digital[2]);
+
       if (hour <= 23 && minute <= 59) {
-        best = { match: digital[0], index: digital.index, hour, minute, method: 'digitalClock' };
+        best = {
+          match: digital[0],
+          index: digital.index,
+          hour,
+          minute,
+          method: 'digitalClock'
+        };
       }
     }
+
     for (const method of methods) {
       const candidate = this[method]?.(text);
-      if (!candidate || !Number.isInteger(candidate.hour) || !Number.isInteger(candidate.minute)) continue;
-      if (candidate.hour < 0 || candidate.hour > 23 || candidate.minute < 0 || candidate.minute > 59) continue;
-      if (!best || (candidate.index ?? text.indexOf(candidate.match)) < (best.index ?? text.indexOf(best.match))) {
-        best = { ...candidate, method };
+
+      if (
+        !candidate ||
+        typeof candidate.match !== 'string' ||
+        !Number.isInteger(candidate.hour) ||
+        !Number.isInteger(candidate.minute)
+      ) continue;
+
+      if (
+        candidate.hour < 0 ||
+        candidate.hour > 23 ||
+        candidate.minute < 0 ||
+        candidate.minute > 59
+      ) continue;
+
+      const candidateIndex = Number.isInteger(candidate.index)
+        ? candidate.index
+        : text.indexOf(candidate.match);
+
+      if (candidateIndex < 0) continue;
+
+      const bestIndex = best
+        ? (Number.isInteger(best.index) ? best.index : text.indexOf(best.match))
+        : Infinity;
+
+      if (!best || candidateIndex < bestIndex) {
+        best = {
+          ...candidate,
+          index: candidateIndex,
+          method
+        };
       }
     }
+
     if (!best) return null;
-    const dayPeriod = this.parseDayPeriod(text);
-    const periodApplies = dayPeriod && dayPeriod.index >= best.index + best.match.length - 1;
-    const hour = periodApplies ? this.applyDayPeriod(best.hour, dayPeriod.period) : best.hour;
-    const matchStart = Math.min(best.index ?? text.indexOf(best.match), periodApplies ? dayPeriod.index : Infinity);
-    const matchEnd = Math.max((best.index ?? text.indexOf(best.match)) + best.match.length, periodApplies ? dayPeriod.index + dayPeriod.match.length : 0);
-    const match = text.slice(matchStart, matchEnd);
+
+    const index = Number.isInteger(best.index)
+      ? best.index
+      : text.indexOf(best.match);
+
+    if (index < 0) return null;
+
+    const match = text.slice(index, index + best.match.length);
+    const end = index + match.length;
+
     return {
-      type: 'clockTime', match, index: matchStart, end: matchEnd,
-      value: { hour, minute: best.minute, period: periodApplies ? dayPeriod.period : null },
+      type: 'clockTime',
+      match,
+      index,
+      end,
+      value: {
+        hour: best.hour,
+        minute: best.minute
+      },
       method: best.method
     };
   },
