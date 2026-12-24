@@ -163,22 +163,29 @@ function makeResult(originalText, start, end, value) {
  * partial matches from being mapped to incorrect original positions.
  */
 function buildCorrectedText(text, language) {
-  const candidates = [
-    ...text.matchAll(
-      /(?<![\p{L}\p{N}])(?:\d{1,2}\.?|[\p{L}]+)\s+(\p{L}{4,})(?![\p{L}\p{N}])/gu
-    ),
-    ...text.matchAll(
-      /(?<![\p{L}\p{N}])(\p{L}{4,})\s+\d{1,2}(?:st|nd|rd|th|er)?(?![\p{L}\p{N}])/giu
-    )
-  ].sort((a, b) => a.index - b.index);
+const candidates = [
+  ...[...text.matchAll(
+    /(?<![\p{L}\p{N}])(?:\d{1,2}\.?|[\p{L}]+)\s+(\p{L}{4,})(?![\p{L}\p{N}])/gu
+  )].map(match => ({
+    match,
+    monthOffset: match[0].lastIndexOf(match[1])
+  })),
+
+  ...[...text.matchAll(
+    /(?<![\p{L}\p{N}])(\p{L}{4,})\s+\d{1,2}(?:st|nd|rd|th|er)?(?![\p{L}\p{N}])/giu
+  )].map(match => ({
+    match,
+    monthOffset: match[0].indexOf(match[1])
+  }))
+].sort((a, b) => a.match.index - b.match.index);
 
   const corrections = [];
   const usedRanges = [];
 
-  for (const candidate of candidates) {
+  for (const item of candidates) {
+    const candidate = item.match;
     const token = candidate[1];
-    const relativeOffset = candidate[0].indexOf(token);
-    const start = candidate.index + relativeOffset;
+    const start = candidate.index + item.monthOffset;
     const end = start + token.length;
 
     if (usedRanges.some(
