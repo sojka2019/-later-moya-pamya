@@ -257,6 +257,52 @@ export const deLanguage = Object.freeze({
     return { match: match[0], index: match.index, period };
   },
 
+  // Deutsche Tageszeiten: alle Marker im ursprünglichen Text erkennen.
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex =
+      /(?<![\p{L}\p{N}])(?<period>am\s+Morgen|vormittags|morgens|am\s+Vormittag|am\s+Mittag|mittags|am\s+Nachmittag|nachmittags|am\s+Abend|abends|in\s+der\s+Nacht|nachts)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+
+    for (const match of text.matchAll(regex)) {
+      const token = match.groups.period.toLocaleLowerCase('de-DE');
+
+      let category;
+      let kind = 'period';
+
+      if (/morgen|vormittag/u.test(token)) {
+        category = 'morning';
+      } else if (/nachmittag/u.test(token)) {
+        category = 'afternoon';
+      } else if (token === 'mittags' || token === 'am mittag') {
+        category = 'noon';
+        kind = 'exact';
+      } else if (/abend/u.test(token)) {
+        category = 'evening';
+      } else if (/nacht/u.test(token)) {
+        category = 'night';
+      } else {
+        continue;
+      }
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token,
+        category,
+        kind
+      });
+    }
+
+    // Повертаємо маркери в порядку їх появи в початковому тексті.
+    results.sort((a, b) => a.index - b.index);
+
+    return results;
+  },
+
   applyDayPeriod(hour, period) {
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
     if (!period || period === 'day') return hour;
@@ -321,13 +367,18 @@ export const deLanguage = Object.freeze({
     if (!candidates.length) return null;
     candidates.sort((a,b) => a.index-b.index || b.match.length-a.match.length);
     const best = candidates[0];
-    const dayPeriod = this.parseDayPeriod(text);
-    const applies = dayPeriod && dayPeriod.index >= best.index + best.match.length - 1;
-    const hour = applies ? this.applyDayPeriod(best.hour, dayPeriod.period) : best.hour;
-    const start = best.index;
-    const end = applies ? dayPeriod.index + dayPeriod.match.length : best.index + best.match.length;
-    return { type: 'clockTime', match: text.slice(start, end), index: start, end,
-      value: { hour, minute: best.minute, period: applies ? dayPeriod.period : null }, method: best.method };
+
+    return {
+      type: 'clockTime',
+      match: best.match,
+      index: best.index,
+      end: best.index + best.match.length,
+      value: {
+        hour: best.hour,
+        minute: best.minute
+      },
+      method: best.method
+    };
   },
 
   /** Parse locale-specific relative year expressions. */
