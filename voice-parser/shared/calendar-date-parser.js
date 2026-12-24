@@ -26,36 +26,69 @@ function validDate(year, monthIndex, day) {
     date.getDate() === day;
 }
 
-function nextOccurrenceYear(monthIndex, day, now) {
-  if (
-    !Number.isInteger(monthIndex) ||
-    monthIndex < 0 ||
-    monthIndex > 11 ||
-    !Number.isInteger(day) ||
-    day < 1 ||
-    day > 31
-  ) {
-    return null;
-  }
-
+function resolveExplicitDateYear(yearToken, monthIndex, day, now) {
+  const yearExplicit = Boolean(yearToken);
   const currentYear = now.getFullYear();
 
-  for (let year = currentYear; year <= currentYear + 8; year++) {
-    if (!validDate(year, monthIndex, day)) continue;
+  if (yearExplicit) {
+    const year = Number(yearToken);
+    const valid = validDate(year, monthIndex, day);
 
-    const candidate = new Date(year, monthIndex, day);
-    const today = new Date(
-      currentYear,
-      now.getMonth(),
-      now.getDate()
-    );
-
-    if (candidate >= today) {
-      return year;
-    }
+    return {
+      year,
+      yearExplicit: true,
+      valid,
+      dateError: valid ? null : 'invalid_calendar_date'
+    };
   }
 
-  return null;
+  // February 29 without a year is the one exception: choose the nearest
+  // future occurrence, including the current year if it is still upcoming.
+  if (monthIndex === 1 && day === 29) {
+    const today = new Date(currentYear, now.getMonth(), now.getDate());
+
+    for (let year = currentYear; year <= currentYear + 8; year++) {
+      if (!validDate(year, monthIndex, day)) continue;
+
+      const candidate = new Date(year, monthIndex, day);
+      if (candidate >= today) {
+        return {
+          year,
+          yearExplicit: false,
+          inferredLeapYear: true,
+          valid: true,
+          dateError: null
+        };
+      }
+    }
+
+    return {
+      year: currentYear,
+      yearExplicit: false,
+      valid: false,
+      dateError: 'invalid_calendar_date'
+    };
+  }
+
+  if (!validDate(currentYear, monthIndex, day)) {
+    return {
+      year: currentYear,
+      yearExplicit: false,
+      valid: false,
+      dateError: 'invalid_calendar_date'
+    };
+  }
+
+  const candidate = new Date(currentYear, monthIndex, day);
+  const today = new Date(currentYear, now.getMonth(), now.getDate());
+  const isPast = candidate < today;
+
+  return {
+    year: currentYear,
+    yearExplicit: false,
+    valid: !isPast,
+    dateError: isPast ? 'date_in_past' : null
+  };
 }
 
 const DATE_SYNTAX = Object.freeze({
@@ -256,8 +289,6 @@ function getNumericDateResult(text, now, language) {
     'gu'
   );
 
-  let firstInvalidResult = null;
-
   for (const numeric of text.matchAll(numericRegex)) {
     if (isNumericDateBlocked(text, numeric, language)) continue;
 
@@ -283,13 +314,19 @@ function getNumericDateResult(text, now, language) {
       validOrder = false;
     }
 
-    const year = numeric[4]
-      ? Number(numeric[4])
-      : nextOccurrenceYear(monthIndex, day, now);
+    const ambiguousSlash = numeric[2] === '/' &&
+      first >= 1 && first <= 12 && second >= 1 && second <= 12;
 
-    const valid = validOrder &&
-      year !== null &&
-      validDate(year, monthIndex, day);
+    const dateInfo = ambiguousSlash
+      ? {
+          year: numeric[4] ? Number(numeric[4]) : now.getFullYear(),
+          yearExplicit: Boolean(numeric[4]),
+          valid: false,
+          dateError: 'ambiguous_numeric_date'
+        }
+      : resolveExplicitDateYear(numeric[4] || null, monthIndex, day, now);
+
+    const valid = validOrder && dateInfo.valid;
 
     const result = makeResult(
       text,
@@ -297,21 +334,28 @@ function getNumericDateResult(text, now, language) {
       numeric.index + numeric[0].length,
       {
         valid,
-        year,
+        calendarValid: ambiguousSlash || !validOrder
+          ? null
+          : validDate(dateInfo.year, monthIndex, day),
+        invalidExplicitDate: !valid,
+        year: dateInfo.year,
+        yearExplicit: dateInfo.yearExplicit,
+        inferredLeapYear: Boolean(dateInfo.inferredLeapYear),
         month: monthIndex + 1,
         day,
-        format: 'numeric'
+        format: 'numeric',
+        dateError: ambiguousSlash ? 'ambiguous_numeric_date' :
+          (!validOrder ? 'ambiguous_numeric_date' : dateInfo.dateError),
+        requiresConfirmation: false
       }
     );
 
-    if (valid && result) return result;
-
-    if (!firstInvalidResult && result) {
-      firstInvalidResult = result;
-    }
+    // The first explicit numeric date wins even when invalid. Do not
+    // silently skip it in favour of another date later in the sentence.
+    if (result) return result;
   }
 
-  return firstInvalidResult;
+  return null;
 }
 
 /**
@@ -349,10 +393,15 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
       iso.index + iso[0].length,
       {
         valid: validDate(year, monthIndex, day),
+        calendarValid: validDate(year, monthIndex, day),
+        invalidExplicitDate: !validDate(year, monthIndex, day),
         year,
+        yearExplicit: true,
         month: monthIndex + 1,
         day,
-        format: 'iso'
+        format: 'iso',
+        dateError: validDate(year, monthIndex, day) ? null : 'invalid_calendar_date',
+        requiresConfirmation: false
       }
     );
   }
@@ -360,9 +409,9 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
   // Check all numeric candidates, not only the first one.
   const numericResult = getNumericDateResult(text, now, language);
 
-  if (numericResult?.valid) return numericResult;
-
-  let firstInvalidResult = numericResult;
+  // An explicit numeric date (valid or invalid) must not be replaced by
+  // a later spoken date expression in the same phrase.
+  if (numericResult) return numericResult;
 
   const locale = language.locale || undefined;
 
@@ -386,9 +435,7 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
     )
     .sort((a, b) => b[0].length - a[0].length);
 
-if (!monthEntries.length || !dayEntries.length) {
-  return firstInvalidResult;
-}
+  if (!monthEntries.length || !dayEntries.length) return null;
 
   const monthAlternation = monthEntries
     .map(([name]) => escapeRegex(name))
@@ -523,37 +570,41 @@ if (!monthEntries.length || !dayEntries.length) {
       continue;
     }
 
-    const year = candidate.yearToken
-      ? Number(candidate.yearToken)
-      : nextOccurrenceYear(monthIndex, day, now);
-
-    const valid = year !== null &&
-      validDate(year, monthIndex, day);
+    const dateInfo = resolveExplicitDateYear(
+      candidate.yearToken,
+      monthIndex,
+      day,
+      now
+    );
+    const correction = corrected.corrections?.find(
+      item => item.start < mappedRange.end && item.end > mappedRange.start
+    ) || null;
 
     const originalResult = makeResult(
       text,
       mappedRange.start,
       mappedRange.end,
       {
-        valid,
-        year,
+        valid: dateInfo.valid && !correction,
+        calendarValid: validDate(dateInfo.year, monthIndex, day),
+        invalidExplicitDate: !dateInfo.valid,
+        year: dateInfo.year,
+        yearExplicit: dateInfo.yearExplicit,
+        inferredLeapYear: Boolean(dateInfo.inferredLeapYear),
         month: monthIndex + 1,
         day,
         format: candidate.order,
-        correctedMonth: corrected.corrections?.find(
-          correction =>
-            correction.start < mappedRange.end &&
-            correction.end > mappedRange.start
-        )?.corrected || null
+        correctedMonth: correction?.corrected || null,
+        originalMonth: correction?.original || null,
+        requiresConfirmation: Boolean(correction),
+        dateError: correction ? 'month_corrected' : dateInfo.dateError
       }
     );
 
-    if (originalResult?.valid) return originalResult;
-
-    if (!firstInvalidResult && originalResult) {
-      firstInvalidResult = originalResult;
-    }
+    // Preserve the first explicit date candidate, including invalid or
+    // corrected candidates, so downstream stages cannot invent a fallback.
+    if (originalResult) return originalResult;
   }
 
-   return firstInvalidResult;
+  return null;
 }
