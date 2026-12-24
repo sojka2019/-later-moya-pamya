@@ -311,6 +311,62 @@ export const enLanguage = Object.freeze({
     return { match: match[0], index: match.index, period, token };
   },
 
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex =
+      /(?<![\p{L}\p{N}])(?<period>in\s+the\s+morning|in\s+the\s+afternoon|in\s+the\s+evening|in\s+the\s+night|before\s+noon|at\s+night|a\.?\s*m\.?|p\.?\s*m\.?|morning|afternoon|evening|midnight|midday|noon|night)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+
+    for (const match of text.matchAll(regex)) {
+      const token = match.groups.period
+        .toLocaleLowerCase('en-US')
+        .replace(/\s+/gu, ' ')
+        .trim();
+
+      let category;
+      let kind = 'period';
+
+      if (/^a\.?\s*m\.?$/iu.test(token)) {
+        category = 'am';
+        kind = 'meridiem';
+      } else if (/^p\.?\s*m\.?$/iu.test(token)) {
+        category = 'pm';
+        kind = 'meridiem';
+      } else if (token === 'noon' || token === 'midday') {
+        category = 'noon';
+        kind = 'exact';
+      } else if (token === 'midnight') {
+        category = 'midnight';
+        kind = 'exact';
+      } else if (/morning|before\s+noon/iu.test(token)) {
+        category = 'morning';
+      } else if (/afternoon/iu.test(token)) {
+        category = 'afternoon';
+      } else if (/evening/iu.test(token)) {
+        category = 'evening';
+      } else if (/night/iu.test(token)) {
+        category = 'night';
+      } else {
+        continue;
+      }
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token,
+        category,
+        kind
+      });
+    }
+
+    results.sort((a, b) => a.index - b.index);
+
+    return results;
+  },
+
   applyDayPeriod(hour, period) {
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
     if (period === 'morning') return hour === 12 ? 0 : hour;
@@ -370,17 +426,17 @@ export const enLanguage = Object.freeze({
     if (!candidates.length) return null;
     candidates.sort((a, b) => a.index - b.index || b.match.length - a.match.length);
     const best = candidates[0];
-    const dayPeriod = this.parseDayPeriod(text);
-    const applies = dayPeriod && dayPeriod.index >= best.index + best.match.length - 1;
-    let hour = best.hour;
-    if (applies) {
-      if (/^p\.?\s*m\.?$/iu.test(dayPeriod.token)) hour = hour === 12 ? 12 : (hour < 12 ? hour + 12 : hour);
-      else if (/^a\.?\s*m\.?$/iu.test(dayPeriod.token)) hour = hour === 12 ? 0 : hour;
-      else hour = this.applyDayPeriod(hour, dayPeriod.period);
-    }
-    const end = applies ? dayPeriod.index + dayPeriod.match.length : best.index + best.match.length;
-    return { type: 'clockTime', match: text.slice(best.index, end), index: best.index, end,
-      value: { hour, minute: best.minute, period: applies ? dayPeriod.period : null }, method: best.method };
+    return {
+      type: 'clockTime',
+      match: best.match,
+      index: best.index,
+      end: best.index + best.match.length,
+      value: {
+        hour: best.hour,
+        minute: best.minute
+      },
+      method: best.method
+    };
   },
 
   /** Parse locale-specific relative year expressions. */
