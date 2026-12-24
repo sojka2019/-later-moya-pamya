@@ -27,6 +27,42 @@ function buildAlternation(values) {
     : '(?!)';
 }
 
+function resolveModifier(modifier, next, thisWords, ordinalEntries) {
+  if (!modifier) {
+    return {
+      mode: 'unspecified',
+      ordinal: null
+    };
+  }
+
+  if (next.includes(modifier)) {
+    return {
+      mode: 'next',
+      ordinal: null
+    };
+  }
+
+  if (thisWords.includes(modifier)) {
+    return {
+      mode: 'this',
+      ordinal: null
+    };
+  }
+
+  const ordinalEntry = ordinalEntries.find(
+    entry => entry.word === modifier
+  );
+
+  if (ordinalEntry) {
+    return {
+      mode: 'ordinal',
+      ordinal: ordinalEntry.ordinal
+    };
+  }
+
+  return null;
+}
+
 export function parseWeekdayExpression(text, language) {
   if (typeof text !== 'string' || !language?.weekdays) {
     return null;
@@ -72,12 +108,10 @@ export function parseWeekdayExpression(text, language) {
     }))
     .sort((a, b) => b.word.length - a.word.length);
 
-  const ordinalWords = ordinalEntries.map(entry => entry.word);
-
   const modifierWords = normalizeWordList([
     ...next,
     ...thisWords,
-    ...ordinalWords
+    ...ordinalEntries.map(entry => entry.word)
   ], locale);
 
   const dayPattern = buildAlternation(
@@ -85,6 +119,7 @@ export function parseWeekdayExpression(text, language) {
   );
 
   const modifierPattern = buildAlternation(modifierWords);
+
   const prepPattern = prepositions.length
     ? `(?:(?<preposition>${buildAlternation(prepositions)})\\s+)?`
     : '';
@@ -96,65 +131,98 @@ export function parseWeekdayExpression(text, language) {
     `(?<day>${dayPattern})` +
     `(?:\\s+(?<after>${modifierPattern}))?` +
     `(?![\\p{L}\\p{N}])`,
-    'iu'
+    'giu'
   );
 
-  const match = regex.exec(text);
-  if (!match) return null;
+  const candidates = [];
 
-  const dayKey = normalizeWord(match.groups.day, locale);
-  const weekdayEntry = weekdayEntries.find(
-    entry => entry.word === dayKey
-  );
+  for (const match of text.matchAll(regex)) {
+    const dayKey = normalizeWord(match.groups.day, locale);
 
-  if (!weekdayEntry) return null;
+    const weekdayEntry = weekdayEntries.find(
+      entry => entry.word === dayKey
+    );
 
-  const before = match.groups.before
-    ? normalizeWord(match.groups.before, locale)
-    : null;
+    if (!weekdayEntry) continue;
 
-  const after = match.groups.after
-    ? normalizeWord(match.groups.after, locale)
-    : null;
+    const before = match.groups.before
+      ? normalizeWord(match.groups.before, locale)
+      : null;
 
-  // Два модифікатори одночасно можуть мати суперечливий зміст.
-  if (before && after) return null;
+    const after = match.groups.after
+      ? normalizeWord(match.groups.after, locale)
+      : null;
 
-  const modifier = before || after || '';
+    // Два модифікатори одночасно можуть мати суперечливий зміст.
+    if (before && after) continue;
 
-  let mode = 'unspecified';
-  let ordinal = null;
+    const modifier = before || after || '';
+    const resolvedModifier = resolveModifier(
+      modifier,
+      next,
+      thisWords,
+      ordinalEntries
+    );
 
-  if (modifier) {
-    if (next.includes(modifier)) {
-      mode = 'next';
-    } else if (thisWords.includes(modifier)) {
-      mode = 'this';
-    } else {
-      const ordinalEntry = ordinalEntries.find(
-        entry => entry.word === modifier
-      );
+    if (!resolvedModifier) continue;
 
-      if (ordinalEntry) {
-        mode = 'ordinal';
-        ordinal = ordinalEntry.ordinal;
-      } else {
-        return null;
-      }
-    }
+    candidates.push({
+      match: match[0],
+      index: match.index,
+      end: match.index + match[0].length,
+      weekday: weekdayEntry.weekday,
+      weekdayText: match.groups.day,
+      modifier: modifier || null,
+      mode: resolvedModifier.mode,
+      ordinal: resolvedModifier.ordinal,
+      modifierPosition: after
+        ? 'after'
+        : (before ? 'before' : null),
+      preposition: match.groups.preposition || null
+    });
   }
 
+  if (!candidates.length) return null;
+
+  // Кілька згадок не можна автоматично зводити до першої.
+  if (candidates.length > 1) {
+    const first = candidates[0];
+    const last = candidates[candidates.length - 1];
+
+    return {
+      match: text.slice(first.index, last.end),
+      index: first.index,
+      end: last.end,
+      weekday: null,
+      mode: 'ambiguous',
+      ambiguous: true,
+      candidates: candidates.map(candidate => ({
+        match: candidate.match,
+        index: candidate.index,
+        end: candidate.end,
+        weekday: candidate.weekday,
+        weekdayText: candidate.weekdayText,
+        modifier: candidate.modifier,
+        mode: candidate.mode,
+        ordinal: candidate.ordinal,
+        modifierPosition: candidate.modifierPosition,
+        preposition: candidate.preposition
+      }))
+    };
+  }
+
+  const candidate = candidates[0];
+
   return {
-    match: match[0],
-    index: match.index,
-    weekday: weekdayEntry.weekday,
-    weekdayText: match.groups.day,
-    modifier: modifier || null,
-    mode,
-    ordinal,
-    modifierPosition: after
-      ? 'after'
-      : (before ? 'before' : null),
-    preposition: match.groups.preposition || null
+    match: candidate.match,
+    index: candidate.index,
+    end: candidate.end,
+    weekday: candidate.weekday,
+    weekdayText: candidate.weekdayText,
+    modifier: candidate.modifier,
+    mode: candidate.mode,
+    ordinal: candidate.ordinal,
+    modifierPosition: candidate.modifierPosition,
+    preposition: candidate.preposition
   };
 }
