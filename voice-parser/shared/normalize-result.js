@@ -156,6 +156,66 @@ function normalizeWeekdayValue(raw, text) {
   };
 }
 
+/**
+ * Перевіряє та нормалізує один маркер періоду доби.
+ * Індекси кандидата мають відповідати початковому тексту.
+ */
+function normalizeDayPeriodCandidate(text, candidate) {
+  const allowedCategoriesByKind = {
+    period: [
+      'morning',
+      'afternoon',
+      'evening',
+      'night'
+    ],
+    exact: [
+      'noon',
+      'midnight'
+    ],
+    special: [
+      'workday_end',
+      'after_school'
+    ],
+    meridiem: [
+      'am',
+      'pm'
+    ]
+  };
+
+  if (
+    !candidate ||
+    typeof candidate !== 'object' ||
+    typeof candidate.match !== 'string' ||
+    candidate.match.length === 0 ||
+    !Number.isInteger(candidate.index) ||
+    !Number.isInteger(candidate.end) ||
+    candidate.index < 0 ||
+    candidate.end <= candidate.index ||
+    candidate.end > text.length ||
+    text.slice(candidate.index, candidate.end) !== candidate.match ||
+    typeof candidate.token !== 'string' ||
+    candidate.token.length === 0 ||
+    !Object.prototype.hasOwnProperty.call(
+      allowedCategoriesByKind,
+      candidate.kind
+    ) ||
+    !allowedCategoriesByKind[candidate.kind].includes(
+      candidate.category
+    )
+  ) {
+    return null;
+  }
+
+  return {
+    match: candidate.match,
+    index: candidate.index,
+    end: candidate.end,
+    token: candidate.token,
+    category: candidate.category,
+    kind: candidate.kind
+  };
+}
+
 export function normalizeLegacyResult(text, raw, type) {
   if (
     typeof text !== 'string' ||
@@ -312,7 +372,7 @@ export function createLanguageAdapter(
       );
     },
 
-    parseWeekday(text) {
+     parseWeekday(text) {
       const method = language.parseWeekday;
 
       if (typeof method !== 'function') return null;
@@ -322,6 +382,42 @@ export function createLanguageAdapter(
         method.call(language, text),
         'weekday'
       );
+    },
+
+    parseDayPeriods(text) {
+      if (typeof text !== 'string') return [];
+
+      const method = language.parseDayPeriods;
+
+      if (typeof method !== 'function') return [];
+
+      const rawResults = method.call(language, text);
+
+      if (!Array.isArray(rawResults)) return [];
+
+      const results = [];
+
+      for (const candidate of rawResults) {
+        const normalized = normalizeDayPeriodCandidate(
+          text,
+          candidate
+        );
+
+        if (!normalized) return [];
+
+        results.push(normalized);
+      }
+
+      results.sort((a, b) => a.index - b.index);
+
+      for (let i = 1; i < results.length; i++) {
+        if (results[i].index < results[i - 1].end) {
+          return [];
+        }
+      }
+
+      return results;
     }
+    
   });
 }
