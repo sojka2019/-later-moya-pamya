@@ -377,7 +377,7 @@ export const ruLanguage = Object.freeze({
   // Російський розмовний час: "без десяти минут восемь"
   parseMinutesBefore(text) {
     const match = text.match(
-      /(?<![\p{L}\p{N}])без\s+(?:(четверти\s+)|(?:(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?))(?:(?:и\s+)?(?:в\s+)?)?(один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|час|часа|2[0-3]|1[0-9]|[1-9])(?::00)?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu
+      /(?<![\p{L}\p{N}])без\s+(?:(четверти\s+)|(?:(пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?))(?:(?:и\s+)?(?:в\s+)?)?(один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|час|часа|2[0-3]|1[0-9]|[1-9])(?::00)?(?![\p{L}\p{N}])/iu
     );
 
     if (!match) return null;
@@ -671,11 +671,12 @@ parseFractionalHours(text) {
         minuteValue >= 0 &&
         minuteValue <= 59
       ) {
-        return {
-          match: russian24HourMatch[0],
-          hour: hourValue,
-          minute: minuteValue
-        };
+       return {
+         match: russian24HourMatch[0],
+         index: russian24HourMatch.index,
+         hour: hourValue,
+         minute: minuteValue
+       };
       }
     }
 
@@ -707,6 +708,7 @@ parseFractionalHours(text) {
       if (targetHour !== undefined) {
         return {
           match: russianBeginningHourMatch[0],
+          index: russianBeginningHourMatch.index,
           hour: targetHour - 1,
           minute: 0
         };
@@ -725,8 +727,29 @@ parseFractionalHours(text) {
       if (targetHour !== undefined) {
         return {
           match: russianEndingHourMatch[0],
+          index: russianEndingHourMatch.index,
           hour: targetHour - 1,
           minute: 50
+        };
+      }
+    }
+
+    // Конструкція «без N минут порядкова година».
+    const russianBeforeOrdinalMatch = text.match(
+      /(?<![\p{L}\p{N}])без\s+(двадцати\s+пяти|двадцать\s+пять|25|пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?(первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)(?![\p{L}\p{N}])/iu
+    );
+
+    if (russianBeforeOrdinalMatch) {
+      const minutes = parseRussianMinutes(russianBeforeOrdinalMatch[1]);
+      const targetHour =
+        russianOrdinalHours[russianBeforeOrdinalMatch[2].toLowerCase()];
+
+      if (minutes >= 1 && minutes <= 59 && targetHour !== undefined) {
+        return {
+          match: russianBeforeOrdinalMatch[0],
+          index: russianBeforeOrdinalMatch.index,
+          hour: (targetHour + 11) % 12,
+          minute: 60 - minutes
         };
       }
     }
@@ -783,6 +806,7 @@ parseFractionalHours(text) {
 
         return {
           match: russianClockMatch[0],
+          index: russianClockMatch.index,
           hour: targetHour > 12
             ? targetHour - 1
             : (targetHour + 11) % 12,
@@ -801,6 +825,7 @@ parseFractionalHours(text) {
         if (minutes >= 1 && minutes <= 59) {
           return {
             match: russianClockMatch[0],
+            index: russianClockMatch.index,
             hour: targetHour > 12
               ? targetHour - 1
               : (targetHour + 11) % 12,
@@ -822,6 +847,7 @@ parseFractionalHours(text) {
         ) {
           return {
             match: russianClockMatch[0],
+            index: russianClockMatch.index,
             hour: (targetHour + 11) % 12,
             minute: minutes
           };
@@ -949,6 +975,67 @@ parseFractionalHours(text) {
       minute: prefix === 'без' || threeQuarter ? 45 : half ? 30 : 15 };
   },
 
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex = /(?<![\p{L}\p{N}])(?:после\s+обеда|полуночью|полуночи|полночь|полдень|утром|утра|вечером|вечера|ночью|ночи|днём|днем|дня)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+    let match;
+
+    while ((match = regex.exec(text)) !== null) {
+      const word = match[0].toLocaleLowerCase('ru-RU');
+      const index = match.index;
+      const end = index + match[0].length;
+
+      let category;
+      let kind = 'period';
+
+      if (/^(?:полдень)$/u.test(word)) {
+        category = 'noon';
+        kind = 'exact';
+      } else if (/^(?:полночь|полуночи|полуночью)$/u.test(word)) {
+        category = 'midnight';
+        kind = 'exact';
+      } else if (/^(?:утром|утра)$/u.test(word)) {
+        category = 'morning';
+      } else if (/^(?:днём|днем|дня|после обеда)$/u.test(word)) {
+        category = 'afternoon';
+      } else if (/^(?:вечером|вечера)$/u.test(word)) {
+        category = 'evening';
+      } else {
+        category = 'night';
+      }
+
+      // Родительный падеж без конкретного времени неоднозначен.
+      if (/^(?:утра|дня|вечера|ночи)$/u.test(word)) {
+        const before = text.slice(0, index);
+
+        const hasClockContext =
+          /(?<![\p{L}\p{N}])(?:в|во|к|около)\s*(?:\d{1,2}(?::[0-5]\d)?|один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать)\s*$/iu.test(before) ||
+
+          /(?<![\p{L}\p{N}])без\s+(?:четверти|двадцати\s+пяти|двадцать\s+пять|25|пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?(?:один|одна|одного|одной|два|две|двух|три|трех|трёх|четыре|четырех|четырёх|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|\d{1,2})\s*$/iu.test(before) ||
+
+          /(?<![\p{L}\p{N}])(?:двадцати\s+пяти|двадцать\s+пять|25|пяти|пять|5|десяти|десять|10|пятнадцати|пятнадцать|15|двадцати|двадцать|20)\s+(?:минут\s+)?(?:первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)\s*$/iu.test(before) ||
+
+          /(?<![\p{L}\p{N}])(?:пол|половина|половине|половину|четверть|четверти|три\s+четверти)[\s-]*(?:первого|второго|третьего|четвертого|четвёртого|пятого|шестого|седьмого|восьмого|девятого|десятого|одиннадцатого|двенадцатого)\s*$/iu.test(before);
+
+        if (!hasClockContext) continue;
+      }
+
+      results.push({
+        match: match[0],
+        index,
+        end,
+        token: word,
+        category,
+        kind
+      });
+    }
+
+    return results;
+  },
+  
   parseDayPeriod(text) {
     const match = /(?<![\p{L}])(?:утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём)(?![\p{L}])/iu.exec(text);
     if (!match) return null;
@@ -974,7 +1061,7 @@ parseFractionalHours(text) {
       'parseZeroHourTime', 'parseHalfQuarter', 'parseBeforeHour', 'parseMinutesBefore', 'parseClockTime'];
     let best = null;
     // Російська форма «за пять минут девятого» — окрема граматика до порядкової години.
-    const ordinalTo = /(?<![\p{L}\p{N}])за\s+(5|10|15|20|пять|десять|десят|пятнадцать|двадцать)\s+(?:минут(?:а|ы)?\s+)?(первого|первый|первую|первого|второго|второй|вторую|третьего|третий|третью|четвертого|четвёртого|четвертый|четвертую|пятого|пятый|пятую|шестого|шестой|шестую|седьмого|седьмой|седьмую|восьмого|восьмой|восьмую|девятого|девятый|девятую|десятого|десятый|десятую|одиннадцатого|одиннадцатый|одиннадцатую|двенадцатого|двенадцатый|двенадцатую)(?![\p{L}\p{N}])/iu.exec(text);
+    const ordinalTo = /(?<![\p{L}\p{N}])за\s+(25|двадцать\s+пять|двадцати\s+пяти|5|10|15|20|пять|десять|десят|пятнадцать|двадцать)\s+(?:минут(?:а|ы)?\s+)?(первого|первый|первую|второго|второй|вторую|третьего|третий|третью|четвертого|четвёртого|четвертый|четвертую|пятого|пятый|пятую|шестого|шестой|шестую|седьмого|седьмой|седьмую|восьмого|восьмой|восьмую|девятого|девятый|девятую|десятого|десятый|десятую|одиннадцатого|одиннадцатый|одиннадцатую|двенадцатого|двенадцатый|двенадцатую)(?![\p{L}\p{N}])/iu.exec(text);
     if (ordinalTo) {
       const hourWords = { первого:1, первый:1, первую:1, второго:2, второй:2, вторую:2,
         третьего:3, третий:3, третью:3, четвертого:4, четвёртого:4, четвертый:4, четвертую:4,
@@ -982,8 +1069,13 @@ parseFractionalHours(text) {
         седьмую:7, восьмого:8, восьмой:8, восьмую:8, девятого:9, девятый:9, девятую:9,
         десятого:10, десятый:10, десятую:10, одиннадцатого:11, одиннадцатый:11,
         одиннадцатую:11, двенадцатого:12, двенадцатый:12, двенадцатую:12 };
-      const minutes = { '5':5, 'пять':5, '10':10, 'десять':10, 'десят':10,
-        '15':15, 'пятнадцать':15, '20':20, 'двадцать':20 }[ordinalTo[1].toLowerCase()];
+     const minutes = {
+       '5': 5, 'пять': 5,
+       '10': 10, 'десять': 10, 'десят': 10,
+       '15': 15, 'пятнадцать': 15,
+       '20': 20, 'двадцать': 20,
+       '25': 25, 'двадцать пять': 25, 'двадцати пяти': 25
+     }[ordinalTo[1].toLowerCase()];
       const target = hourWords[ordinalTo[2].toLowerCase()];
       if (target && minutes) best = { match: ordinalTo[0], index: ordinalTo.index,
         end: ordinalTo.index + ordinalTo[0].length, hour: (target + 11) % 12,
@@ -1003,21 +1095,25 @@ parseFractionalHours(text) {
     }
     // Цифровий час із/без прийменника; не приймаємо нульову годину поза окремим правилом вище.
     if (!best) {
-      const digital = /(?<![\p{L}\p{N}])(?:(?:о|об|в|во|у)\s*)?(\d{1,2})(?:\s*[:.]\s*([0-5]\d))?(?:\s+(утра|утром|вечера|вечером|ночи|ночью|дня|днем|днём))?(?![\p{L}\p{N}])/iu.exec(text);
+      const digital = /(?<![\p{L}\p{N}])(?:(?:о|об|в|во|у)\s*)?(\d{1,2})(?:\s*[:.]\s*([0-5]\d))?(?![\p{L}\p{N}])/iu.exec(text);
       if (digital && (digital[2] !== undefined || digital[3] !== undefined)) {
         const hour = Number(digital[1]);
         if (hour <= 23) best = { match: digital[0], index: digital.index, end: digital.index + digital[0].length, hour, minute: Number(digital[2] || 0), method: 'digital' };
       }
     }
     if (!best) return null;
-    const dayPeriod = this.parseDayPeriod(text);
-    if (dayPeriod && dayPeriod.index >= best.index && dayPeriod.index <= best.end) {
-      best.hour = this.applyDayPeriod(best.hour, dayPeriod.period);
-      best.match = text.slice(best.index, dayPeriod.index + dayPeriod.match.length);
-      best.end = dayPeriod.index + dayPeriod.match.length;
-    }
-    return { type: 'clockTime', match: best.match, index: best.index, end: best.end,
-      value: { hour: best.hour, minute: best.minute, period: dayPeriod?.period ?? null }, method: best.method };
+   
+    return {
+       type: 'clockTime',
+       match: best.match,
+       index: best.index,
+       end: best.end,
+       value: {
+         hour: best.hour,
+        minute: best.minute
+       },
+       method: best.method
+     };
   },
 
   // Відносні календарні дні: мовні числівники та одиниці залишаються локальними.
