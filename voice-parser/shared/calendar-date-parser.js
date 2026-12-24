@@ -291,10 +291,10 @@ function mapOriginalRange(boundaryMap, start, end, originalLength) {
 }
 
 function getNumericDateResult(text, now, language) {
-  const numericRegex = new RegExp(
-    `${WORD_BOUNDARY_START}(\\d{1,2})([./])(\\d{1,2})(?:[./](\\d{4}))?${WORD_BOUNDARY_END}`,
-    'gu'
-  );
+ const numericRegex = new RegExp(
+   `${WORD_BOUNDARY_START}(\\d{1,2})([./])(\\d{1,2})(?:\\2(\\d{4}))?${WORD_BOUNDARY_END}(?![./]\\d)`,
+   'gu'
+ );
 
   for (const numeric of text.matchAll(numericRegex)) {
     if (isNumericDateBlocked(text, numeric, language)) continue;
@@ -302,36 +302,62 @@ function getNumericDateResult(text, now, language) {
     const first = Number(numeric[1]);
     const second = Number(numeric[3]);
 
-    let day;
-    let monthIndex;
-    let validOrder = true;
+let day;
+let monthIndex;
+let validOrder = true;
 
-    if (numeric[2] === '.') {
-      day = first;
-      monthIndex = second - 1;
-    } else if (first > 12 && second >= 1 && second <= 12) {
-      day = first;
-      monthIndex = second - 1;
-    } else if (second > 12 && first >= 1 && first <= 12) {
-      day = second;
-      monthIndex = first - 1;
-    } else {
-      day = first;
-      monthIndex = second - 1;
-      validOrder = false;
+// Крапка: однозначний формат день.місяць.
+if (numeric[2] === '.') {
+  day = first;
+  monthIndex = second - 1;
+}
+
+// Слеш: визначаємо порядок лише тоді, коли це можливо.
+else if (
+  first > 12 &&
+  first <= 31 &&
+  second >= 1 &&
+  second <= 12
+) {
+  day = first;
+  monthIndex = second - 1;
+}
+else if (
+  second > 12 &&
+  second <= 31 &&
+  first >= 1 &&
+  first <= 12
+) {
+  day = second;
+  monthIndex = first - 1;
+}
+else {
+  day = first;
+  monthIndex = second - 1;
+  validOrder = false;
+}
+
+// Неоднозначність — лише коли обидва числа можуть бути місяцем.
+const ambiguousSlash =
+  numeric[2] === '/' &&
+  first >= 1 && first <= 12 &&
+  second >= 1 && second <= 12;
+
+const dateInfo = ambiguousSlash
+  ? {
+      year: numeric[4]
+        ? Number(numeric[4])
+        : now.getFullYear(),
+      yearExplicit: Boolean(numeric[4]),
+      valid: false,
+      dateError: 'ambiguous_numeric_date'
     }
-
-    const ambiguousSlash = numeric[2] === '/' &&
-      first >= 1 && first <= 12 && second >= 1 && second <= 12;
-
-    const dateInfo = ambiguousSlash
-      ? {
-          year: numeric[4] ? Number(numeric[4]) : now.getFullYear(),
-          yearExplicit: Boolean(numeric[4]),
-          valid: false,
-          dateError: 'ambiguous_numeric_date'
-        }
-      : resolveExplicitDateYear(numeric[4] || null, monthIndex, day, now);
+  : resolveExplicitDateYear(
+      numeric[4] || null,
+      monthIndex,
+      day,
+      now
+    );
 
     const valid = validOrder && dateInfo.valid;
 
@@ -341,7 +367,7 @@ function getNumericDateResult(text, now, language) {
       numeric.index + numeric[0].length,
       {
         valid,
-        calendarValid: ambiguousSlash || !validOrder
+        calendarValid: ambiguousSlash
           ? null
           : validDate(dateInfo.year, monthIndex, day),
         invalidExplicitDate: !valid,
@@ -351,8 +377,9 @@ function getNumericDateResult(text, now, language) {
         month: monthIndex + 1,
         day,
         format: 'numeric',
-        dateError: ambiguousSlash ? 'ambiguous_numeric_date' :
-          (!validOrder ? 'ambiguous_numeric_date' : dateInfo.dateError),
+        dateError: ambiguousSlash
+          ? 'ambiguous_numeric_date'
+          : dateInfo.dateError,
         requiresConfirmation: false
       }
     );
@@ -369,11 +396,7 @@ function getNumericDateResult(text, now, language) {
  * Parse explicit calendar dates using only the selected language's dictionaries.
  */
 export function parseCalendarDateExpression(text, language, now = new Date()) {
-  if (
-    typeof text !== 'string' ||
-    !language?.months ||
-    !language?.dayWords
-  ) {
+  if (typeof text !== 'string') {
     return null;
   }
 
@@ -381,45 +404,65 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
     throw new TypeError('now must be a valid Date');
   }
 
+const dateCandidates = [];
+
+function selectFirstDateCandidate() {
+  dateCandidates.sort((a, b) => {
+    if (a.index !== b.index) return a.index - b.index;
+
+    if (Boolean(a.yearExplicit) !== Boolean(b.yearExplicit)) {
+      return a.yearExplicit ? -1 : 1;
+    }
+
+    return b.match.length - a.match.length;
+  });
+
+  return dateCandidates[0] || null;
+}
+  
   // ISO YYYY-MM-DD is language-independent.
   const isoRegex = new RegExp(
     `${WORD_BOUNDARY_START}(\\d{4})-(\\d{2})-(\\d{2})${WORD_BOUNDARY_END}`,
     'gu'
   );
 
-  const iso = isoRegex.exec(text);
+const iso = isoRegex.exec(text);
 
-  if (iso) {
-    const year = Number(iso[1]);
-    const monthIndex = Number(iso[2]) - 1;
-    const day = Number(iso[3]);
+if (iso) {
+  const year = Number(iso[1]);
+  const monthIndex = Number(iso[2]) - 1;
+  const day = Number(iso[3]);
+  const calendarValid = validDate(year, monthIndex, day);
 
-    return makeResult(
-      text,
-      iso.index,
-      iso.index + iso[0].length,
-      {
-        valid: validDate(year, monthIndex, day),
-        calendarValid: validDate(year, monthIndex, day),
-        invalidExplicitDate: !validDate(year, monthIndex, day),
-        year,
-        yearExplicit: true,
-        month: monthIndex + 1,
-        day,
-        format: 'iso',
-        dateError: validDate(year, monthIndex, day) ? null : 'invalid_calendar_date',
-        requiresConfirmation: false
-      }
-    );
-  }
+  const isoResult = makeResult(
+    text,
+    iso.index,
+    iso.index + iso[0].length,
+    {
+      valid: calendarValid,
+      calendarValid,
+      invalidExplicitDate: !calendarValid,
+      year,
+      yearExplicit: true,
+      month: monthIndex + 1,
+      day,
+      format: 'iso',
+      dateError: calendarValid ? null : 'invalid_calendar_date',
+      requiresConfirmation: false
+    }
+  );
+
+  if (isoResult) dateCandidates.push(isoResult);
+}
 
   // Check all numeric candidates, not only the first one.
   const numericResult = getNumericDateResult(text, now, language);
 
   // An explicit numeric date (valid or invalid) must not be replaced by
   // a later spoken date expression in the same phrase.
-  if (numericResult) return numericResult;
-
+  if (numericResult) {
+    dateCandidates.push(numericResult);
+  }
   const locale = language.locale || undefined;
 
   const monthEntries = Object.entries(language.months)
@@ -442,7 +485,9 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
     )
     .sort((a, b) => b[0].length - a[0].length);
 
-  if (!monthEntries.length || !dayEntries.length) return null;
+  if (!monthEntries.length || !dayEntries.length) {
+    return selectFirstDateCandidate();
+  }
 
   const monthAlternation = monthEntries
     .map(([name]) => escapeRegex(name))
@@ -610,8 +655,10 @@ export function parseCalendarDateExpression(text, language, now = new Date()) {
 
     // Preserve the first explicit date candidate, including invalid or
     // corrected candidates, so downstream stages cannot invent a fallback.
-    if (originalResult) return originalResult;
+    if (originalResult) {
+      dateCandidates.push(originalResult);
+    }
   }
 
-  return null;
+  return selectFirstDateCandidate();
 }
