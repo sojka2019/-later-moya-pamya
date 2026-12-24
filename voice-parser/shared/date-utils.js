@@ -11,8 +11,8 @@ function assertValidDate(value, name) {
 }
 
 /**
- * Add a relative week duration using calendar days and local time.
- * This avoids treating every calendar week as exactly 168 local hours.
+ * Add an exact elapsed week duration.
+ * One week is always 168 hours, regardless of DST transitions.
  */
 function addRelativeWeeks(baseDate, weeksToAdd) {
   assertValidDate(baseDate, 'baseDate');
@@ -25,35 +25,10 @@ function addRelativeWeeks(baseDate, weeksToAdd) {
     throw new RangeError('weeksToAdd must be a positive finite number');
   }
 
-  const totalDays = weeksToAdd * 7;
-  const wholeDays = Math.floor(totalDays);
-  const fractionalDay = totalDays - wholeDays;
+  const durationMilliseconds =
+    weeksToAdd * 7 * 24 * 60 * 60 * 1000;
 
-  const result = addCalendarDays(baseDate, wholeDays);
-
-  if (fractionalDay > 0) {
-    const fractionalMilliseconds = Math.round(
-      fractionalDay * 24 * 60 * 60 * 1000
-    );
-
-    const hours = Math.floor(fractionalMilliseconds / 3600000);
-    const minutes = Math.floor(
-      (fractionalMilliseconds % 3600000) / 60000
-    );
-    const seconds = Math.floor(
-      (fractionalMilliseconds % 60000) / 1000
-    );
-    const milliseconds = fractionalMilliseconds % 1000;
-
-    result.setHours(
-      result.getHours() + hours,
-      result.getMinutes() + minutes,
-      result.getSeconds() + seconds,
-      result.getMilliseconds() + milliseconds
-    );
-  }
-
-  return result;
+  return new Date(baseDate.getTime() + durationMilliseconds);
 }
 
 /** Add calendar months while clamping the day to the target month's last day. */
