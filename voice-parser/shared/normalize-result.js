@@ -250,7 +250,11 @@ export function normalizeLegacyResult(text, raw, type) {
  * Кожен етап запускається окремо, щоб зберегти порядок і повторні проходи
  * старого parseVoiceReminder().
  */
-export function createLanguageAdapter(language, stages = {}) {
+export function createLanguageAdapter(
+  language,
+  stages = {},
+  languageCode = null
+) {
   function runStage(text, entries = []) {
     if (typeof text !== 'string') return null;
 
@@ -274,8 +278,9 @@ export function createLanguageAdapter(language, stages = {}) {
   const clockStages = Object.freeze({ ...(stages.clock || {}) });
 
   return Object.freeze({
-    source: language,
-
+    source: language, 
+    languageCode,
+    
     relativeStageNames: Object.freeze(Object.keys(relativeStages)),
     clockStageNames: Object.freeze(Object.keys(clockStages)),
 
