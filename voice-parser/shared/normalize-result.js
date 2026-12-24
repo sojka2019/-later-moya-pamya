@@ -192,12 +192,17 @@ export function normalizeLegacyResult(text, raw, type) {
       if (Number.isFinite(raw.weeks)) value.weeks = raw.weeks;
       break;
 
-    case 'relativeMonths':
-      value = {};
-      if (Number.isFinite(raw.months)) value.months = raw.months;
-      if (Number.isFinite(raw.day)) value.day = raw.day;
-      if (raw.mode !== undefined) value.mode = raw.mode;
-      break;
+   case 'relativeMonths':
+     value = {};
+     if (Number.isFinite(raw.months)) value.months = raw.months;
+     if (Number.isFinite(raw.day)) value.day = raw.day;
+
+     if (raw.mode !== undefined) {
+       value.mode = raw.mode === 'preserveDay'
+         ? 'sameDay'
+         : raw.mode;
+     }
+     break;
 
     case 'calendarDate':
       value = {};
@@ -255,6 +260,9 @@ export function createLanguageAdapter(
   stages = {},
   languageCode = null
 ) {
+  if (!language || typeof language !== 'object') {
+    throw new TypeError('language must be a language parser object');
+  }
   function runStage(text, entries = []) {
     if (typeof text !== 'string') return null;
 
