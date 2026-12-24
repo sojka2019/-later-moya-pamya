@@ -64,7 +64,7 @@ export const ukParser = createLanguageAdapter(ukLanguage, {
     halfDigitalTime: ['parseHalfDigitalTime'],
     ordinalTime: ['parseOrdinalTime']
   }
-});
+}, 'uk');
 
 export const ruParser = createLanguageAdapter(ruLanguage, {
   relative: {
@@ -108,7 +108,7 @@ export const ruParser = createLanguageAdapter(ruLanguage, {
     beforeHour: ['parseBeforeHour'],
     minutesBefore: ['parseMinutesBefore']
   }
-});
+}, 'ru');
 
 const deParser = createLanguageAdapter(deLanguage, {
   relative: {
@@ -120,7 +120,7 @@ const deParser = createLanguageAdapter(deLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'de');
 const enParser = createLanguageAdapter(enLanguage, {
   relative: {
     calendarDate: [{ method: 'parseCalendarDate', type: 'calendarDate' }],
@@ -131,7 +131,7 @@ const enParser = createLanguageAdapter(enLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'en');
 const frParser = createLanguageAdapter(frLanguage, {
   relative: {
     calendarDate: [{ method: 'parseCalendarDate', type: 'calendarDate' }],
@@ -142,7 +142,7 @@ const frParser = createLanguageAdapter(frLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'fr');
 const itParser = createLanguageAdapter(itLanguage, {
   relative: {
     calendarDate: [{ method: 'parseCalendarDate', type: 'calendarDate' }],
@@ -153,7 +153,7 @@ const itParser = createLanguageAdapter(itLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'it');
 const plParser = createLanguageAdapter(plLanguage, {
   relative: {
     calendarDate: [{ method: 'parseCalendarDate', type: 'calendarDate' }],
@@ -164,7 +164,7 @@ const plParser = createLanguageAdapter(plLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'pl');
 const esParser = createLanguageAdapter(esLanguage, {
   relative: {
     calendarDate: [{ method: 'parseCalendarDate', type: 'calendarDate' }],
@@ -175,7 +175,7 @@ const esParser = createLanguageAdapter(esLanguage, {
     relativeYears: [{ method: 'parseRelativeYears', type: 'relativeYears' }]
   },
   clock: { absoluteTime: ['parseAbsoluteTime'] }
-});
+}, 'es');
 
 export const voiceParsers = Object.freeze({
   uk: ukParser,
