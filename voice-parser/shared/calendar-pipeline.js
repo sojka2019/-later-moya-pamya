@@ -77,6 +77,93 @@ function isValidStageResult(result, text) {
 }
 
 /**
+ * Maps all weekday candidates from the current text to the original text.
+ * Every candidate is mapped independently because the combined ambiguous
+ * range may cross text that was already removed by earlier stages.
+ */
+function mapAmbiguousWeekdayCandidates(result, sourceMap) {
+  const candidates = result.value?.candidates;
+
+  if (!Array.isArray(candidates) || candidates.length < 2) {
+    return null;
+  }
+
+  const mappedCandidates = [];
+
+  for (const candidate of candidates) {
+    if (
+      !candidate ||
+      typeof candidate.match !== 'string' ||
+      candidate.match.length === 0 ||
+      !Number.isInteger(candidate.index) ||
+      !Number.isInteger(candidate.end)
+    ) {
+      return null;
+    }
+
+    const mapped = mapRange(
+      sourceMap,
+      candidate.index,
+      candidate.end
+    );
+
+    if (!mapped) return null;
+
+    mappedCandidates.push({
+      ...candidate,
+      index: mapped.index,
+      end: mapped.end
+    });
+  }
+
+  mappedCandidates.sort((a, b) => a.index - b.index);
+
+  for (let i = 1; i < mappedCandidates.length; i++) {
+    if (
+      mappedCandidates[i].index < mappedCandidates[i - 1].end
+    ) {
+      return null;
+    }
+  }
+
+  return mappedCandidates;
+}
+
+/**
+ * Removes only the individual weekday candidates.
+ * Removing from right to left keeps the earlier candidate positions valid.
+ */
+function removeAmbiguousWeekdayCandidates(
+  text,
+  map,
+  candidates
+) {
+  const ranges = [...candidates].sort(
+    (a, b) => b.index - a.index
+  );
+
+  let remainingText = text;
+  let sourceMap = map;
+
+  for (const candidate of ranges) {
+    const removed = removeRange(
+      remainingText,
+      sourceMap,
+      candidate.index,
+      candidate.end
+    );
+
+    remainingText = removed.text;
+    sourceMap = removed.map;
+  }
+
+  return {
+    text: remainingText,
+    map: sourceMap
+  };
+}
+
+/**
  * Extract calendar expressions in a stable order.
  *
  * @param {string} text Original recognized phrase.
@@ -165,32 +252,79 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
   const weekdayResult = parser.parseWeekday(remainingText);
 
   if (isValidStageResult(weekdayResult, remainingText)) {
-    const mapped = mapRange(
-      sourceMap,
-      weekdayResult.index,
-      weekdayResult.end
-    );
+    if (weekdayResult.value?.ambiguous === true) {
+      // Ambiguous results may span previously removed text.
+      // Map each weekday candidate independently.
+      const mappedCandidates = mapAmbiguousWeekdayCandidates(
+        weekdayResult,
+        sourceMap
+      );
 
-    if (mapped) {
-      weekday = {
-        ...weekdayResult,
-        index: mapped.index,
-        end: mapped.end,
-        stage: 'weekdays',
-        role: 'weekday'
-      };
+      if (mappedCandidates) {
+        const firstCandidate = mappedCandidates[0];
+        const lastCandidate =
+          mappedCandidates[mappedCandidates.length - 1];
 
-      matches.push(weekday);
+        weekday = {
+          ...weekdayResult,
+          match: text.slice(
+            firstCandidate.index,
+            lastCandidate.end
+          ),
+          index: firstCandidate.index,
+          end: lastCandidate.end,
+          value: {
+            ...weekdayResult.value,
+            ambiguous: true,
+            weekday: null,
+            mode: 'ambiguous',
+            candidates: mappedCandidates
+          },
+          stage: 'weekdays',
+          role: 'weekday'
+        };
 
-      const removed = removeRange(
-        remainingText,
+        matches.push(weekday);
+
+        // Remove only the weekday words, not the text between them.
+        const removed = removeAmbiguousWeekdayCandidates(
+          remainingText,
+          sourceMap,
+          weekdayResult.value.candidates
+        );
+
+        remainingText = removed.text;
+        sourceMap = removed.map;
+      }
+    } else {
+      // Preserve the original behavior for one unambiguous weekday.
+      const mapped = mapRange(
         sourceMap,
         weekdayResult.index,
         weekdayResult.end
       );
 
-      remainingText = removed.text;
-      sourceMap = removed.map;
+      if (mapped) {
+        weekday = {
+          ...weekdayResult,
+          index: mapped.index,
+          end: mapped.end,
+          stage: 'weekdays',
+          role: 'weekday'
+        };
+
+        matches.push(weekday);
+
+        const removed = removeRange(
+          remainingText,
+          sourceMap,
+          weekdayResult.index,
+          weekdayResult.end
+        );
+
+        remainingText = removed.text;
+        sourceMap = removed.map;
+      }
     }
   }
 
@@ -269,6 +403,9 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
 
   const nextWeek = relativeWeeks === 1;
 
+  const weekdayIsAmbiguous =
+    weekday?.value?.ambiguous === true;
+
   // When a weekday and relative-week expression coexist,
   // the weekday is the concrete target. Keep the week offset
   // as context so it is not lost or applied twice.
@@ -290,20 +427,24 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
         }
       : null;
 
+  // An ambiguous weekday must never become a concrete primary date.
+  // An explicit calendar date retains its existing priority.
   const primaryDate = invalidCalendarDate
     ? null
     : matches.find(item => item.stage === 'calendarDate') ||
-      (weekdayWithContext && relativeWeek
-        ? weekdayWithContext
-        : null) ||
-      matches.find(item => item.stage === 'relativeDays') ||
-      matches.find(item => item.stage === 'fractionalDays') ||
-      (relativeWeek && !weekday
-        ? relativeWeek
-        : null) ||
-      matches.find(item => item.stage === 'relativeMonths') ||
-      matches.find(item => item.stage === 'relativeYears') ||
-      weekdayWithContext;
+      (weekdayIsAmbiguous
+        ? null
+        : (weekdayWithContext && relativeWeek
+            ? weekdayWithContext
+            : null) ||
+          matches.find(item => item.stage === 'relativeDays') ||
+          matches.find(item => item.stage === 'fractionalDays') ||
+          (relativeWeek && !weekday
+            ? relativeWeek
+            : null) ||
+          matches.find(item => item.stage === 'relativeMonths') ||
+          matches.find(item => item.stage === 'relativeYears') ||
+          weekdayWithContext);
 
   matches.sort((a, b) => a.index - b.index);
 
