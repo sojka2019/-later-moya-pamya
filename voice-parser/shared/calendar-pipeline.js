@@ -430,11 +430,19 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
   // An ambiguous weekday must never become a concrete primary date.
   // An explicit calendar date retains its existing priority.
   const primaryDate = invalidCalendarDate
-    ? null
-    : matches.find(item => item.stage === 'calendarDate') ||
-      (weekdayIsAmbiguous
-        ? null
-        : (weekdayWithContext && relativeWeek
+  ? null
+  : matches.find(item => item.stage === 'calendarDate') ||
+    (weekdayIsAmbiguous
+      ? (
+          matches.find(item => item.stage === 'relativeDays') ||
+          matches.find(item => item.stage === 'fractionalDays') ||
+          relativeWeek ||
+          matches.find(item => item.stage === 'relativeMonths') ||
+          matches.find(item => item.stage === 'relativeYears') ||
+          null
+        )
+      : (
+          (weekdayWithContext && relativeWeek
             ? weekdayWithContext
             : null) ||
           matches.find(item => item.stage === 'relativeDays') ||
@@ -444,7 +452,8 @@ export function runCalendarPipeline(text, parser, { clockTime = null } = {}) {
             : null) ||
           matches.find(item => item.stage === 'relativeMonths') ||
           matches.find(item => item.stage === 'relativeYears') ||
-          weekdayWithContext);
+          weekdayWithContext
+        ));
 
   matches.sort((a, b) => a.index - b.index);
 
