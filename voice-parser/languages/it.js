@@ -261,6 +261,56 @@ export const itLanguage = Object.freeze({
     return { match: match[0], index: match.index, period, token };
   },
 
+  // Italian day periods: detect all markers in the original text.
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex =
+      /(?<![\p{L}\p{N}])(?<period>di\s+mattina|del\s+mattino|la\s+mattina|mattina|mattino|di\s+pomeriggio|nel\s+pomeriggio|del\s+pomeriggio|il\s+pomeriggio|pomeriggio|di\s+sera|la\s+sera|sera|di\s+notte|la\s+notte|notte|mezzogiorno|mezzanotte)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+
+    for (const match of text.matchAll(regex)) {
+      const token = match.groups.period
+        .toLocaleLowerCase('it-IT')
+        .replace(/\s+/gu, ' ');
+
+      let category;
+      let kind = 'period';
+
+      if (token === 'mezzogiorno') {
+        category = 'noon';
+        kind = 'exact';
+      } else if (token === 'mezzanotte') {
+        category = 'midnight';
+        kind = 'exact';
+      } else if (/mattin/u.test(token)) {
+        category = 'morning';
+      } else if (/pomeriggio/u.test(token)) {
+        category = 'afternoon';
+      } else if (/sera/u.test(token)) {
+        category = 'evening';
+      } else if (/notte/u.test(token)) {
+        category = 'night';
+      } else {
+        continue;
+      }
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token,
+        category,
+        kind
+      });
+    }
+
+    results.sort((a, b) => a.index - b.index);
+
+    return results;
+  },
+
   applyDayPeriod(hour, period) {
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
     if (period === 'morning') return hour === 12 ? 0 : hour;
@@ -316,18 +366,21 @@ export const itLanguage = Object.freeze({
       }
     }
 
-    const noonMidnight = /(?<![\p{L}\p{N}])(?<word>mezzogiorno|mezzanotte)(?![\p{L}\p{N}])/iu.exec(text);
-    if (noonMidnight) add(noonMidnight, noonMidnight.groups.word.toLocaleLowerCase('it-IT') === 'mezzogiorno' ? 12 : 0, 0, 'italianNoonMidnight');
-
     if (!candidates.length) return null;
     candidates.sort((a,b) => a.index-b.index || b.match.length-a.match.length);
     const best = candidates[0];
-    const dayPeriod = this.parseDayPeriod(text);
-    const applies = dayPeriod && dayPeriod.index >= best.index + best.match.length - 1;
-    const hour = applies ? this.applyDayPeriod(best.hour, dayPeriod.period) : best.hour;
-    const end = applies ? dayPeriod.index + dayPeriod.match.length : best.index + best.match.length;
-    return { type: 'clockTime', match: text.slice(best.index, end), index: best.index, end,
-      value: { hour, minute: best.minute, period: applies ? dayPeriod.period : null }, method: best.method };
+
+    return {
+      type: 'clockTime',
+      match: best.match,
+      index: best.index,
+      end: best.index + best.match.length,
+      value: {
+        hour: best.hour,
+        minute: best.minute
+      },
+      method: best.method
+    };
   },
 
   /** Parse locale-specific relative year expressions. */
