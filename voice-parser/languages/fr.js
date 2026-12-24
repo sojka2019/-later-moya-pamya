@@ -287,6 +287,56 @@ export const frLanguage = Object.freeze({
     return { match: match[0], index: match.index, period, token };
   },
 
+    // French day periods: detect all markers in the original text.
+  parseDayPeriods(text) {
+    if (typeof text !== 'string') return [];
+
+    const regex =
+      /(?<![\p{L}\p{N}])(?<period>dans\s+la\s+matinée|après\s+le\s+déjeuner|l[’']après-midi|après-midi|avant\s+midi|du\s+matin|le\s+matin|matin|du\s+soir|de\s+soir|le\s+soir|soir|de\s+nuit|la\s+nuit|nuit|midi|minuit)(?![\p{L}\p{N}])/giu;
+
+    const results = [];
+
+    for (const match of text.matchAll(regex)) {
+      const token = match.groups.period
+        .toLocaleLowerCase('fr-FR')
+        .replace(/\s+/gu, ' ');
+
+      let category;
+      let kind = 'period';
+
+      if (token === 'midi') {
+        category = 'noon';
+        kind = 'exact';
+      } else if (token === 'minuit') {
+        category = 'midnight';
+        kind = 'exact';
+      } else if (/matin|avant/u.test(token)) {
+        category = 'morning';
+      } else if (/après-midi|déjeuner/u.test(token)) {
+        category = 'afternoon';
+      } else if (/soir/u.test(token)) {
+        category = 'evening';
+      } else if (/nuit/u.test(token)) {
+        category = 'night';
+      } else {
+        continue;
+      }
+
+      results.push({
+        match: match[0],
+        index: match.index,
+        end: match.index + match[0].length,
+        token,
+        category,
+        kind
+      });
+    }
+
+    results.sort((a, b) => a.index - b.index);
+
+    return results;
+  },
+
   applyDayPeriod(hour, period) {
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
     if (period === 'morning') return hour === 12 ? 0 : hour;
@@ -339,18 +389,21 @@ export const frLanguage = Object.freeze({
       if (Number.isInteger(base) && Number.isInteger(minute)) add(spoken, hour, minute, 'frenchSpokenHour');
     }
 
-    const noonMidnight = /(?<![\p{L}\p{N}])(?<word>midi|minuit)(?![\p{L}\p{N}])/iu.exec(text);
-    if (noonMidnight) add(noonMidnight, noonMidnight.groups.word.toLocaleLowerCase('fr-FR') === 'midi' ? 12 : 0, 0, 'frenchNoonMidnight');
-
     if (!candidates.length) return null;
     candidates.sort((a, b) => a.index - b.index || b.match.length - a.match.length);
     const best = candidates[0];
-    const dayPeriod = this.parseDayPeriod(text);
-    const applies = dayPeriod && dayPeriod.index >= best.index + best.match.length - 1;
-    const hour = applies ? this.applyDayPeriod(best.hour, dayPeriod.period) : best.hour;
-    const end = applies ? dayPeriod.index + dayPeriod.match.length : best.index + best.match.length;
-    return { type: 'clockTime', match: text.slice(best.index, end), index: best.index, end,
-      value: { hour, minute: best.minute, period: applies ? dayPeriod.period : null }, method: best.method };
+
+    return {
+      type: 'clockTime',
+      match: best.match,
+      index: best.index,
+      end: best.index + best.match.length,
+      value: {
+        hour: best.hour,
+        minute: best.minute
+      },
+      method: best.method
+    };
   },
 
   /** Parse locale-specific relative year expressions. */
