@@ -9,6 +9,46 @@ export const deLanguage = Object.freeze({
   quantityUnits: Object.freeze([
     'liter', 'liters', 'kilogramm', 'kilogramme', 'gramm', 'milliliter', 'packung', 'packungen', 'stück', 'stücke', 'karton', 'kartons', 'flasche', 'flaschen', 'dose', 'dosen'
   ]),
+
+  // Lokale Zeitmarker für den gemeinsamen quantity-guard.
+  timeWords: Object.freeze([
+    // Частини доби
+    'morgens',
+    'am Morgen',
+    'vormittags',
+    'am Vormittag',
+    'mittags',
+    'am Mittag',
+    'nachmittags',
+    'am Nachmittag',
+    'abends',
+    'am Abend',
+    'nachts',
+    'in der Nacht',
+
+    // Спеціальні позначення часу
+    'mittag',
+    'mitternacht',
+
+    // Одиниці часу
+    'Uhr',
+    'Stunde',
+    'Stunden',
+    'Minute',
+    'Minuten',
+
+    // Розмовні позначення часу
+    'halb',
+    'Viertel'
+  ]),
+
+  timePrepositions: Object.freeze([
+    'um',
+    'gegen',
+    'nach',
+    'vor'
+  ]),
+  
   months: Object.freeze({
     'januar': 0,
     'februar': 1,
