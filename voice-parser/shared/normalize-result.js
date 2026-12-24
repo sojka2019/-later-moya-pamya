@@ -35,7 +35,101 @@ function resolveMatchIndex(text, raw) {
   return index;
 }
 
-function normalizeWeekdayValue(raw) {
+/**
+ * Перевіряє та нормалізує одного кандидата дня тижня.
+ * Індекси кандидата мають відповідати тексту,
+ * у якому було викликано мовний метод.
+ */
+function normalizeWeekdayCandidate(text, candidate) {
+  if (
+    !candidate ||
+    typeof candidate !== 'object' ||
+    typeof candidate.match !== 'string' ||
+    candidate.match.length === 0 ||
+    !Number.isInteger(candidate.index) ||
+    !Number.isInteger(candidate.end) ||
+    candidate.index < 0 ||
+    candidate.end <= candidate.index ||
+    candidate.end > text.length ||
+    text.slice(candidate.index, candidate.end) !== candidate.match ||
+    !Number.isInteger(candidate.weekday) ||
+    candidate.weekday < 0 ||
+    candidate.weekday > 6
+  ) {
+    return null;
+  }
+
+  if (
+    candidate.ordinal !== undefined &&
+    candidate.ordinal !== null &&
+    (!Number.isInteger(candidate.ordinal) ||
+      candidate.ordinal < 1 ||
+      candidate.ordinal > 5)
+  ) {
+    return null;
+  }
+
+  return {
+    match: candidate.match,
+    index: candidate.index,
+    end: candidate.end,
+    weekday: candidate.weekday,
+    weekdayText: candidate.weekdayText ?? null,
+    modifier: candidate.modifier ?? null,
+    mode: candidate.mode ?? null,
+    ordinal: candidate.ordinal ?? null,
+    modifierPosition: candidate.modifierPosition ?? null,
+    preposition: candidate.preposition ?? null
+  };
+}
+
+/**
+ * Нормалізує результат із кількома знайденими днями тижня.
+ * Не вибирає один із кандидатів автоматично.
+ */
+function normalizeAmbiguousWeekdayValue(raw, text) {
+  if (
+    raw.ambiguous !== true ||
+    !Array.isArray(raw.candidates) ||
+    raw.candidates.length < 2
+  ) {
+    return null;
+  }
+
+  const candidates = [];
+
+  for (const candidate of raw.candidates) {
+    const normalized = normalizeWeekdayCandidate(text, candidate);
+
+    if (!normalized) return null;
+
+    candidates.push(normalized);
+  }
+
+  // Кандидати мають бути впорядковані за позицією в тексті
+  // та не повинні накладатися один на одного.
+  for (let i = 1; i < candidates.length; i++) {
+    if (
+      candidates[i].index < candidates[i - 1].index ||
+      candidates[i].index < candidates[i - 1].end
+    ) {
+      return null;
+    }
+  }
+
+  return {
+    ambiguous: true,
+    weekday: null,
+    mode: 'ambiguous',
+    candidates
+  };
+}
+
+function normalizeWeekdayValue(raw, text) {
+  if (raw.ambiguous === true) {
+    return normalizeAmbiguousWeekdayValue(raw, text);
+  }
+
   if (!Number.isInteger(raw.weekday) ||
       raw.weekday < 0 ||
       raw.weekday > 6) {
@@ -130,7 +224,7 @@ export function normalizeLegacyResult(text, raw, type) {
       break;
 
     case 'weekday':
-      value = normalizeWeekdayValue(raw);
+      value = normalizeWeekdayValue(raw, text);
       if (!value) return null;
       break;
 
