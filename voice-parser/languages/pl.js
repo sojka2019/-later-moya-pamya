@@ -291,8 +291,7 @@ export const plLanguage = Object.freeze({
     if (typeof text !== 'string') return [];
 
     const regex =
-      /(?<![\p{L}\p{N}])(?<period>przed\s+południem|po\s+południu|popołudniem|popołudniu|wieczorem|w\s+nocy|nocą|rano|południe|południu|północ|północy)(?![\p{L}\p{N}])/giu;
-
+      /(?<![\p{L}\p{N}])(?<period>przed\s+południem|po\s+południu|popołudniem|popołudniu|wieczorem|w\s+nocy|nocą|rano|południe|północ|północy)(?![\p{L}\p{N}])/giu;
     const results = [];
 
     for (const match of text.matchAll(regex)) {
