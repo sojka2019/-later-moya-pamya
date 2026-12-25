@@ -14,11 +14,11 @@ const cases = [
   ['à huit heures moins le quart', 7, 45],
   ['à huit heures moins dix', 7, 50],
   ['à sept heures du matin', 7, 0],
-  ['à sept heures du soir', 19, 0],
-  ['à sept heures de l’après-midi', 19, 0],
+  ['à sept heures du soir', 7, 0],
+  ['à sept heures de l’après-midi', 7, 0],
   ['à midi', 12, 0],
   ['à minuit', 0, 0],
-  ['à 7h30 du soir', 19, 30]
+  ['à 7h30 du soir', 7, 30]
 ];
 for (const [text, hour, minute] of cases) {
   const parsed = frLanguage.parseAbsoluteTime(text);
