@@ -258,9 +258,7 @@ export function normalizeLegacyResult(text, raw, type) {
      if (Number.isFinite(raw.day)) value.day = raw.day;
 
      if (raw.mode !== undefined) {
-       value.mode = raw.mode === 'preserveDay'
-         ? 'sameDay'
-         : raw.mode;
+       value.mode = raw.mode;
      }
      break;
 
