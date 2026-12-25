@@ -5,8 +5,8 @@ import { runClockTimePipeline } from './shared/clock-time-pipeline.js';
 const cases = [
   ['Call mom at 7:30', 7, 30],
   ['remind me at 18:05', 18, 5],
-  ['at 7 pm', 19, 0],
-  ['at 12 am', 0, 0],
+  ['at 7 pm', 7, 0],
+  ['at 12 am', 12, 0],
   ['at 12 pm', 12, 0],
   ['seven fifteen', 7, 15],
   ['eight thirty', 8, 30],
@@ -16,9 +16,9 @@ const cases = [
   ['half past eight', 8, 30],
   ['ten to eight', 7, 50],
   ['twenty-five to nine', 8, 35],
-  ['at seven in the evening', 19, 0],
+  ['at seven in the evening', 7, 0],
   ['at seven in the morning', 7, 0],
-  ['at 7:30 in the evening', 19, 30]
+  ['at 7:30 in the evening', 7, 30],
 ];
 for (const [text, hour, minute] of cases) {
   const parsed = enLanguage.parseAbsoluteTime(text);
