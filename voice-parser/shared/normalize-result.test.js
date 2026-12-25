@@ -115,3 +115,84 @@ test('неправильний індекс відхиляється', () => {
 
   assert.deepEqual(adapter.parseDayPeriods(source), []);
 });
+
+test('clockTime нормалізує старий формат raw.hour і raw.minute', () => {
+  const adapter = createLanguageAdapter(
+    {
+      parseAbsoluteTime: () => ({
+        match: '08:30',
+        index: 0,
+        hour: 8,
+        minute: 30
+      })
+    },
+    {
+      clock: {
+        absoluteTime: ['parseAbsoluteTime']
+      }
+    }
+  );
+
+  const result = adapter.runClockStage('absoluteTime', '08:30');
+
+  assert.equal(result.value.hour, 8);
+  assert.equal(result.value.minute, 30);
+});
+
+test('clockTime нормалізує вкладений формат raw.value', () => {
+  const adapter = createLanguageAdapter(
+    {
+      parseAbsoluteTime: () => ({
+        match: 'a las 7:30',
+        index: 0,
+        value: {
+          hour: 7,
+          minute: 30
+        }
+      })
+    },
+    {
+      clock: {
+        absoluteTime: ['parseAbsoluteTime']
+      }
+    }
+  );
+
+  const result = adapter.runClockStage(
+    'absoluteTime',
+    'a las 7:30'
+  );
+
+  assert.equal(result.value.hour, 7);
+  assert.equal(result.value.minute, 30);
+});
+
+test('clockTime зберігає period із вкладеного value', () => {
+  const adapter = createLanguageAdapter(
+    {
+      parseAbsoluteTime: () => ({
+        match: '7 вечером',
+        index: 0,
+        value: {
+          hour: 7,
+          minute: 0,
+          period: 'evening'
+        }
+      })
+    },
+    {
+      clock: {
+        absoluteTime: ['parseAbsoluteTime']
+      }
+    }
+  );
+
+  const result = adapter.runClockStage(
+    'absoluteTime',
+    '7 вечером'
+  );
+
+  assert.equal(result.value.hour, 7);
+  assert.equal(result.value.minute, 0);
+  assert.equal(result.value.period, 'evening');
+});
