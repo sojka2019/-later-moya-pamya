@@ -165,3 +165,33 @@ test('вечір: 7:37 перетворюється на 19:37', () => {
     { hour: 19, minute: 37 }
   );
 });
+
+test('конкретний час 16:25 має пріоритет над workday_end', () => {
+  const result = runDayPeriodPipeline({
+    clockTime: { hour: 16, minute: 25 },
+    dayPeriods: [marker('workday_end', 'special')]
+  });
+
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.time, { hour: 16, minute: 25 });
+});
+
+test('конкретний час 14:35 має пріоритет над after_school', () => {
+  const result = runDayPeriodPipeline({
+    clockTime: { hour: 14, minute: 35 },
+    dayPeriods: [marker('after_school', 'special')]
+  });
+
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.time, { hour: 14, minute: 35 });
+});
+
+test('конкретний час 19:37 має пріоритет над workday_end', () => {
+  const result = runDayPeriodPipeline({
+    clockTime: { hour: 19, minute: 37 },
+    dayPeriods: [marker('workday_end', 'special')]
+  });
+
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.time, { hour: 19, minute: 37 });
+});
