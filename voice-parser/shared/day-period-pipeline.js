@@ -106,6 +106,14 @@ function applyMarker(time, marker) {
   const { hour, minute } = time;
   const { category, kind } = marker;
 
+  // Спеціальні маркери не змінюють конкретно вказаний час.
+  if (kind === 'special') {
+    return {
+      status: 'ok',
+      time: { hour, minute }
+    };
+  }
+
   if (kind === 'exact') {
     if (category === 'noon') {
       if (hour !== 12) {
