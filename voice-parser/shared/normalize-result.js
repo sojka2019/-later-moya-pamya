@@ -390,7 +390,7 @@ export function createLanguageAdapter(
      parseWeekday(text) {
       const method = language.parseWeekday;
 
-      if (typeof method !== 'function') return null;
+      if (typeof method !== 'function') return null; 
 
       return normalizeLegacyResult(
         text,
