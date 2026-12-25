@@ -195,3 +195,4 @@ export function getVoiceParser(languageCode) {
 // Єдина точка запуску календарних етапів для подальшої інтеграції з app parser.
 export { runCalendarPipeline } from './shared/calendar-pipeline.js';
 export { runClockTimePipeline } from './shared/clock-time-pipeline.js';
+export { runDayPeriodPipeline } from './shared/day-period-pipeline.js';
