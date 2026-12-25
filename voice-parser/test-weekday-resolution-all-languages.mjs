@@ -59,7 +59,8 @@ passed++;
 
 const firstFriday = resolveWeekdayDate({ weekday: 5, mode: 'ordinal', ordinal: 1 }, {
   baseDate: base,
-  now: new Date(2026, 11, 22, 12, 0, 0, 0)
+  now: new Date(2026, 11, 22, 12, 0, 0, 0),
+  hasTime: true
 });
 assert.equal(firstFriday.getFullYear(), 2027);
 assert.equal(firstFriday.getMonth(), 0);
