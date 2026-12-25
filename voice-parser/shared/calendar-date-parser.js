@@ -637,7 +637,7 @@ if (iso) {
       mappedRange.start,
       mappedRange.end,
       {
-        valid: dateInfo.valid && !correction,
+        valid: dateInfo.valid,
         calendarValid: validDate(dateInfo.year, monthIndex, day),
         invalidExplicitDate: !dateInfo.valid,
         year: dateInfo.year,
