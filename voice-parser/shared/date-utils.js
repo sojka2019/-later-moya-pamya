@@ -326,8 +326,15 @@ export function resolveWeekdayDate(expression, {
 
   result.setHours(hour, minute, second, millisecond);
 
-  if (mode === 'this' && !hasRelativeWeek && result.getTime() <= now.getTime()) {
-    return null;
+  if (mode === 'this' && !hasRelativeWeek) {
+    const requestedTimePassed = hasTime
+      ? result.getTime() <= now.getTime()
+      : startOfLocalDay(result).getTime() <
+        startOfLocalDay(now).getTime();
+
+    if (requestedTimePassed) {
+      return null;
+    }
   }
 
   if (
