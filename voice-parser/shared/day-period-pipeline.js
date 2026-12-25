@@ -27,6 +27,17 @@ const MERIDIEM_CATEGORIES = new Set([
   'pm'
 ]);
 
+const DEFAULT_PERIOD_TIMES = Object.freeze({
+  morning: { hour: 9, minute: 0 },
+  afternoon: { hour: 14, minute: 0 },
+  evening: { hour: 19, minute: 0 },
+  night: { hour: 23, minute: 0 },
+  noon: { hour: 12, minute: 0 },
+  midnight: { hour: 0, minute: 0 },
+  workday_end: { hour: 17, minute: 0 },
+  after_school: { hour: 15, minute: 0 }
+});
+
 function result(status, fields = {}) {
   return Object.freeze({
     type: 'dayPeriod',
@@ -81,8 +92,11 @@ function validateMarker(marker) {
     return EXACT_CATEGORIES.has(marker.category);
   }
 
-  if (marker.kind === 'meridiem') {
-    return MERIDIEM_CATEGORIES.has(marker.category);
+  if (marker.kind === 'meridiem') return MERIDIEM_CATEGORIES.has(marker.category);
+
+  if (marker.kind === 'special') {
+    return marker.category === 'workday_end' ||
+      marker.category === 'after_school';
   }
 
   return false;
@@ -279,9 +293,20 @@ export function runDayPeriodPipeline({
   const marker = dayPeriods[0];
 
   if (!time) {
-    return result('no-clock-time', {
-      applied: false,
-      marker
+    const defaultTime = DEFAULT_PERIOD_TIMES[marker.category];
+
+    if (!defaultTime) {
+      return result('no-clock-time', {
+        applied: false,
+        marker
+      });
+    }
+
+    return result('ok', {
+      time: { ...defaultTime },
+      applied: true,
+      marker,
+      defaulted: true
     });
   }
 
