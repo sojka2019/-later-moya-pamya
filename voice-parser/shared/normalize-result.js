@@ -281,12 +281,28 @@ export function normalizeLegacyResult(text, raw, type) {
       if (Number.isFinite(raw.months)) value.months = raw.months;
       break;
 
-    case 'clockTime':
+    case 'clockTime': {
+      const clockValue =
+        raw.value && typeof raw.value === 'object'
+          ? raw.value
+          : raw;
+
       value = {};
-      if (Number.isFinite(raw.hour)) value.hour = raw.hour;
-      if (Number.isFinite(raw.minute)) value.minute = raw.minute;
-      if (raw.period !== undefined) value.period = raw.period;
+
+      if (Number.isFinite(clockValue.hour)) {
+        value.hour = clockValue.hour;
+      }
+
+      if (Number.isFinite(clockValue.minute)) {
+        value.minute = clockValue.minute;
+      }
+
+      if (clockValue.period !== undefined) {
+        value.period = clockValue.period;
+      }
+
       break;
+    }
 
     case 'weekday':
       value = normalizeWeekdayValue(raw, text);
