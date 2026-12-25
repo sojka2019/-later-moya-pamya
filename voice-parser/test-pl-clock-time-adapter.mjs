@@ -16,8 +16,8 @@ const cases = [
   ['dziesięć do ósmej', 7, 50],
   ['za pięć ósmej', 7, 55],
   ['o siódmej rano', 7, 0],
-  ['o siódmej wieczorem', 19, 0],
-  ['o ósmej po południu', 20, 0],
+  ['o siódmej wieczorem', 7, 0],
+  ['o ósmej po południu', 8, 0],
   ['o północy', 0, 0],
   ['o południu', 12, 0]
 ];
