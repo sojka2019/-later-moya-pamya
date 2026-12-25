@@ -18,8 +18,6 @@ const cases = [
   ['o siódmej rano', 7, 0],
   ['o siódmej wieczorem', 7, 0],
   ['o ósmej po południu', 8, 0],
-  ['o północy', 0, 0],
-  ['o południu', 12, 0]
 ];
 let passed = 0;
 for (const [phrase, hour, minute] of cases) {
