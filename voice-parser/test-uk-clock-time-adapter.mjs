@@ -45,8 +45,8 @@ const finalTime = runDayPeriodPipeline({
 });
 
 assert.equal(finalTime.status, 'ok');
-assert.equal(finalTime.value.hour, 19);
-assert.equal(finalTime.value.minute, 30);
+assert.equal(finalTime.time.hour, 19);
+assert.equal(finalTime.time.minute, 30);
 
 const plain = ukLanguage.parseAbsoluteTime('зустріч о 18:05');
 assert.ok(plain);
