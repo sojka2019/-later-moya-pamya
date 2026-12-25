@@ -105,14 +105,31 @@ test('повтор одного періоду повертає неоднозн
   assert.equal(result.status, 'ambiguous');
 });
 
-test('без конкретного часу період не вигадує годину', () => {
-  const result = runDayPeriodPipeline({
-    clockTime: null,
-    dayPeriods: [marker('morning')]
-  });
+test('період без конкретного часу підставляє стандартну годину', () => {
+  const cases = [
+    { category: 'morning', kind: 'period', hour: 9 },
+    { category: 'afternoon', kind: 'period', hour: 14 },
+    { category: 'evening', kind: 'period', hour: 19 },
+    { category: 'night', kind: 'period', hour: 23 },
+    { category: 'noon', kind: 'exact', hour: 12 },
+    { category: 'midnight', kind: 'exact', hour: 0 },
+    { category: 'workday_end', kind: 'special', hour: 17 },
+    { category: 'after_school', kind: 'special', hour: 15 }
+  ];
 
-  assert.equal(result.status, 'no-clock-time');
-  assert.equal(result.time, undefined);
+  for (const item of cases) {
+    const result = runDayPeriodPipeline({
+      clockTime: null,
+      dayPeriods: [marker(item.category, item.kind)]
+    });
+
+    assert.equal(result.status, 'ok', item.category);
+    assert.deepEqual(
+      result.time,
+      { hour: item.hour, minute: 0 },
+      item.category
+    );
+  }
 });
 
 test('без маркерів повертається початковий час', () => {
