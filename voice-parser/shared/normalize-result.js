@@ -361,7 +361,9 @@ export function createLanguageAdapter(
   const relativeStages = Object.freeze({ ...(stages.relative || {}) });
   const clockStages = Object.freeze({ ...(stages.clock || {}) });
 
-  return Object.freeze({
+return Object.freeze({
+    source: language,
+    languageCode,
     locale: language.locale ?? null,
     
     relativeStageNames: Object.freeze(Object.keys(relativeStages)),
