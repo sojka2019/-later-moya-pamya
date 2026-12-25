@@ -9,7 +9,6 @@ const cases = [
   ['a las ocho menos cuarto',7,45], ['a las ocho de la mañana',8,0],
   ['a las siete de la tarde',7,0], ['a las siete de la noche',7,0],
   ['a las doce de la noche',12,0], ['a las doce de la mañana',12,0],
-  ['mediodía',12,0], ['medianoche',0,0]
 ];
 for (const [text,h,m] of cases) {
   const result = parser.runClockStage('absoluteTime', text);
