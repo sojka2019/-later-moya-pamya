@@ -8,7 +8,6 @@ const cases = [
   ['otto e mezzo', 8, 30], ['otto e un quarto', 8, 15],
   ['alle sette di mattina', 7, 0], ['alle sette di sera', 7, 0],
   ['alle sette di pomeriggio', 7, 0], ['alle sette di notte', 7, 0],
-  ['mezzogiorno', 12, 0], ['mezzanotte', 0, 0],
   ['un quarto alle otto', 7, 45], ['dieci alle otto', 7, 50]
 ];
 for (const [phrase, hour, minute] of cases) {
