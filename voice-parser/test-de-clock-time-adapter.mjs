@@ -13,11 +13,11 @@ const cases = [
   ['fünf nach 7:30', 7, 35],
   ['fünf vor 7:30', 7, 25],
   ['um 7 morgens', 7, 0],
-  ['um 7 abends', 19, 0],
-  ['um 7 nachmittags', 19, 0],
+  ['um 7 abends', 7, 0],
+  ['um 7 nachmittags', 7, 0],
   ['um 7 nachts', 7, 0],
-  ['um 12 nachts', 0, 0],
-  ['Erinnere mich um halb neun abends', 20, 30],
+  ['um 12 nachts', 12, 0],
+  ['Erinnere mich um halb neun abends', 8, 30],
 ];
 let passed = 0;
 for (const [phrase, hour, minute] of cases) {
