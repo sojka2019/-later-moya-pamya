@@ -400,6 +400,36 @@ export function createLanguageAdapter(
       );
     },
 
+    applyDayPeriod(hour, period) {
+      if (
+        !Number.isInteger(hour) ||
+        hour < 0 ||
+        hour > 23 ||
+        typeof period !== 'string' ||
+        !period
+      ) {
+        return null;
+      }
+
+      const method = language.applyDayPeriod;
+
+      if (typeof method !== 'function') {
+        return null;
+      }
+
+      const result = method.call(language, hour, period);
+
+      if (
+        !Number.isInteger(result) ||
+        result < 0 ||
+        result > 23
+      ) {
+        return null;
+      }
+
+      return result;
+    },
+
     parseDayPeriods(text) {
       if (typeof text !== 'string') return [];
 
