@@ -1093,6 +1093,28 @@ parseFractionalHours(text) {
         best = { match: result.match, index, end: index + result.match.length, hour, minute, method };
       }
     }
+
+    // Окрема година з маркером періоду доби: «в 7 утра».
+    // Повертаємо тільки базовий час, маркер обробляє parseDayPeriods().
+    if (!best) {
+      const hourWithPeriod = /(?<![\p{L}\p{N}])(?:в|во|к|около)\s*(\d{1,2})(?=\s+(?:утра|утром|дня|днем|днём|после\s+обеда|вечера|вечером|ночи|ночью))(?![\p{L}\p{N}])/iu.exec(text);
+
+      if (hourWithPeriod) {
+        const hour = Number(hourWithPeriod[1]);
+
+        if (hour >= 1 && hour <= 23) {
+          best = {
+            match: hourWithPeriod[0],
+            index: hourWithPeriod.index,
+            end: hourWithPeriod.index + hourWithPeriod[0].length,
+            hour,
+            minute: 0,
+            method: 'hourWithDayPeriod'
+          };
+        }
+      }
+    }
+    
     // Цифровий час із/без прийменника; не приймаємо нульову годину поза окремим правилом вище.
     if (!best) {
       const digital = /(?<![\p{L}\p{N}])(?:(?:о|об|в|во|у)\s*)?(\d{1,2})(?:\s*[:.]\s*([0-5]\d))?(?![\p{L}\p{N}])/iu.exec(text);
