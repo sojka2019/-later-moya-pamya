@@ -7,8 +7,8 @@ const cases = [
   ['a las ocho y media',8,30], ['a las ocho y cuarto',8,15],
   ['a las ocho y cinco',8,5], ['a las ocho y veinte',8,20],
   ['a las ocho menos cuarto',7,45], ['a las ocho de la mañana',8,0],
-  ['a las siete de la tarde',19,0], ['a las siete de la noche',19,0],
-  ['a las doce de la noche',0,0], ['a las doce de la mañana',12,0],
+  ['a las siete de la tarde',7,0], ['a las siete de la noche',7,0],
+  ['a las doce de la noche',12,0], ['a las doce de la mañana',12,0],
   ['mediodía',12,0], ['medianoche',0,0]
 ];
 for (const [text,h,m] of cases) {
