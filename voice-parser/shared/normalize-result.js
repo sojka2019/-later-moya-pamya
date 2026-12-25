@@ -362,8 +362,7 @@ export function createLanguageAdapter(
   const clockStages = Object.freeze({ ...(stages.clock || {}) });
 
   return Object.freeze({
-    source: language, 
-    languageCode,
+    locale: language.locale ?? null,
     
     relativeStageNames: Object.freeze(Object.keys(relativeStages)),
     clockStageNames: Object.freeze(Object.keys(clockStages)),
@@ -398,6 +397,29 @@ export function createLanguageAdapter(
         method.call(language, text),
         'weekday'
       );
+    },
+
+    parseAbsoluteTime(text) {
+      if (typeof text !== 'string') return null;
+
+      const method = language.parseAbsoluteTime;
+
+      if (typeof method !== 'function') return null;
+
+      const raw = method.call(language, text);
+
+      const normalized = normalizeLegacyResult(
+        text,
+        raw,
+        'clockTime'
+      );
+
+      if (!normalized) return null;
+
+      return {
+        ...normalized,
+        method: normalized.raw?.method ?? null
+      };
     },
 
     applyDayPeriod(hour, period) {
