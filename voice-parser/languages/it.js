@@ -325,7 +325,7 @@ export const itLanguage = Object.freeze({
     const add = (m, hour, minute, method) => {
       if (!m || !Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) return;
       let index = m.index, match = m[0];
-      const prefix = text.slice(0, index).match(/(?:alle|all[’']|a|verso)\s*$/iu);
+      const prefix = text.slice(0, index).match(/\b(?:alle|all[’']|a|verso)\s*$/iu);
       if (prefix) { index -= prefix[0].length; match = prefix[0] + match; }
       candidates.push({ match, index, hour, minute, method });
     };
