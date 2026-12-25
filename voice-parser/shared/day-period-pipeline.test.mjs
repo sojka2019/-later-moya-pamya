@@ -141,3 +141,27 @@ test('без маркерів повертається початковий ча
   assert.deepEqual(result.time, { hour: 18, minute: 30 });
   assert.equal(result.applied, false);
 });
+
+test('конкретний час 19:37 без періоду зберігається', () => {
+  const result = runDayPeriodPipeline({
+    clockTime: { hour: 19, minute: 37 },
+    dayPeriods: []
+  });
+
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.time, { hour: 19, minute: 37 });
+});
+
+test('ранок: 7:18 залишається 07:18', () => {
+  assert.deepEqual(
+    run(7, 'morning', 'period', 18).time,
+    { hour: 7, minute: 18 }
+  );
+});
+
+test('вечір: 7:37 перетворюється на 19:37', () => {
+  assert.deepEqual(
+    run(7, 'evening', 'period', 37).time,
+    { hour: 19, minute: 37 }
+  );
+});
