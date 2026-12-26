@@ -12,6 +12,7 @@
 
 const PERIOD_CATEGORIES = new Set([
   'morning',
+  'before_noon',
   'afternoon',
   'evening',
   'night'
@@ -29,6 +30,7 @@ const MERIDIEM_CATEGORIES = new Set([
 
 const DEFAULT_PERIOD_TIMES = Object.freeze({
   morning: { hour: 9, minute: 0 },
+  before_noon: { hour: 11, minute: 0 },
   afternoon: { hour: 14, minute: 0 },
   evening: { hour: 19, minute: 0 },
   night: { hour: 23, minute: 0 },
@@ -169,6 +171,20 @@ function applyMarker(time, marker) {
   }
 
   if (kind === 'period') {
+    if (category === 'before_noon') {
+      if (hour >= 12) {
+        return {
+          status: 'conflict',
+          reason: 'before_noon_hour_conflict'
+        };
+      }
+
+      return {
+        status: 'ok',
+        time: { hour, minute }
+      };
+    }
+
     if (category === 'morning') {
       if (hour > 12) {
         return { status: 'conflict', reason: 'morning_hour_conflict' };
