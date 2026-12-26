@@ -29,7 +29,7 @@ export function runClockTimePipeline(text, language) {
     match: result.match,
     index,
     end,
-    value: Object.freeze({ hour, minute, period: result.value.period ?? null }),
+    value: Object.freeze({ hour, minute }),
     language: language.locale ?? null,
     method: result.method ?? null
   });
