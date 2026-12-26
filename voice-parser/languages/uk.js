@@ -801,15 +801,8 @@ parseQuarterTo(text) {
     );
 
     if (!match) {
-      console.log("UK parseMinutesPastHour: збіг не знайдено", {
-        text,
-        minutePattern,
-        hourPattern
-      });
       return null;
     }
-
-    console.log("UK parseMinutesPastHour: знайдено", match);
 
     const minuteText = match[1].toLowerCase().replace(/’/g, "'");
     const minute = minuteWords[minuteText] ?? Number(minuteText);
