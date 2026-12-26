@@ -2059,7 +2059,9 @@ parseQuarterTo(text) {
       } else if (token === 'опівночі') {
         category = 'midnight';
         kind = 'exact';
-      } else if (/ранк|вранці|зранку|уранці|до\s+обіду/u.test(token)) {
+      } else if (/до\s+обіду/u.test(token)) {
+        category = 'before_noon';
+      } else if (/ранк|вранці|зранку|уранці/u.test(token)) {
         category = 'morning';
       } else if (/після\s+обіду|після\s+обіда|пополудні|вдень|дня|днем/u.test(token)) {
         category = 'afternoon';
