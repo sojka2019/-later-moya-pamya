@@ -164,6 +164,7 @@ function normalizeDayPeriodCandidate(text, candidate) {
   const allowedCategoriesByKind = {
     period: [
       'morning',
+      'before_noon',
       'afternoon',
       'evening',
       'night'
