@@ -29,6 +29,28 @@ test('ранок: 12 ранку перетворюється на 00:00', () => 
   assert.deepEqual(run(12, 'morning').time, { hour: 0, minute: 0 });
 });
 
+test('до полудня: 9:30 залишається 09:30', () => {
+  assert.deepEqual(
+    run(9, 'before_noon', 'period', 30).time,
+    { hour: 9, minute: 30 }
+  );
+});
+
+test('до полудня: 11:45 залишається 11:45', () => {
+  assert.deepEqual(
+    run(11, 'before_noon', 'period', 45).time,
+    { hour: 11, minute: 45 }
+  );
+});
+
+test('до полудня: 12:00 повертає конфлікт', () => {
+  assert.equal(run(12, 'before_noon').status, 'conflict');
+});
+
+test('до полудня: 18:00 повертає конфлікт', () => {
+  assert.equal(run(18, 'before_noon').status, 'conflict');
+});
+
 test('день: 2 дня перетворюється на 14:00', () => {
   assert.deepEqual(run(2, 'afternoon').time, { hour: 14, minute: 0 });
 });
@@ -108,6 +130,7 @@ test('повтор одного періоду повертає неоднозн
 test('період без конкретного часу підставляє стандартну годину', () => {
   const cases = [
     { category: 'morning', kind: 'period', hour: 9 },
+    { category: 'before_noon', kind: 'period', hour: 11 },
     { category: 'afternoon', kind: 'period', hour: 14 },
     { category: 'evening', kind: 'period', hour: 19 },
     { category: 'night', kind: 'period', hour: 23 },
