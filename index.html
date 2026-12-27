@@ -1960,15 +1960,15 @@ function persist(){localStorage.setItem(KEY,JSON.stringify(notes));render()}
 function categoryFor(text) {
   const t = text.toLowerCase();
 
-  if (/таблет|ліки|лікарств|медикамент|випити|прийняти ліки|упражнен|гимнастик|зарядк|таблетк|лекарств|медикамент|выпить лекарств|принять лекарств|физическ/.test(t)) return 'Здоров’я';
-  if (/зустріч|лікар|прийом|консультац|візит|встреч|врач|доктор|приём|прием|собрани/.test(t)) return 'Зустрічі';
-  if (/нотатк|занотува|особистий запис|заметк|личн(?:ая|ую)? запись/.test(t)) return 'Нотатки';
-  if (/їж|їст|поїст|поїм|снідан|обід|пообід|вечеря|перекус|хліб|хлеб|молок|яйц|сир|сыр|кафе|ресторан|куш|поесть|завтрак|обед|ужин|еда|будем\s+есть/.test(t)) return 'Їжа та кафе';
-  if (/куп|магазин|ціна|кросів|навуш|подар|замов|придбат|покуп|цен|кроссов|науш|заказ|приобрест/.test(t)) return 'Покупки';
-  if (/фільм|серіал|книг|пісн|музик|порад|фильм|сериал|книг|песн|музык|совет|рекомендац/.test(t)) return 'Рекомендації';
-  if (/відвід|поїхат|місц|адрес|посет|поехать|мест/.test(t)) return 'Місця';
-  if (/ідея|придум|проєкт|бізнес|створ|проект|бизнес|создат/.test(t)) return 'Ідеї';
-  if (/треба|зробити|купити|нагад|зателефон|написати|надо|нужно|сделать|напомн|позвон|написать/.test(t)) return 'Справи';
+  if (/таблет|ліки|лікарств|медикамент|випити|прийняти ліки|упражнен|гимнастик|зарядк|таблетк|лекарств|медикамент|выпить лекарств|принять лекарств|физическ|medicine|medication|tablet|pill|medikament|médicament|medicament|farmaco|lekarstw|medicamento|ejercicio|exercise/.test(t)) return 'Здоров’я';
+  if (/зустріч|лікар|прийом|консультац|візит|встреч|врач|доктор|приём|прием|собрани|doctor|dentist|arzt|ärztin|zahnarzt|médecin|medecin|dottore|medico|médico|médica|lekarz|dentyst|appointment|rendez-vous|appuntament|\bcita\b|\btermin\b/.test(t)) return 'Зустрічі';
+  if (/нотатк|занотува|особистий запис|заметк|личн(?:ая|ую)? запись|\bnote\b|notiz|notatka/.test(t)) return 'Нотатки';
+  if (/їж|їст|поїст|поїм|снідан|обід|пообід|вечеря|перекус|хліб|хлеб|молок|яйц|сир|сыр|кафе|ресторан|куш|поесть|завтрак|обед|ужин|еда|будем\s+есть|breakfast|lunch|dinner|\bcafe\b|café|restaurant|frühstück|mittagessen|abendessen|déjeuner|dîner|\bcena\b|colazione|pranzo|śniadanie|obiad|kolacj|desayuno|almuerzo/.test(t)) return 'Їжа та кафе';
+  if (/куп|магазин|ціна|кросів|навуш|подар|замов|придбат|покуп|цен|кроссов|науш|заказ|приобрест|\bbuy\b|kaufen|einkauf|acheter|comprare|kupić|kupic|comprar|grocery|supermarket/.test(t)) return 'Покупки';
+  if (/фільм|серіал|книг|пісн|музик|порад|фильм|сериал|книг|песн|музык|совет|рекомендац|\bmovie\b|film|book\b|serie|musica|muzyka|película|pelicula/.test(t)) return 'Рекомендації';
+  if (/відвід|поїхат|місц|адрес|посет|поехать|мест|address|adresse|indirizzo|\badres\b|dirección|direccion/.test(t)) return 'Місця';
+  if (/ідея|придум|проєкт|бізнес|створ|проект|бизнес|создат|\bidea\b|idée|\bidee\b|pomysł|pomysl|proyecto|\bprojekt\b/.test(t)) return 'Ідеї';
+  if (/треба|зробити|купити|нагад|зателефон|написати|надо|нужно|сделать|напомн|позвон|написать|\bcall\b|\bphone\b|anrufen|anzurufen|appeler|chiamare|zadzwoni|llamar|\bemail\b|write to/.test(t)) return 'Справи';
 
   return 'Інше';
 }
@@ -2115,22 +2115,25 @@ if (completedButton) {
 }
 
   if(!shown.length){
+  const emptyTexts = {
+    uk: ['Нічого не знайдено.\nСпробуй інший запит.', 'Завершених записів поки немає.', 'Незавершених нагадувань поки немає.', 'Немає майбутніх нагадувань.\nВідкрий усі записи або додай нове нагадування.'],
+    ru: ['Ничего не найдено.\nПопробуй другой запрос.', 'Завершённых записей пока нет.', 'Незавершённых напоминаний пока нет.', 'Нет предстоящих напоминаний.\nОткрой все записи или добавь новое напоминание.'],
+    de: ['Nichts gefunden.\nVersuche eine andere Suche.', 'Noch keine erledigten Einträge.', 'Keine offenen Erinnerungen.', 'Keine kommenden Erinnerungen.\nÖffne alle Einträge oder füge eine neue Erinnerung hinzu.'],
+    fr: ['Rien trouvé.\nEssaie une autre recherche.', 'Aucun élément terminé pour le moment.', 'Aucun rappel en cours.', 'Aucun rappel à venir.\nOuvre tous les éléments ou ajoute un nouveau rappel.'],
+    it: ['Nessun risultato.\nProva un’altra ricerca.', 'Nessun elemento completato.', 'Nessun promemoria aperto.', 'Nessun promemoria imminente.\nApri tutti gli elementi o aggiungi un nuovo promemoria.'],
+    en: ['Nothing found.\nTry a different search.', 'No completed items yet.', 'No open reminders yet.', 'No upcoming reminders.\nOpen all items or add a new reminder.'],
+    pl: ['Nic nie znaleziono.\nSpróbuj innego zapytania.', 'Nie ma jeszcze ukończonych wpisów.', 'Nie ma otwartych przypomnień.', 'Brak nadchodzących przypomnień.\nOtwórz wszystkie wpisy albo dodaj nowe przypomnienie.'],
+    es: ['No se encontró nada.\nPrueba otra búsqueda.', 'Todavía no hay elementos completados.', 'No hay recordatorios abiertos.', 'No hay recordatorios próximos.\nAbre todos los elementos o añade un recordatorio nuevo.']
+  };
+  const empty = emptyTexts[appLanguage] || emptyTexts.uk;
   grid.innerHTML = '<div class="empty">' + (
     q || activeFilter !== 'Усе'
-      ? (appLanguage === 'ru'
-          ? 'Ничего не найдено.\nПопробуй другой запрос.'
-          : 'Нічого не знайдено.\nСпробуй інший запит.')
+      ? empty[0]
       : showCompletedNotes
-        ? (appLanguage === 'ru'
-            ? 'Завершённых записей пока нет.'
-            : 'Завершених записів поки немає.')
+        ? empty[1]
         : showAllNotes
-          ? (appLanguage === 'ru'
-              ? 'Незавершённых напоминаний пока нет.'
-              : 'Незавершених нагадувань поки немає.')
-          : (appLanguage === 'ru'
-              ? 'Нет предстоящих напоминаний.\nОткрой все записи или добавь новое напоминание.'
-              : 'Немає майбутніх нагадувань.\nВідкрий усі записи або додай нове нагадування.')
+          ? empty[2]
+          : empty[3]
   ) + '</div>';
   return;
 }
@@ -6148,6 +6151,32 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     minute = 45;
   }
 
+  // Якщо основний розбір не знайшов час, беремо його з мовного модуля.
+  if (!timeMatch) {
+    const languageModule = window.voiceLanguages?.[activeLanguage];
+    const parsed = typeof languageModule?.parseAbsoluteTime === 'function'
+      ? languageModule.parseAbsoluteTime(text)
+      : null;
+    const parsedHour = parsed?.value?.hour ?? parsed?.hour;
+    const parsedMinute = parsed?.value?.minute ?? parsed?.minute;
+
+    if (
+      parsed &&
+      typeof parsed.match === 'string' &&
+      parsed.match &&
+      Number.isInteger(parsedHour) &&
+      Number.isInteger(parsedMinute)
+    ) {
+      hour = parsedHour;
+      minute = parsedMinute;
+      timeMatch = [parsed.match];
+      timeMatch.index = Number.isInteger(parsed.index)
+        ? parsed.index
+        : text.indexOf(parsed.match);
+      timeMatch.input = text;
+    }
+  }
+
   // Створюємо єдиний результат розпізнавання часу
   const timeResult = normalizeTimeResult(
     timeMatch,
@@ -6983,60 +7012,62 @@ if ("Notification" in window && "serviceWorker" in navigator) {
     ) return;
 
     const now = Date.now();
-
-    const dayKey = value => {
-      const d = new Date(value);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const language = localStorage.getItem("app-language") || "uk";
+    const copy = {
+      uk: { title: "Нагадування 🔔", oneDay: "Завтра", oneHour: "За годину", atTime: "Зараз" },
+      ru: { title: "Напоминание 🔔", oneDay: "Завтра", oneHour: "Через час", atTime: "Сейчас" },
+      de: { title: "Erinnerung 🔔", oneDay: "Morgen", oneHour: "In einer Stunde", atTime: "Jetzt" },
+      fr: { title: "Rappel 🔔", oneDay: "Demain", oneHour: "Dans une heure", atTime: "Maintenant" },
+      it: { title: "Promemoria 🔔", oneDay: "Domani", oneHour: "Tra un’ora", atTime: "Adesso" },
+      en: { title: "Reminder 🔔", oneDay: "Tomorrow", oneHour: "In one hour", atTime: "Now" },
+      pl: { title: "Przypomnienie 🔔", oneDay: "Jutro", oneHour: "Za godzinę", atTime: "Teraz" },
+      es: { title: "Recordatorio 🔔", oneDay: "Mañana", oneHour: "Dentro de una hora", atTime: "Ahora" }
     };
+    const phrases = copy[language] || copy.uk;
+    const hourMs = 60 * 60 * 1000;
 
     notes.forEach(note => {
       if (!note.date || note.done) return;
 
       const eventTime = new Date(note.date).getTime();
-      if (!Number.isFinite(eventTime) || eventTime <= now) return;
+      if (!Number.isFinite(eventTime)) return;
 
-      const eventDay = dayKey(eventTime);
-      const createdDay = note.created ? dayKey(note.created) : dayKey(now);
-      const createdForToday = createdDay === eventDay;
-
-      const schedules = createdForToday
-        ? [
-            {
-              key: "twoHours",
-              time: eventTime - 2 * 60 * 60 * 1000,
-              message: `Через дві години: ${note.text}`
-            }
-          ]
-        : [
-            {
-              key: "oneDay",
-              time: eventTime - 24 * 60 * 60 * 1000,
-              message: `Завтра: ${note.text}`
-            },
-            {
-              key: "oneHour",
-              time: eventTime - 60 * 60 * 1000,
-              message: `Через годину: ${note.text}`
-            }
-          ];
+      const created = note.created ? new Date(note.created).getTime() : now;
+      const schedules = [
+        {
+          key: "oneDay",
+          time: eventTime - 24 * hourMs,
+          until: eventTime - hourMs,
+          label: phrases.oneDay
+        },
+        {
+          key: "oneHour",
+          time: eventTime - hourMs,
+          until: eventTime,
+          label: phrases.oneHour
+        },
+        {
+          key: "atTime",
+          time: eventTime,
+          until: eventTime + 2 * hourMs,
+          label: phrases.atTime
+        }
+      ];
 
       schedules.forEach(item => {
         const marker = `notified_${item.key}_${note.date}`;
+        if (note[marker]) return;
+        if (Number.isFinite(created) && item.time + 60 * 1000 < created) return;
+        if (now < item.time || now >= item.until) return;
 
-        if (
-          now >= item.time &&
-          now < item.time + 5 * 60 * 1000 &&
-          !note[marker]
-        ) {
-          reminderRegistration.showNotification("Нагадування 🔔", {
-            body: item.message,
-            icon: "./icon-192.png",
-            badge: "./icon-192.png"
-          }).then(() => {
-            note[marker] = true;
-            persist();
-          }).catch(error => console.log("Помилка сповіщення:", error));
-        }
+        reminderRegistration.showNotification(phrases.title, {
+          body: item.label + ": " + note.text,
+          icon: "./icon-192.png",
+          badge: "./icon-192.png"
+        }).then(() => {
+          note[marker] = true;
+          persist();
+        }).catch(error => console.log("Помилка сповіщення:", error));
       });
     });
   }
@@ -7153,12 +7184,27 @@ document.addEventListener('visibilitychange', () => {
    <script type="module">
      import { ukLanguage } from './voice-parser/languages/uk.js';
      import { ruLanguage } from './voice-parser/languages/ru.js';
+     import { deLanguage } from './voice-parser/languages/de.js';
+     import { enLanguage } from './voice-parser/languages/en.js';
+     import { frLanguage } from './voice-parser/languages/fr.js';
+     import { itLanguage } from './voice-parser/languages/it.js';
+     import { plLanguage } from './voice-parser/languages/pl.js';
+     import { esLanguage } from './voice-parser/languages/es.js';
 
      window.ukLanguage = ukLanguage;
      window.ruLanguage = ruLanguage;
+     window.voiceLanguages = {
+       uk: ukLanguage,
+       ru: ruLanguage,
+       de: deLanguage,
+       en: enLanguage,
+       fr: frLanguage,
+       it: itLanguage,
+       pl: plLanguage,
+       es: esLanguage
+     };
 
-     console.log('Український модуль завантажено:', window.ukLanguage.locale);
-     console.log('Російський модуль завантажено:', window.ruLanguage.locale);
+     console.log('Мовні модулі завантажено:', Object.keys(window.voiceLanguages).join(', '));
    </script>
 
 </body>
