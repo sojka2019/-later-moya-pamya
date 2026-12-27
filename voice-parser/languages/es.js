@@ -301,8 +301,21 @@ export const esLanguage = Object.freeze({
     };
     const getHour = token => /^\d+$/u.test(token) ? Number(token) : this.clockHours[token.toLocaleLowerCase('es-ES')];
     const hourWords = Object.keys(this.clockHours).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
-    const minuteValues = { cero:0, cinco:5, diez:10, quince:15, veinte:20, veinticinco:25, treinta:30, 'treinta y cinco':35, cuarenta:40, 'cuarenta y cinco':45, cincuenta:50, 'cincuenta y cinco':55 };
-    const minuteWords = Object.keys(minuteValues).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+    const minuteValues = {
+      cero: 0, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9,
+      diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciséis: 16, dieciseis: 16,
+      diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiún: 21, veintiun: 21,
+      veintidós: 22, veintidos: 22, veintitrés: 23, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+      veintiséis: 26, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
+      treinta: 30, cuarenta: 40, cincuenta: 50
+    };
+    const spanishUnits = { 1: ['uno', 'una', 'un'], 2: ['dos'], 3: ['tres'], 4: ['cuatro'], 5: ['cinco'], 6: ['seis'], 7: ['siete'], 8: ['ocho'], 9: ['nueve'] };
+    for (const [tens, tensWord] of [[30, 'treinta'], [40, 'cuarenta'], [50, 'cincuenta']]) {
+      for (const [unit, forms] of Object.entries(spanishUnits)) {
+        for (const form of forms) minuteValues[`${tensWord} y ${form}`] = tens + Number(unit);
+      }
+    }
+    const minuteWords = Object.keys(minuteValues).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + '|\\d{1,2}';
 
     const digital = /(?<![\p{L}\p{N}])(?:(?:a\s+las|a\s+la)\s*)?(\d{1,2})\s*(?::|\.|h)\s*(\d{1,2})(?![\p{L}\p{N}]|:\d)/iu.exec(text);
     if (digital) {
@@ -321,11 +334,23 @@ export const esLanguage = Object.freeze({
         const quarter = /^\s+y\s+cuarto(?![\p{L}\p{N}])/iu.exec(tail);
         const minutes = new RegExp(String.raw`^\s+y\s+(?<minute>${minuteWords})(?![\p{L}\p{N}])`, 'iu').exec(tail);
         const minusQuarter = /^\s+menos\s+cuarto(?![\p{L}\p{N}])/iu.exec(tail);
+        const minusMinutes = new RegExp(String.raw`^\s+menos\s+(?<minute>cuarto|${minuteWords})(?![\p{L}\p{N}])`, 'iu').exec(tail);
         if (half) { minute = 30; match += half[0]; method = 'spanishHalfPast'; }
         else if (quarter) { minute = 15; match += quarter[0]; method = 'spanishQuarterPast'; }
-        else if (minutes) { minute = minuteValues[minutes.groups.minute.toLocaleLowerCase('es-ES')]; match += minutes[0]; method = 'spanishMinutesPast'; }
-        else if (minusQuarter) { minute = 45; match += minusQuarter[0]; method = 'spanishQuarterTo'; }
-        const adjustedHour = minusQuarter ? (h + 23) % 24 : h;
+        else if (minutes) {
+          const token = minutes.groups.minute.toLocaleLowerCase('es-ES');
+          minute = /^\d+$/u.test(token) ? Number(token) : minuteValues[token];
+          match += minutes[0];
+          method = 'spanishMinutesPast';
+        }
+        else if (minusQuarter || minusMinutes) {
+          const token = (minusMinutes?.groups.minute || 'cuarto').toLocaleLowerCase('es-ES');
+          const amount = token === 'cuarto' ? 15 : (/^\d+$/u.test(token) ? Number(token) : minuteValues[token]);
+          minute = 60 - amount;
+          match += (minusMinutes || minusQuarter)[0];
+          method = 'spanishMinutesTo';
+        }
+        const adjustedHour = (minusQuarter || minusMinutes) ? (h + 23) % 24 : h;
         add({0:match,index:spoken.index}, adjustedHour, minute, method);
       }
     }

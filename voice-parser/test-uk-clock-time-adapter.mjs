@@ -48,6 +48,22 @@ assert.equal(finalTime.status, 'ok');
 assert.equal(finalTime.time.hour, 19);
 assert.equal(finalTime.time.minute, 30);
 
+const colloquial = [
+  ['чверть за 7', 6, 45],
+  ['четверть за 12', 11, 45],
+  ['о чверть за 7', 6, 45],
+  ['без чверті сім', 6, 45],
+  ['без чверті 7', 6, 45],
+  ['без десяти сім', 6, 50],
+  ['п’ять по шостій', 6, 5]
+];
+for (const [phrase, expectedHour, expectedMinute] of colloquial) {
+  const result = ukLanguage.parseAbsoluteTime(phrase);
+  assert.ok(result, phrase);
+  assert.equal(result.value.hour, expectedHour, phrase);
+  assert.equal(result.value.minute, expectedMinute, phrase);
+}
+
 const plain = ukLanguage.parseAbsoluteTime('зустріч о 18:05');
 assert.ok(plain);
 assert.equal(plain.value.hour, 18);

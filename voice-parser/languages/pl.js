@@ -359,7 +359,23 @@ export const plLanguage = Object.freeze({
     };
     const getHour = token => /^\d+$/u.test(token) ? Number(token) : this.clockHours[token.toLocaleLowerCase('pl-PL')];
     const hourWords = Object.keys(this.clockHours).sort((a,b) => b.length-a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-    const minuteValues = { zero: 0, pięć: 5, dziesięć: 10, piętnaście: 15, dwadzieścia: 20, 'dwadzieścia pięć': 25, trzydzieści: 30, 'trzydzieści pięć': 35, czterdzieści: 40, 'czterdzieści pięć': 45, pięćdziesiąt: 50, 'pięćdziesiąt pięć': 55 };
+    const minuteValues = {
+      zero: 0, jeden: 1, jedna: 1, dwa: 2, dwie: 2, trzy: 3, cztery: 4, pięć: 5, piec: 5, sześć: 6, szesc: 6,
+      siedem: 7, osiem: 8, dziewięć: 9, dziewiec: 9, dziesięć: 10, dziesiec: 10, jedenaście: 11, jedenascie: 11,
+      dwanaście: 12, dwanascie: 12, trzynaście: 13, trzynascie: 13, czternaście: 14, czternascie: 14,
+      piętnaście: 15, pietnascie: 15, szesnaście: 16, szesnascie: 16, siedemnaście: 17, siedemnascie: 17,
+      osiemnaście: 18, osiemnascie: 18, dziewiętnaście: 19, dziewietnascie: 19,
+      dwadzieścia: 20, dwadziescia: 20, trzydzieści: 30, trzydziesci: 30, czterdzieści: 40, czterdziesci: 40,
+      pięćdziesiąt: 50, piecdziesiat: 50
+    };
+    const polishUnits = { 1: ['jeden', 'jedna'], 2: ['dwa', 'dwie'], 3: ['trzy'], 4: ['cztery'], 5: ['pięć', 'piec'], 6: ['sześć', 'szesc'], 7: ['siedem'], 8: ['osiem'], 9: ['dziewięć', 'dziewiec'] };
+    for (const [tens, tensWords] of [[20, ['dwadzieścia', 'dwadziescia']], [30, ['trzydzieści', 'trzydziesci']], [40, ['czterdzieści', 'czterdziesci']], [50, ['pięćdziesiąt', 'piecdziesiat']]]) {
+      for (const tensWord of tensWords) {
+        for (const [unit, forms] of Object.entries(polishUnits)) {
+          for (const form of forms) minuteValues[`${tensWord} ${form}`] = tens + Number(unit);
+        }
+      }
+    }
     const minuteWords = Object.keys(minuteValues).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 
     const digital = /(?<![\p{L}\p{N}])(?:o\s*)?(\d{1,2})\s*(?::|\.|h)\s*(\d{1,2})(?![\p{L}\p{N}]|:\d)/iu.exec(text);
@@ -376,12 +392,12 @@ export const plLanguage = Object.freeze({
       if (Number.isInteger(hour) && Number.isInteger(minute)) add(spoken, hour, minute, 'polishSpokenHour');
     }
 
-    const colloquial = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?<half>wpół\s+do)|(?<quarter>kwadrans\s+(?:po|do))|(?<amount>${minuteWords})\s+(?<direction>po|do)|za\s+(?<before>${minuteWords}))\s+(?<hour>${hourWords})(?![\p{L}\p{N}])`, 'iu').exec(text);
+    const colloquial = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?<half>wpół\s+do)|(?<quarter>kwadrans\s+(?:po|do))|(?<amount>${minuteWords})\s+(?<direction>po|do)|za\s+(?:(?<beforeQuarter>kwadrans)|(?<before>${minuteWords})))\s+(?<hour>${hourWords})(?![\p{L}\p{N}])`, 'iu').exec(text);
     if (colloquial) {
       const h = getHour(colloquial.groups.hour);
       const token = (colloquial.groups.amount || colloquial.groups.before || '').toLocaleLowerCase('pl-PL');
-      const amount = colloquial.groups.half ? 30 : colloquial.groups.quarter ? 15 : minuteValues[token];
-      const direction = colloquial.groups.half || /\bdo$/u.test(colloquial.groups.quarter || '') || colloquial.groups.direction === 'do' || colloquial.groups.before ? 'to' : 'past';
+      const amount = colloquial.groups.half ? 30 : (colloquial.groups.quarter || colloquial.groups.beforeQuarter) ? 15 : minuteValues[token];
+      const direction = colloquial.groups.half || /\bdo$/u.test(colloquial.groups.quarter || '') || colloquial.groups.direction === 'do' || colloquial.groups.before || colloquial.groups.beforeQuarter ? 'to' : 'past';
       if (Number.isInteger(h) && Number.isInteger(amount)) {
         const resultHour = direction === 'to' ? (h + 23) % 24 : h;
         const resultMinute = direction === 'to' ? 60 - amount : amount;

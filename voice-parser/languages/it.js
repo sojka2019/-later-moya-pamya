@@ -331,8 +331,22 @@ export const itLanguage = Object.freeze({
     };
     const getNumber = token => /^\d+$/u.test(token) ? Number(token) : this.clockHours[token.toLocaleLowerCase('it-IT')];
     const hourWords = Object.keys(this.clockHours).sort((a,b) => b.length-a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-    const minuteWords = 'cinquantacinque|quarantacinque|trentacinque|venticinque|cinquanta|quaranta|trenta|venti|quindici|dieci|cinque|zero|\d{1,2}';
-    const minuteValues = { zero: 0, cinque: 5, dieci: 10, quindici: 15, venti: 20, venticinque: 25, trenta: 30, trentacinque: 35, quaranta: 40, quarantacinque: 45, cinquanta: 50, cinquantacinque: 55 };
+    const minuteValues = {
+      zero: 0, uno: 1, un: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9,
+      dieci: 10, undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16,
+      diciassette: 17, diciotto: 18, diciannove: 19, venti: 20, trenta: 30, quaranta: 40, cinquanta: 50
+    };
+    const italianUnits = { 1: 'uno', 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei', 7: 'sette', 8: 'otto', 9: 'nove' };
+    for (const [tens, tensWord] of [[20, 'venti'], [30, 'trenta'], [40, 'quaranta'], [50, 'cinquanta']]) {
+      for (const [unit, unitWord] of Object.entries(italianUnits)) {
+        const value = tens + Number(unit);
+        const stem = (unit === '1' || unit === '8') ? tensWord.slice(0, -1) : tensWord;
+        const compound = unit === '3' ? `${stem}tré` : `${stem}${unitWord}`;
+        minuteValues[compound] = value;
+        if (unit === '3') minuteValues[`${stem}tre`] = value;
+      }
+    }
+    const minuteWords = Object.keys(minuteValues).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '|\\d{1,2}';
 
     const digital = /(?<![\p{L}\p{N}])(?:alle\s+|all[’']\s*)?(\d{1,2})\s*(?::|\.|h)\s*(\d{1,2})(?![\p{L}\p{N}]|:\d)/iu.exec(text);
     if (digital) {
@@ -354,10 +368,21 @@ export const itLanguage = Object.freeze({
       if (Number.isInteger(base) && Number.isInteger(minute)) add(spoken, base, minute, 'italianSpokenHour');
     }
 
+    const meno = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:alle\s+|all[’']\s*)?(?<hour>${hourWords}|\d{1,2})\s+meno\s+(?<amount>un\s+quarto|quarto|${minuteWords})(?![\p{L}\p{N}])`, 'iu').exec(text);
+    if (meno) {
+      const base = getNumber(meno.groups.hour);
+      const amountToken = meno.groups.amount.toLocaleLowerCase('it-IT');
+      const amount = /quart/u.test(amountToken) ? 15 : (/^\d+$/u.test(amountToken) ? Number(amountToken) : minuteValues[amountToken]);
+      if (Number.isInteger(base) && Number.isInteger(amount) && amount > 0 && amount < 60) {
+        add(meno, (base + 23) % 24, 60 - amount, 'italianMeno');
+      }
+    }
+
     const conversational = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?<past>${minuteWords})\s+(?:e\s+)?(?:passat[oi]\s+)?(?:le\s+)?(?<pastHour>${hourWords})|(?<to>un\s+quarto|quarto|dieci|cinque|venti|venticinque)\s+(?:alle|all[’'])\s+(?<toHour>${hourWords}))(?![\p{L}\p{N}])`, 'iu').exec(text);
     if (conversational) {
       if (conversational.groups.past) {
-        const amount = minuteValues[conversational.groups.past.toLocaleLowerCase('it-IT')];
+        const pastToken = conversational.groups.past.toLocaleLowerCase('it-IT');
+        const amount = /^\d+$/u.test(pastToken) ? Number(pastToken) : minuteValues[pastToken];
         add(conversational, getNumber(conversational.groups.pastHour), amount, 'italianPastHour');
       } else {
         const amountToken = conversational.groups.to.toLocaleLowerCase('it-IT');

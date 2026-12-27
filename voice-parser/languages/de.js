@@ -324,7 +324,7 @@ export const deLanguage = Object.freeze({
     };
     const units = { ein: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9 };
     for (const [tens, word] of [[20, 'zwanzig'], [30, 'dreißig'], [40, 'vierzig'], [50, 'fünfzig']]) {
-      for (const [unit, unitWord] of Object.entries(units)) numbers[`${unitWord}und${word}`] = tens + unit;
+      for (const [unitWord, unit] of Object.entries(units)) numbers[`${unitWord}und${word}`] = tens + unit;
     }
     const getNumber = token => /^\d+$/u.test(token) ? Number(token) : numbers[token.toLocaleLowerCase('de-DE')];
     const minutePattern = Object.keys(numbers).filter(k => numbers[k] >= 1 && numbers[k] <= 59).sort((a,b) => b.length-a.length).join('|');
@@ -342,10 +342,17 @@ export const deLanguage = Object.freeze({
     const digital = /(?<![\p{L}\p{N}])(?:um\s+)?(\d{1,2}):(\d{2})(?:\s*Uhr)?(?![\p{L}\p{N}])/iu.exec(text);
     if (digital) add(digital, Number(digital[1]), Number(digital[2]), 'digitalClock');
 
-    const hourOnly = /(?<![\p{L}\p{N}])(?:um\s+)?(\d{1,2}|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)(?:\s+Uhr)?(?![\p{L}\p{N}])/iu.exec(text);
+    const hourOnly = /(?<![\p{L}\p{N}])(?:um\s+)?(\d{1,2}|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|einundzwanzig|zweiundzwanzig|dreiundzwanzig)(?:\s+Uhr)?(?![\p{L}\p{N}])/iu.exec(text);
     if (hourOnly) {
       const hour = getNumber(hourOnly[1]);
       if (Number.isInteger(hour) && hour >= 0 && hour <= 23) add(hourOnly, hour, 0, 'spokenHour');
+    }
+
+    const uhrMinutes = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:um\s+)?(?<hour>\d{1,2}|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|einundzwanzig|zweiundzwanzig|dreiundzwanzig)\s+Uhr\s+(?<minute>${minutePattern}|\d{1,2})(?![\p{L}\p{N}])`, 'iu').exec(text);
+    if (uhrMinutes) {
+      const hour = getNumber(uhrMinutes.groups.hour);
+      const minute = getNumber(uhrMinutes.groups.minute);
+      if (Number.isInteger(hour) && Number.isInteger(minute)) add(uhrMinutes, hour, minute, 'germanUhrMinutes');
     }
 
     const spoken = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?<a>${minutePattern}|\d{1,2})\s+nach\s+(?<b>${hourPattern})|(?<c>${minutePattern}|\d{1,2})\s+vor\s+(?<d>${hourPattern})|halb\s+(?<e>${hourPattern})|viertel\s+(?<dir>nach|vor)\s+(?<f>${hourPattern}))(?![\p{L}\p{N}])`, 'iu').exec(text);

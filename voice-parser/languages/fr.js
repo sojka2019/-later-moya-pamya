@@ -374,16 +374,37 @@ export const frLanguage = Object.freeze({
       add(colon, hour, minute, 'digitalClock');
     } else if (/(?<![\p{L}\p{N}])(?:à\s*)?\d{1,2}\s*:\s*\d{2}(?![\p{L}\p{N}])/iu.test(text)) return null;
 
-    const spoken = new RegExp(String.raw`(?<![\p{L}\p{N}])(?<hour>${hourWords})\s+heures?(?:\s+(?<form>et\s+demie?|et\s+quart|moins\s+le\s+quart|moins\s+(?:cinq|dix|vingt|vingt-cinq|vingt\s+cinq|trente|quarante|cinquante)|(?:zéro|zero|cinq|dix|quinze|vingt|vingt-cinq|vingt\s+cinq|trente|trente-cinq|quarante|quarante-cinq|cinquante|cinquante-cinq|\d{1,2})))?(?![\p{L}\p{N}])`, 'iu').exec(text);
+    const minuteValues = {
+      zéro: 0, zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
+      dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
+      'dix-sept': 17, 'dix sept': 17, 'dix-huit': 18, 'dix huit': 18, 'dix-neuf': 19, 'dix neuf': 19,
+      vingt: 20, 'vingt et un': 21, 'vingt-et-un': 21, 'vingt et une': 21, 'vingt-et-une': 21,
+      trente: 30, 'trente et un': 31, 'trente-et-un': 31, 'trente et une': 31, 'trente-et-une': 31,
+      quarante: 40, 'quarante et un': 41, 'quarante-et-un': 41, 'quarante et une': 41, 'quarante-et-une': 41,
+      cinquante: 50, 'cinquante et un': 51, 'cinquante-et-un': 51, 'cinquante et une': 51, 'cinquante-et-une': 51,
+      'et demie': 30, 'et demi': 30, 'et quart': 15
+    };
+    const frenchUnits = { 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf' };
+    for (const [unit, word] of Object.entries(frenchUnits)) {
+      minuteValues[`vingt-${word}`] = 20 + Number(unit);
+      minuteValues[`vingt ${word}`] = 20 + Number(unit);
+    }
+    for (const [tens, tensWord] of [[30, 'trente'], [40, 'quarante'], [50, 'cinquante']]) {
+      for (const [unit, word] of Object.entries({ 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf' })) {
+        minuteValues[`${tensWord}-${word}`] = tens + Number(unit);
+        minuteValues[`${tensWord} ${word}`] = tens + Number(unit);
+      }
+    }
+    const minutePattern = Object.keys(minuteValues).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const spoken = new RegExp(String.raw`(?<![\p{L}\p{N}])(?<hour>${hourWords}|\d{1,2})\s+heures?(?:\s+(?<form>et\s+demie?|et\s+quart|moins\s+le\s+quart|moins\s+(?:${minutePattern}|\d{1,2})|(?:${minutePattern}|\d{1,2})))?(?![\p{L}\p{N}])`, 'iu').exec(text);
     if (spoken) {
       const base = getHour(spoken.groups.hour);
       const form = (spoken.groups.form || '').toLocaleLowerCase('fr-FR').replace(/\s+/gu, ' ');
-      const minuteValues = { 'et demie': 30, 'et demi': 30, 'et quart': 15, 'zéro': 0, zero: 0, cinq: 5, dix: 10, quinze: 15, vingt: 20, 'vingt-cinq': 25, 'vingt cinq': 25, trente: 30, 'trente-cinq': 35, quarante: 40, 'quarante-cinq': 45, cinquante: 50, 'cinquante-cinq': 55 };
       let hour = base, minute = 0;
       if (form === 'moins le quart') { hour = (base + 23) % 24; minute = 45; }
       else if (form.startsWith('moins ')) {
         const amountToken = form.slice(6);
-        const amount = minuteValues[amountToken];
+        const amount = /^\d+$/u.test(amountToken) ? Number(amountToken) : minuteValues[amountToken];
         if (Number.isInteger(amount) && amount > 0) { hour = (base + 23) % 24; minute = 60 - amount; }
       } else if (form) minute = /^\d+$/u.test(form) ? Number(form) : minuteValues[form];
       if (Number.isInteger(base) && Number.isInteger(minute)) add(spoken, hour, minute, 'frenchSpokenHour');

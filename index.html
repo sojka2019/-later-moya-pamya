@@ -67,10 +67,17 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1
   flex: 1;
   min-height: 48px;
 }
+.note-view-switch button {
+  color: #f4f7ff;
+  background: #243656;
+  border: 1px solid #6f86b5;
+  font-weight: 700;
+}
 .note-view-switch button.active {
-  background: #292342;
-  color: #d9d0ff;
-  border-color: #7161b8;
+  background: linear-gradient(135deg, #6d4dff, #2f6f9a);
+  color: #fff;
+  border-color: #7af0ff;
+  box-shadow: 0 0 16px #35e7f255;
 }
 .brand {
   white-space: nowrap;
@@ -482,12 +489,56 @@ textarea:focus {
 }
 
 .chip.active,
-.note-view-switch button.active,
 .category-box.active {
   color: #fff !important;
   background: linear-gradient(135deg, #50318c, #243c68) !important;
   border-color: var(--neon-cyan) !important;
   box-shadow: 0 0 17px #35e7f233;
+}
+.note-view-switch button {
+  color: #f7fbff !important;
+  background: #2a4066 !important;
+  border: 1px solid #8eabd8 !important;
+  font-weight: 700;
+}
+.note-view-switch button.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, #7a58ff, #2f86b8) !important;
+  border-color: #8af4ff !important;
+  box-shadow: 0 0 18px #35e7f266;
+}
+.home-next {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #8eabd8;
+  background: #243656;
+  text-align: left;
+  cursor: pointer;
+}
+.home-next-label {
+  display: block;
+  font-size: 12px;
+  color: #9fd7ff;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.home-next strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.home-next .meta {
+  display: block;
+  margin-top: 4px;
+}
+.home-next.empty-next {
+  cursor: default;
+  color: var(--muted);
+  border-style: dashed;
+  background: transparent;
 }
 
 /* Категорії та нагадування */
@@ -714,12 +765,16 @@ textarea:focus {
     </div>
 
     <div id="helpContent" style="font-size:14px;line-height:1.7;color:var(--muted)">
-      <p>🎙️ <b>Голосом:</b> скажи, що потрібно зробити.</p>
-      <p>✍️ <b>Вручну:</b> створи запис самостійно.</p>
-      <p>📅 <b>Дата й час:</b> встанови потрібний момент.</p>
-      <p>🔔 <b>Сповіщення:</b> отримуй нагадування про справи.</p>
-      <p>🔍 <b>Пошук:</b> швидко знаходь потрібні записи.</p>
-      <p>💾 <b>Резервна копія:</b> зберігай і відновлюй записи.</p>
+      <p><b>Для чого цей додаток</b></p>
+      <p>Це твоя друга пам’ять. Ти кажеш справу і час, а додаток сам нагадає про неї.</p>
+      <p><b>Як користуватися</b></p>
+      <p>1. Натисни мікрофон.<br>2. Скажи справу і час, наприклад: «Нагадай мені завтра о 15:37 піти до лікаря».<br>3. Перевір текст і час та підтвердь.</p>
+      <p><b>Коли прийде нагадування</b></p>
+      <p>Після збереження додаток сам нагадає:</p>
+      <ul><li>за добу до справи;</li><li>за годину до справи;</li><li>у призначений час.</li></ul>
+      <p>Для цього на телефоні мають бути дозволені сповіщення.</p>
+      <p>Справу можна також написати вручну: відкрий «Мої нагадування» і натисни «＋ Новий запис». Говори спокійно і чітко називай час.</p>
+      <p>Записи зберігаються на цьому пристрої. Резервну копію, імпорт і відгук знайдеш у Налаштуваннях.</p>
     </div>
   </div>
 </div>
@@ -731,10 +786,12 @@ textarea:focus {
     </div>
 
     <h3 id="backupSettingsTitle">Резервна копія</h3>
+    <p id="backupSettingsText" style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 12px">Тут можна зберегти всі записи у файл. Якщо зміниш телефон або записи зникнуть, цей файл можна імпортувати назад.</p>
     <div style="display:grid;gap:10px;margin-bottom:24px">
       <button class="secondary" id="exportBackup">⬇ Резервна копія</button>
       <button class="secondary" id="importBackup">⬆ Імпорт записів</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="status" id="backupStatus" aria-live="polite"></div>
     </div>
 
     <h3 id="notificationSettingsTitle">Системні сповіщення</h3>
@@ -755,6 +812,7 @@ textarea:focus {
     </div>
     
 <div style="margin-top:24px">
+  <p id="feedbackSettingsText" style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 12px">Якщо щось не працює або маєш ідею, напиши нам тут.</p>
   <button class="secondary" id="feedbackBtn" type="button" style="width:100%">
     ✉️ Повідомити про помилку / Поділитися ідеєю
   </button>
@@ -900,11 +958,8 @@ textarea:focus {
   <div class="hint" id="micHint">Натисни й продиктуй справу та час</div>
 </div>
       <div class="status" id="voiceStatus" aria-live="polite"></div>
-      <div class="capture">
-        <input id="quickInput" class="field" placeholder="Або напиши тут…" aria-label="Швидкий запис">
-        <button class="primary" id="quickAdd">＋ Зберегти</button>
-      </div> 
-      <div class="status" id="quickStatus" aria-live="polite"></div> 
+      <div class="home-next empty-next" id="homeNextReminder" role="status"></div>
+      <div class="status" id="quickStatus" aria-live="polite"></div>
     </div> 
     <div class="card capture-card">
   <div class="eyebrow" id="memoryEyebrow">Твоя друга пам'ять</div>
@@ -952,6 +1007,7 @@ textarea:focus {
     <button class="category-box" data-filter="Зустрічі">🩺<span>Зустрічі</span></button>
     <button class="category-box" data-filter="Здоров’я">💊<span>Здоров’я</span></button>
     <button class="category-box" data-filter="Справи">✓<span>Справи</span></button>
+    <button class="category-box" data-filter="Уроки">📘<span>Уроки</span></button>
     <button class="category-box" data-filter="Місця">📍<span>Місця</span></button>
     <button class="category-box" data-filter="Нотатки">📝<span>Нотатки</span></button>
     <button class="category-box" data-filter="Їжа та кафе">🍽️<span>Їжа та кафе</span></button>
@@ -976,7 +1032,7 @@ textarea:focus {
   </button>
 </nav>
 </div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><h2 id="modalTitle">Новий запис</h2><label class="form-label" for="noteText">Що хочеш запам'ятати?</label><textarea class="field" id="noteText" placeholder="Напиши думку, ідею або річ…" rows="3"></textarea><div class="form-row"><div><label class="form-label" for="noteCategory">Категорія</label><select class="field" id="noteCategory"><option>Автоматично</option><option>Покупки</option><option>Ідеї</option><option>Місця</option><option>Рекомендації</option><option>Зустрічі</option><option>Здоров’я</option><option>Нотатки</option><option>Справи</option><option>Їжа та кафе</option><option>Інше</option></select></div><div><label class="form-label" for="noteDate">Нагадати (необов'язково)</label><input class="field" id="noteDate" type="datetime-local"></div></div><div class="modal-actions"><button class="secondary" id="cancelModal">Скасувати</button><button class="primary" id="saveNote">Зберегти запис</button></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><h2 id="modalTitle">Новий запис</h2><label class="form-label" for="noteText">Що хочеш запам'ятати?</label><textarea class="field" id="noteText" placeholder="Напиши думку, ідею або річ…" rows="3"></textarea><div class="form-row"><div><label class="form-label" for="noteCategory">Категорія</label><select class="field" id="noteCategory"><option>Автоматично</option><option>Покупки</option><option>Ідеї</option><option>Місця</option><option>Рекомендації</option><option>Зустрічі</option><option>Здоров’я</option><option>Нотатки</option><option>Справи</option><option>Уроки</option><option>Їжа та кафе</option><option>Інше</option></select></div><div><label class="form-label" for="noteDate">Нагадати (необов'язково)</label><input class="field" id="noteDate" type="datetime-local"></div></div><div class="modal-actions"><button class="secondary" id="cancelModal">Скасувати</button><button class="primary" id="saveNote">Зберегти запис</button></div></div></div>
 <script>
 const KEY='later-prototype-v1';
 let notes=[];
@@ -1050,6 +1106,13 @@ let appLanguage = localStorage.getItem('app-language') || 'uk';
     de: 'Aufgaben', fr: 'Tâches',
     it: 'Attività', en: 'Tasks',
     pl: 'Zadania', es: 'Tareas'
+  },
+  {
+    value: 'Уроки',
+    uk: 'Уроки', ru: 'Уроки',
+    de: 'Unterricht', fr: 'Cours',
+    it: 'Lezioni', en: 'Lessons',
+    pl: 'Lekcje', es: 'Clases'
   },
   {
     value: 'Їжа та кафе',
@@ -1145,34 +1208,6 @@ const micText = micTranslations[language] || micTranslations.uk;
 
 text('#micTitle', micText[0]);
 text('#micHint', micText[1]);
-  const input = $('quickInput');
-
-const quickInputTexts = {
-  uk: 'Або напиши тут…',
-  ru: 'Или напиши здесь…',
-  de: 'Oder schreibe hier…',
-  fr: 'Ou écris ici…',
-  it: 'Oppure scrivi qui…',
-  en: 'Or type here…',
-  pl: 'Lub napisz tutaj…',
-  es: 'O escribe aquí…'
-};
-
-if (input) {
-  input.placeholder = quickInputTexts[language] || quickInputTexts.uk;
-}
-  const quickAddTexts = {
-  uk: '＋ Зберегти',
-  ru: '＋ Сохранить',
-  de: '＋ Speichern',
-  fr: '＋ Enregistrer',
-  it: '＋ Salva',
-  en: '＋ Save',
-  pl: '＋ Zapisz',
-  es: '＋ Guardar'
-};
-
-text('#quickAdd', quickAddTexts[language] || quickAddTexts.uk);
   text('#showUpcomingNotes', russian ? '3 ближайших' : '3 найближчі');
   text('#showAllNotes', russian ? 'Все напоминания' : 'Усі нагадування');
  
@@ -1185,64 +1220,28 @@ text('#quickAdd', quickAddTexts[language] || quickAddTexts.uk);
 if (helpContent) {
   helpContent.innerHTML = russian
     ? `
-      <p><b>🧠 Твоя вторая память</b></p>
-      <p>«Напоминания» помогают сохранять важные дела и вовремя вспоминать о них. Просто добавь запись — остальное будет под рукой.</p>
-
-      <p><b>🎙️ 1. Создавай записи голосом</b></p>
-      <p>Нажми кнопку с микрофоном и произнеси, что нужно сделать и когда. Приложение распознает речь и подготовит запись. Проверь текст, дату и время перед сохранением.</p>
-
-      <p><b>🔔 2. Получай автоматические напоминания</b></p>
-      <p>Если уведомления включены и разрешены на устройстве, приложение напомнит о запланированном деле:</p>
-      <ul>
-        <li>За сутки до события.</li>
-        <li>За час до события.</li>
-        <li>Если дело запланировано на сегодня — за два часа до него.</li>
-      </ul>
-      <p>Тебе не нужно создавать несколько будильников вручную.</p>
-
-      <p><b>✍️ 3. Добавляй записи вручную</b></p>
-      <p>Можно самостоятельно написать дело, выбрать категорию, дату и время напоминания.</p>
-
-      <p><b>🔍 4. Быстро находи нужное</b></p>
-      <p>Используй поиск и категории, чтобы находить сохраненные записи.</p>
-
-      <p><b>💾 5. Сохраняй резервную копию</b></p>
-      <p>В настройках можно экспортировать записи в файл, а затем импортировать их обратно на устройство.</p>
-
-      <p><b>✅ 6. Отмечай выполненные дела</b></p>
-      <p>Когда закончишь дело, отметь его как выполненное. Так будет легче следить за тем, что еще осталось сделать.</p>
-
-      <p><b>Твоя память свободна для важного — а нужные дела всегда под рукой!</b></p>
+      <p><b>Для чего это приложение</b></p>
+      <p>Это твоя вторая память. Ты называешь дело и время, а приложение само напомнит о нём.</p>
+      <p><b>Как пользоваться</b></p>
+      <p>1. Нажми микрофон.<br>2. Скажи дело и время, например: «Напомни мне завтра в 15:37 сходить к врачу».<br>3. Проверь текст и время и подтверди.</p>
+      <p><b>Когда придёт напоминание</b></p>
+      <p>После сохранения приложение само напомнит:</p>
+      <ul><li>за сутки до дела;</li><li>за час до дела;</li><li>в назначенное время.</li></ul>
+      <p>Для этого на телефоне должны быть разрешены уведомления.</p>
+      <p>Дело можно также написать вручную: открой «Мои напоминания» и нажми «＋ Новая запись». Говори спокойно и чётко называй время.</p>
+      <p>Записи хранятся на этом устройстве. Резервную копию, импорт и отзыв найдёшь в Настройках.</p>
     `
     : `
-      <p><b>🧠 Твоя друга пам'ять</b></p>
-      <p>«Нагадування» допомагає зберігати важливі справи та вчасно згадувати про них. Просто додай запис — усе потрібне буде під рукою.</p>
-
-      <p><b>🎙️ 1. Створюй записи голосом</b></p>
-      <p>Натисни кнопку з мікрофоном і скажи, що потрібно зробити та коли. Застосунок розпізнає мовлення й підготує запис. Перевір текст, дату й час перед збереженням.</p>
-
-      <p><b>🔔 2. Отримуй автоматичні нагадування</b></p>
-      <p>Якщо сповіщення ввімкнені й дозволені на пристрої, застосунок нагадає про заплановану справу:</p>
-      <ul>
-        <li>За добу до події.</li>
-        <li>За годину до події.</li>
-        <li>Якщо справа запланована на сьогодні — за дві години до неї.</li>
-      </ul>
-      <p>Не потрібно вручну створювати кілька будильників.</p>
-
-      <p><b>✍️ 3. Додавай записи вручну</b></p>
-      <p>Можна самостійно написати справу, вибрати категорію, дату й час нагадування.</p>
-
-      <p><b>🔍 4. Швидко знаходь потрібне</b></p>
-      <p>Користуйся пошуком і категоріями, щоб знаходити збережені записи.</p>
-
-      <p><b>💾 5. Зберігай резервну копію</b></p>
-      <p>У налаштуваннях можна експортувати записи у файл, а потім імпортувати їх назад на пристрій.</p>
-
-      <p><b>✅ 6. Позначай виконані справи</b></p>
-      <p>Коли завершиш справу, познач її як виконану. Так легше стежити за тим, що ще потрібно зробити.</p>
-
-      <p><b>Твоя пам'ять вільна для важливого, а потрібні справи завжди під рукою!</b></p>
+      <p><b>Для чого цей додаток</b></p>
+      <p>Це твоя друга пам’ять. Ти кажеш справу і час, а додаток сам нагадає про неї.</p>
+      <p><b>Як користуватися</b></p>
+      <p>1. Натисни мікрофон.<br>2. Скажи справу і час, наприклад: «Нагадай мені завтра о 15:37 піти до лікаря».<br>3. Перевір текст і час та підтвердь.</p>
+      <p><b>Коли прийде нагадування</b></p>
+      <p>Після збереження додаток сам нагадає:</p>
+      <ul><li>за добу до справи;</li><li>за годину до справи;</li><li>у призначений час.</li></ul>
+      <p>Для цього на телефоні мають бути дозволені сповіщення.</p>
+      <p>Справу можна також написати вручну: відкрий «Мої нагадування» і натисни «＋ Новий запис». Говори спокійно і чітко називай час.</p>
+      <p>Записи зберігаються на цьому пристрої. Резервну копію, імпорт і відгук знайдеш у Налаштуваннях.</p>
     `;
 }
 
@@ -1424,243 +1423,100 @@ text('#helpTitle', hu[1]);
   text('#helpBtn', hu[2]);
   const helpContentTexts = {
   uk: `
-    <p><b>🧠 Твоя друга пам'ять</b></p>
-    <p>«Нагадування» допомагає зберігати важливі справи та вчасно згадувати про них. Просто додай запис — усе потрібне буде під рукою.</p>
-
-    <p><b>🎙️ 1. Створюй записи голосом</b></p>
-    <p>Натисни кнопку з мікрофоном і скажи, що потрібно зробити та коли. Застосунок розпізнає мовлення й підготує запис. Перевір текст, дату й час перед збереженням.</p>
-
-     <p><b>💡 Порада для голосового введення</b></p>
-     <p>Говори спокійно, не поспішаючи та виразно. Особливо чітко вимовляй дату й час. Не потрібно говорити надто швидко.</p>
-
-    <p><b>🔔 2. Отримуй автоматичні нагадування</b></p>
-    <p>Якщо сповіщення ввімкнені й дозволені на пристрої, застосунок нагадає про заплановану справу:</p>
-    <ul><li>За добу до події.</li><li>За годину до події.</li><li>Якщо справа запланована на сьогодні — за дві години до неї.</li></ul>
-    <p>Не потрібно вручну створювати кілька будильників.</p>
-
-    <p><b>✍️ 3. Додавай записи вручну</b></p>
-    <p>Можна самостійно написати справу, вибрати категорію, дату й час нагадування.</p>
-
-    <p><b>🔍 4. Швидко знаходь потрібне</b></p>
-    <p>Користуйся пошуком і категоріями, щоб знаходити збережені записи.</p>
-
-    <p><b>💾 5. Зберігай резервну копію</b></p>
-    <p>У налаштуваннях можна експортувати записи у файл, а потім імпортувати їх назад на пристрій.</p>
-
-    <p><b>✅ 6. Позначай виконані справи</b></p>
-    <p>Коли завершиш справу, познач її як виконану. Так легше стежити за тим, що ще потрібно зробити.</p>
-
-    <p><b>Твоя пам'ять вільна для важливого, а потрібні справи завжди під рукою!</b></p>
+    <p><b>Для чого цей додаток</b></p>
+    <p>Це твоя друга пам’ять. Ти кажеш справу і час, а додаток сам нагадає про неї.</p>
+    <p><b>Як користуватися</b></p>
+    <p>1. Натисни мікрофон.<br>2. Скажи справу і час, наприклад: «Нагадай мені завтра о 15:37 піти до лікаря».<br>3. Перевір текст і час та підтвердь.</p>
+    <p><b>Коли прийде нагадування</b></p>
+    <p>Після збереження додаток сам нагадає:</p>
+    <ul><li>за добу до справи;</li><li>за годину до справи;</li><li>у призначений час.</li></ul>
+    <p>Для цього на телефоні мають бути дозволені сповіщення.</p>
+    <p>Справу можна також написати вручну: відкрий «Мої нагадування» і натисни «＋ Новий запис». Говори спокійно і чітко називай час.</p>
+    <p>Записи зберігаються на цьому пристрої. Резервну копію, імпорт і відгук знайдеш у Налаштуваннях.</p>
   `,
-
   ru: `
-    <p><b>🧠 Твоя вторая память</b></p>
-    <p>«Напоминания» помогает сохранять важные дела и вовремя вспоминать о них. Просто добавь запись — всё нужное будет под рукой.</p>
-
-    <p><b>🎙️ 1. Создавай записи голосом</b></p>
-    <p>Нажми кнопку с микрофоном и скажи, что нужно сделать и когда. Приложение распознает речь и подготовит запись. Проверь текст, дату и время перед сохранением.</p>
-
-    <p><b>💡 Совет для голосового ввода</b></p>
-    <p>Говори спокойно, не торопясь и отчетливо. Особенно четко произноси дату и время. Не нужно говорить слишком быстро.</p>
-
-    <p><b>🔔 2. Получай автоматические напоминания</b></p>
-    <p>Если уведомления включены и разрешены на устройстве, приложение напомнит о запланированном деле:</p>
-    <ul><li>За сутки до события.</li><li>За час до события.</li><li>Если дело запланировано на сегодня — за два часа до него.</li></ul>
-    <p>Не нужно вручную создавать несколько будильников.</p>
-
-    <p><b>✍️ 3. Добавляй записи вручную</b></p>
-    <p>Можно самостоятельно написать дело, выбрать категорию, дату и время напоминания.</p>
-
-    <p><b>🔍 4. Быстро находи нужное</b></p>
-    <p>Используй поиск и категории, чтобы находить сохранённые записи.</p>
-
-    <p><b>💾 5. Сохраняй резервную копию</b></p>
-    <p>В настройках можно экспортировать записи в файл, а затем импортировать их обратно на устройство.</p>
-
-    <p><b>✅ 6. Отмечай выполненные дела</b></p>
-    <p>Когда закончишь дело, отметь его как выполненное. Так легче следить за тем, что ещё нужно сделать.</p>
-
-    <p><b>Твоя память свободна для важного, а нужные дела всегда под рукой!</b></p>
+    <p><b>Для чего это приложение</b></p>
+    <p>Это твоя вторая память. Ты называешь дело и время, а приложение само напомнит о нём.</p>
+    <p><b>Как пользоваться</b></p>
+    <p>1. Нажми микрофон.<br>2. Скажи дело и время, например: «Напомни мне завтра в 15:37 сходить к врачу».<br>3. Проверь текст и время и подтверди.</p>
+    <p><b>Когда придёт напоминание</b></p>
+    <p>После сохранения приложение само напомнит:</p>
+    <ul><li>за сутки до дела;</li><li>за час до дела;</li><li>в назначенное время.</li></ul>
+    <p>Для этого на телефоне должны быть разрешены уведомления.</p>
+    <p>Дело можно также написать вручную: открой «Мои напоминания» и нажми «＋ Новая запись». Говори спокойно и чётко называй время.</p>
+    <p>Записи хранятся на этом устройстве. Резервную копию, импорт и отзыв найдёшь в Настройках.</p>
   `,
-
   de: `
-    <p><b>🧠 Dein zweites Gedächtnis</b></p>
-    <p>„Erinnerungen“ hilft dir, wichtige Aufgaben zu speichern und rechtzeitig an sie zu denken. Füge einfach einen Eintrag hinzu – alles Wichtige ist griffbereit.</p>
-
-    <p><b>🎙️ 1. Erstelle Einträge mit deiner Stimme</b></p>
-    <p>Drücke die Mikrofontaste und sage, was du erledigen möchtest und wann. Die App erkennt deine Sprache und erstellt einen Eintrag. Überprüfe den Text, das Datum und die Uhrzeit vor dem Speichern.</p>
-
-    <p><b>💡 Tipp zur Spracheingabe</b></p>
-    <p>Sprich ruhig, langsam und deutlich. Sprich besonders Datum und Uhrzeit klar aus. Vermeide es, zu schnell zu sprechen.</p>
-
-    <p><b>🔔 2. Erhalte automatische Erinnerungen</b></p>
-    <p>Wenn Benachrichtigungen auf deinem Gerät aktiviert und erlaubt sind, erinnert dich die App an geplante Aufgaben:</p>
-    <ul><li>Einen Tag vor dem Ereignis.</li><li>Eine Stunde vor dem Ereignis.</li><li>Wenn die Aufgabe für heute geplant ist – zwei Stunden vorher.</li></ul>
-    <p>Du musst nicht mehrere Wecker manuell einstellen.</p>
-
-    <p><b>✍️ 3. Füge Einträge manuell hinzu</b></p>
-    <p>Du kannst eine Aufgabe selbst eingeben und eine Kategorie, ein Datum und eine Erinnerungszeit auswählen.</p>
-
-    <p><b>🔍 4. Finde schnell, was du suchst</b></p>
-    <p>Nutze die Suche und Kategorien, um gespeicherte Einträge zu finden.</p>
-
-    <p><b>💾 5. Erstelle eine Sicherungskopie</b></p>
-    <p>In den Einstellungen kannst du deine Einträge als Datei exportieren und später wieder auf dein Gerät importieren.</p>
-
-    <p><b>✅ 6. Markiere erledigte Aufgaben</b></p>
-    <p>Wenn du eine Aufgabe erledigt hast, markiere sie als erledigt. So behältst du leichter den Überblick über alles, was noch zu tun ist.</p>
-
-    <p><b>Dein Gedächtnis bleibt frei für Wichtiges und deine Aufgaben sind immer griffbereit!</b></p>
+    <p><b>Wofür diese App da ist</b></p>
+    <p>Das ist dein zweites Gedächtnis. Du sagst die Aufgabe und die Uhrzeit, und die App erinnert dich selbst daran.</p>
+    <p><b>So verwendest du die App</b></p>
+    <p>1. Tippe auf das Mikrofon.<br>2. Sage die Aufgabe und die Uhrzeit, zum Beispiel: „Erinnere mich morgen um 15:37 zum Arzt zu gehen.“<br>3. Prüfe Text und Uhrzeit und bestätige.</p>
+    <p><b>Wann die Erinnerung kommt</b></p>
+    <p>Nach dem Speichern erinnert dich die App selbst:</p>
+    <ul><li>einen Tag vorher;</li><li>eine Stunde vorher;</li><li>zur festgelegten Zeit.</li></ul>
+    <p>Dafür müssen Benachrichtigungen auf dem Telefon erlaubt sein.</p>
+    <p>Du kannst die Aufgabe auch selbst eintragen: Öffne «Meine Erinnerungen» und tippe auf «＋ Neuer Eintrag». Sprich ruhig und nenne die Uhrzeit deutlich.</p>
+    <p>Die Einträge bleiben auf diesem Gerät. Sicherung, Import und Feedback findest du in den Einstellungen.</p>
   `,
-
   fr: `
-    <p><b>🧠 Ta deuxième mémoire</b></p>
-    <p>« Rappels » t'aide à conserver tes tâches importantes et à t'en souvenir au bon moment. Ajoute simplement une note : tout ce dont tu as besoin sera à portée de main.</p>
-
-    <p><b>🎙️ 1. Crée des notes avec ta voix</b></p>
-    <p>Appuie sur le bouton du microphone et dis ce que tu dois faire et quand. L'application reconnaît ta voix et prépare une note. Vérifie le texte, la date et l'heure avant de l'enregistrer.</p>
-
-    <p><b>💡 Conseil pour la saisie vocale</b></p>
-    <p>Parle calmement, lentement et clairement. Prononce surtout la date et l’heure distinctement. Évite de parler trop vite.</p>
-
-    <p><b>🔔 2. Reçois des rappels automatiques</b></p>
-    <p>Si les notifications sont activées et autorisées sur ton appareil, l'application te rappellera les tâches prévues :</p>
-    <ul><li>Un jour avant l'événement.</li><li>Une heure avant l'événement.</li><li>Si la tâche est prévue pour aujourd'hui, deux heures avant.</li></ul>
-    <p>Pas besoin de créer plusieurs alarmes manuellement.</p>
-
-    <p><b>✍️ 3. Ajoute des notes manuellement</b></p>
-    <p>Tu peux écrire une tâche, choisir une catégorie, une date et une heure de rappel.</p>
-
-    <p><b>🔍 4. Trouve rapidement ce que tu cherches</b></p>
-    <p>Utilise la recherche et les catégories pour retrouver tes notes enregistrées.</p>
-
-    <p><b>💾 5. Enregistre une sauvegarde</b></p>
-    <p>Dans les paramètres, tu peux exporter tes notes dans un fichier, puis les importer à nouveau sur ton appareil.</p>
-
-    <p><b>✅ 6. Marque les tâches terminées</b></p>
-    <p>Lorsque tu as terminé une tâche, marque-la comme terminée. Tu peux ainsi suivre plus facilement ce qu'il te reste à faire.</p>
-
-    <p><b>Ta mémoire reste libre pour l'essentiel et tes tâches importantes sont toujours à portée de main !</b></p>
+    <p><b>À quoi sert cette application</b></p>
+    <p>C’est ta deuxième mémoire. Tu dis la tâche et l’heure, et l’application te le rappelle toute seule.</p>
+    <p><b>Comment l’utiliser</b></p>
+    <p>1. Appuie sur le micro.<br>2. Dis la tâche et l’heure, par exemple : « Rappelle-moi demain à 15:37 d’aller chez le médecin. »<br>3. Vérifie le texte et l’heure, puis confirme.</p>
+    <p><b>Quand le rappel arrive</b></p>
+    <p>Après l’enregistrement, l’application te rappelle toute seule :</p>
+    <ul><li>un jour avant ;</li><li>une heure avant ;</li><li>à l’heure prévue.</li></ul>
+    <p>Pour cela, les notifications doivent être autorisées sur le téléphone.</p>
+    <p>Tu peux aussi écrire la tâche à la main : ouvre « Mes rappels » et appuie sur « ＋ Nouvelle note ». Parle calmement et dis l’heure clairement.</p>
+    <p>Les notes restent sur cet appareil. La sauvegarde, l’import et l’avis se trouvent dans Paramètres.</p>
   `,
-
   it: `
-    <p><b>🧠 La tua seconda memoria</b></p>
-    <p>« Promemoria » ti aiuta a conservare le attività importanti e a ricordarle al momento giusto. Aggiungi semplicemente una nota: tutto ciò che ti serve sarà a portata di mano.</p>
-
-    <p><b>🎙️ 1. Crea note con la voce</b></p>
-    <p>Premi il pulsante del microfono e di' cosa devi fare e quando. L'app riconosce la tua voce e prepara una nota. Controlla il testo, la data e l'ora prima di salvare.</p>
-
-    <p><b>💡 Consiglio per l’inserimento vocale</b></p>
-    <p>Parla con calma, senza fretta e in modo chiaro. Pronuncia soprattutto la data e l’ora in modo preciso. Non parlare troppo velocemente.</p>
-
-    <p><b>🔔 2. Ricevi promemoria automatici</b></p>
-    <p>Se le notifiche sono attivate e autorizzate sul dispositivo, l'app ti ricorderà le attività programmate:</p>
-    <ul><li>Un giorno prima dell'evento.</li><li>Un'ora prima dell'evento.</li><li>Se l'attività è prevista per oggi, due ore prima.</li></ul>
-    <p>Non è necessario creare manualmente più sveglie.</p>
-
-    <p><b>✍️ 3. Aggiungi note manualmente</b></p>
-    <p>Puoi scrivere un'attività, scegliere una categoria, una data e l'ora del promemoria.</p>
-
-    <p><b>🔍 4. Trova rapidamente ciò che cerchi</b></p>
-    <p>Usa la ricerca e le categorie per trovare le note salvate.</p>
-
-    <p><b>💾 5. Crea una copia di backup</b></p>
-    <p>Nelle impostazioni puoi esportare le note in un file e poi importarle nuovamente sul dispositivo.</p>
-
-    <p><b>✅ 6. Segna le attività completate</b></p>
-    <p>Quando hai terminato un'attività, contrassegnala come completata. Così sarà più facile controllare cosa resta da fare.</p>
-
-    <p><b>La tua memoria resta libera per le cose importanti e le attività necessarie sono sempre a portata di mano!</b></p>
+    <p><b>A cosa serve questa app</b></p>
+    <p>È la tua seconda memoria. Dici l’attività e l’ora, e l’app te lo ricorda da sola.</p>
+    <p><b>Come si usa</b></p>
+    <p>1. Premi il microfono.<br>2. Di’ l’attività e l’ora, per esempio: «Ricordami domani alle 15:37 di andare dal medico.»<br>3. Controlla il testo e l’ora e conferma.</p>
+    <p><b>Quando arriva il promemoria</b></p>
+    <p>Dopo il salvataggio, l’app ti ricorda da sola:</p>
+    <ul><li>un giorno prima;</li><li>un’ora prima;</li><li>all’ora stabilita.</li></ul>
+    <p>Per questo le notifiche devono essere consentite sul telefono.</p>
+    <p>Puoi anche scrivere l’attività a mano: apri « I miei promemoria » e premi « ＋ Nuova nota ». Parla con calma e di’ l’ora in modo chiaro.</p>
+    <p>Le note restano su questo dispositivo. Backup, importazione e feedback si trovano in Impostazioni.</p>
   `,
-
   en: `
-    <p><b>🧠 Your second memory</b></p>
-    <p>“Reminders” helps you save important tasks and remember them at the right time. Just add an entry – everything you need will be close at hand.</p>
-
-    <p><b>🎙️ 1. Create entries with your voice</b></p>
-    <p>Press the microphone button and say what needs to be done and when. The app recognizes your speech and prepares an entry. Check the text, date and time before saving.</p>
-
-    <p><b>💡 Voice input tip</b></p>
-    <p>Speak calmly, slowly and clearly. Pronounce the date and time especially clearly. Try not to speak too quickly.</p>
-
-    <p><b>🔔 2. Get automatic reminders</b></p>
-    <p>If notifications are enabled and allowed on your device, the app will remind you about planned tasks:</p>
-    <ul><li>One day before the event.</li><li>One hour before the event.</li><li>If the task is scheduled for today, two hours beforehand.</li></ul>
-    <p>There is no need to create several alarms manually.</p>
-
-    <p><b>✍️ 3. Add entries manually</b></p>
-    <p>You can write a task yourself and choose a category, date and reminder time.</p>
-
-    <p><b>🔍 4. Find what you need quickly</b></p>
-    <p>Use search and categories to find your saved entries.</p>
-
-    <p><b>💾 5. Save a backup</b></p>
-    <p>In Settings, you can export your entries to a file and then import them back onto your device.</p>
-
-    <p><b>✅ 6. Mark completed tasks</b></p>
-    <p>When you finish a task, mark it as completed. This makes it easier to keep track of what still needs to be done.</p>
-
-    <p><b>Your memory stays free for what matters, and your important tasks are always close at hand!</b></p>
+    <p><b>What this app is for</b></p>
+    <p>This is your second memory. You say the task and the time, and the app reminds you by itself.</p>
+    <p><b>How to use it</b></p>
+    <p>1. Tap the microphone.<br>2. Say the task and the time, for example: “Remind me tomorrow at 15:37 to go to the doctor.”<br>3. Check the text and time, then confirm.</p>
+    <p><b>When the reminder comes</b></p>
+    <p>After saving, the app reminds you by itself:</p>
+    <ul><li>one day before;</li><li>one hour before;</li><li>at the set time.</li></ul>
+    <p>Notifications must be allowed on the phone for this.</p>
+    <p>You can also type the task yourself: open “My reminders” and tap “＋ New entry”. Speak calmly and say the time clearly.</p>
+    <p>Entries stay on this device. Backup, import and feedback are in Settings.</p>
   `,
-
   pl: `
-    <p><b>🧠 Twoja druga pamięć</b></p>
-    <p>„Przypomnienia” pomagają zapisywać ważne sprawy i pamiętać o nich we właściwym czasie. Wystarczy dodać wpis – wszystko, czego potrzebujesz, będzie pod ręką.</p>
-
-    <p><b>🎙️ 1. Twórz wpisy głosowo</b></p>
-    <p>Naciśnij przycisk mikrofonu i powiedz, co trzeba zrobić i kiedy. Aplikacja rozpozna mowę i przygotuje wpis. Przed zapisaniem sprawdź tekst, datę i godzinę.</p>
-
-    <p><b>💡 Wskazówka dotycząca wprowadzania głosowego</b></p>
-    <p>Mów spokojnie, bez pośpiechu i wyraźnie. Szczególnie dokładnie wypowiadaj datę i godzinę. Nie mów zbyt szybko.</p>
-    
-    <p><b>🔔 2. Otrzymuj automatyczne przypomnienia</b></p>
-    <p>Jeśli powiadomienia są włączone i dozwolone na urządzeniu, aplikacja przypomni Ci o zaplanowanym zadaniu:</p>
-    <ul><li>Dzień przed wydarzeniem.</li><li>Godzinę przed wydarzeniem.</li><li>Jeśli zadanie jest zaplanowane na dziś – dwie godziny wcześniej.</li></ul>
-    <p>Nie musisz ręcznie ustawiać kilku alarmów.</p>
-
-    <p><b>✍️ 3. Dodawaj wpisy ręcznie</b></p>
-    <p>Możesz samodzielnie wpisać zadanie i wybrać kategorię, datę oraz godzinę przypomnienia.</p>
-
-    <p><b>🔍 4. Szybko znajduj potrzebne informacje</b></p>
-    <p>Korzystaj z wyszukiwarki i kategorii, aby znajdować zapisane wpisy.</p>
-
-    <p><b>💾 5. Zapisuj kopię zapasową</b></p>
-    <p>W ustawieniach możesz wyeksportować wpisy do pliku, a następnie zaimportować je ponownie na urządzenie.</p>
-
-    <p><b>✅ 6. Oznaczaj wykonane zadania</b></p>
-    <p>Po zakończeniu zadania oznacz je jako wykonane. Dzięki temu łatwiej sprawdzisz, co jeszcze trzeba zrobić.</p>
-
-    <p><b>Twoja pamięć pozostaje wolna na ważne rzeczy, a potrzebne zadania są zawsze pod ręką!</b></p>
+    <p><b>Do czego służy ta aplikacja</b></p>
+    <p>To Twoja druga pamięć. Mówisz sprawę i godzinę, a aplikacja sama Ci o niej przypomni.</p>
+    <p><b>Jak korzystać</b></p>
+    <p>1. Naciśnij mikrofon.<br>2. Powiedz sprawę i godzinę, na przykład: «Przypomnij mi jutro o 15:37 pójść do lekarza.»<br>3. Sprawdź tekst i godzinę, a potem potwierdź.</p>
+    <p><b>Kiedy przyjdzie przypomnienie</b></p>
+    <p>Po zapisaniu aplikacja sama przypomni:</p>
+    <ul><li>dzień wcześniej;</li><li>godzinę wcześniej;</li><li>o wyznaczonej godzinie.</li></ul>
+    <p>Do tego powiadomienia muszą być dozwolone w telefonie.</p>
+    <p>Możesz też wpisać sprawę ręcznie: otwórz «Moje przypomnienia» i naciśnij «＋ Nowy wpis». Mów spokojnie i wyraźnie podawaj godzinę.</p>
+    <p>Wpisy zostają na tym urządzeniu. Kopię zapasową, import i opinię znajdziesz w Ustawieniach.</p>
   `,
-
   es: `
-    <p><b>🧠 Tu segunda memoria</b></p>
-    <p>«Recordatorios» te ayuda a guardar tareas importantes y recordarlas en el momento adecuado. Simplemente añade una nota: todo lo que necesitas estará a mano.</p>
-
-    <p><b>🎙️ 1. Crea notas con tu voz</b></p>
-    <p>Pulsa el botón del micrófono y di qué tienes que hacer y cuándo. La aplicación reconoce tu voz y prepara una nota. Comprueba el texto, la fecha y la hora antes de guardarla.</p>
-
-    <p><b>💡 Consejo para la entrada por voz</b></p>
-    <p>Habla con calma, despacio y con claridad. Pronuncia especialmente bien la fecha y la hora. Procura no hablar demasiado rápido.</p>
-
-    <p><b>🔔 2. Recibe recordatorios automáticos</b></p>
-    <p>Si las notificaciones están activadas y permitidas en tu dispositivo, la aplicación te recordará las tareas programadas:</p>
-    <ul><li>Un día antes del evento.</li><li>Una hora antes del evento.</li><li>Si la tarea está programada para hoy, dos horas antes.</li></ul>
-    <p>No necesitas crear varias alarmas manualmente.</p>
-
-    <p><b>✍️ 3. Añade notas manualmente</b></p>
-    <p>Puedes escribir una tarea, elegir una categoría, una fecha y la hora del recordatorio.</p>
-
-    <p><b>🔍 4. Encuentra rápidamente lo que necesitas</b></p>
-    <p>Usa la búsqueda y las categorías para encontrar las notas guardadas.</p>
-
-    <p><b>💾 5. Guarda una copia de seguridad</b></p>
-    <p>En los ajustes puedes exportar las notas a un archivo y después importarlas de nuevo en tu dispositivo.</p>
-
-    <p><b>✅ 6. Marca las tareas completadas</b></p>
-    <p>Cuando termines una tarea, márcala como completada. Así será más fácil controlar lo que todavía tienes que hacer.</p>
-
-    <p><b>Tu memoria queda libre para lo importante y tus tareas siempre están a mano.</b></p>
+    <p><b>Para qué sirve esta aplicación</b></p>
+    <p>Es tu segunda memoria. Dices la tarea y la hora, y la aplicación te lo recuerda sola.</p>
+    <p><b>Cómo usarla</b></p>
+    <p>1. Pulsa el micrófono.<br>2. Di la tarea y la hora, por ejemplo: «Recuérdame mañana a las 15:37 ir al médico.»<br>3. Revisa el texto y la hora, y confirma.</p>
+    <p><b>Cuándo llega el recordatorio</b></p>
+    <p>Después de guardar, la aplicación te recuerda sola:</p>
+    <ul><li>un día antes;</li><li>una hora antes;</li><li>a la hora indicada.</li></ul>
+    <p>Para eso, las notificaciones deben estar permitidas en el teléfono.</p>
+    <p>También puedes escribir la tarea a mano: abre «Mis recordatorios» y pulsa «＋ Nueva nota». Habla con calma y di la hora con claridad.</p>
+    <p>Los registros se quedan en este dispositivo. La copia de seguridad, la importación y el comentario están en Configuración.</p>
   `
 };
 
@@ -1750,6 +1606,43 @@ text('#settingsTitle', sl[0]);
 text('#backupSettingsTitle', sl[1]);
 text('#notificationSettingsTitle', sl[2]);
 text('#notificationSettingsText', sl[3]);
+  const settingsHintTexts = {
+  uk: [
+    'Тут можна зберегти всі записи у файл. Якщо зміниш телефон або записи зникнуть, цей файл можна імпортувати назад.',
+    'Якщо щось не працює або маєш ідею, напиши нам тут.'
+  ],
+  ru: [
+    'Здесь можно сохранить все записи в файл. Если сменишь телефон или записи пропадут, этот файл можно импортировать обратно.',
+    'Если что-то не работает или у тебя есть идея, напиши нам здесь.'
+  ],
+  de: [
+    'Hier kannst du alle Einträge in einer Datei speichern. Wenn du das Telefon wechselst oder Einträge verloren gehen, kannst du diese Datei wieder importieren.',
+    'Wenn etwas nicht funktioniert oder du eine Idee hast, schreib uns hier.'
+  ],
+  fr: [
+    'Ici, tu peux enregistrer toutes tes notes dans un fichier. Si tu changes de téléphone ou si les notes disparaissent, tu peux réimporter ce fichier.',
+    'Si quelque chose ne fonctionne pas ou si tu as une idée, écris-nous ici.'
+  ],
+  it: [
+    'Qui puoi salvare tutte le note in un file. Se cambi telefono o le note spariscono, puoi importare di nuovo questo file.',
+    'Se qualcosa non funziona o hai un’idea, scrivici qui.'
+  ],
+  en: [
+    'Here you can save all entries to a file. If you change phones or the entries disappear, you can import that file back.',
+    'If something does not work or you have an idea, write to us here.'
+  ],
+  pl: [
+    'Tutaj możesz zapisać wszystkie wpisy do pliku. Jeśli zmienisz telefon albo wpisy znikną, ten plik można zaimportować z powrotem.',
+    'Jeśli coś nie działa albo masz pomysł, napisz do nas tutaj.'
+  ],
+  es: [
+    'Aquí puedes guardar todos los registros en un archivo. Si cambias de teléfono o los registros desaparecen, puedes importar ese archivo de nuevo.',
+    'Si algo no funciona o tienes una idea, escríbenos aquí.'
+  ]
+};
+const settingsHints = settingsHintTexts[language] || settingsHintTexts.uk;
+text('#backupSettingsText', settingsHints[0]);
+text('#feedbackSettingsText', settingsHints[1]);
 
   const notificationButton = $('notificationToggle');
 
@@ -1820,6 +1713,10 @@ document.querySelectorAll('.category-box').forEach(button => {
         de: 'Aufgaben', fr: 'Tâches', it: 'Attività',
         en: 'Tasks', pl: 'Zadania', es: 'Tareas'
       },
+      'Уроки': {
+        de: 'Unterricht', fr: 'Cours', it: 'Lezioni',
+        en: 'Lessons', pl: 'Lekcje', es: 'Clases'
+      },
       'Місця': {
         de: 'Orte', fr: 'Lieux', it: 'Luoghi',
         en: 'Places', pl: 'Miejsca', es: 'Lugares'
@@ -1839,6 +1736,7 @@ document.querySelectorAll('.category-box').forEach(button => {
       'Зустрічі': 'Встречи',
       'Здоров’я': 'Здоровье',
       'Справи': 'Дела',
+      'Уроки': 'Уроки',
       'Місця': 'Места',
       'Нотатки': 'Заметки',
       'Їжа та кафе': 'Еда и кафе'
@@ -1953,7 +1851,7 @@ $('sendFeedback').addEventListener('click', async () => {
   }
 });
   
-const icons={'Покупки':'🛍','Ідеї':'💡','Місця':'📍','Рекомендації':'🎬','Справи':'✓','Зустрічі':'🩺','Здоров’я':'💊','Нотатки':'📝','Їжа та кафе':'🍽️','Інше':'✦'};
+const icons={'Покупки':'🛍','Ідеї':'💡','Місця':'📍','Рекомендації':'🎬','Справи':'✓','Уроки':'📘','Зустрічі':'🩺','Здоров’я':'💊','Нотатки':'📝','Їжа та кафе':'🍽️','Інше':'✦'};
 setAppLanguage(appLanguage);
 function load(){try{notes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(notes))notes=[]}catch(e){notes=[]}render()}
 function persist(){localStorage.setItem(KEY,JSON.stringify(notes));render()}
@@ -1968,6 +1866,7 @@ function categoryFor(text) {
   if (/фільм|серіал|книг|пісн|музик|порад|фильм|сериал|книг|песн|музык|совет|рекомендац|\bmovie\b|film|book\b|serie|musica|muzyka|película|pelicula/.test(t)) return 'Рекомендації';
   if (/відвід|поїхат|місц|адрес|посет|поехать|мест|address|adresse|indirizzo|\badres\b|dirección|direccion/.test(t)) return 'Місця';
   if (/ідея|придум|проєкт|бізнес|створ|проект|бизнес|создат|\bidea\b|idée|\bidee\b|pomysł|pomysl|proyecto|\bprojekt\b/.test(t)) return 'Ідеї';
+  if (/урок|уроків|занятт|домашн(?:є|єє|є завдання)|домашк|школ|універ|іспит|екзамен|контрольн|репетитор|домашнее задан|школ|университет|экзамен|контрольн|репетитор|homework|\blessons?\b|\bclass(?:es)?\b|\bschool\b|universit|\bexam\b|tutor|unterricht|hausaufgabe|lektion|schule|universität|prüfung|nachhilfe|\bleçon\b|\blecon\b|\bcours\b|devoir|école|ecole|université|universite|examen|lezione|lezioni|scuola|università|universita|esame|lekcj|zadanie domowe|szkoł|szkol|uniwersytet|egzamin|korepetyc|lecci[oó]n|deberes|\bclase\b|escuela|universidad|examen/.test(t)) return 'Уроки';
   if (/треба|зробити|купити|нагад|зателефон|написати|надо|нужно|сделать|напомн|позвон|написать|\bcall\b|\bphone\b|anrufen|anzurufen|appeler|chiamare|zadzwoni|llamar|\bemail\b|write to/.test(t)) return 'Справи';
 
   return 'Інше';
@@ -2020,6 +1919,42 @@ function fmtDate(d) {
     minute: '2-digit'
   });
 }
+function renderHomeNextReminder(){
+  const box = $('homeNextReminder');
+  if (!box) return;
+
+  const labels = {
+    uk: ['Найближче нагадування', 'Немає майбутніх нагадувань.'],
+    ru: ['Ближайшее напоминание', 'Нет предстоящих напоминаний.'],
+    de: ['Nächste Erinnerung', 'Keine kommenden Erinnerungen.'],
+    fr: ['Prochain rappel', 'Aucun rappel à venir.'],
+    it: ['Prossimo promemoria', 'Nessun promemoria imminente.'],
+    en: ['Next reminder', 'No upcoming reminders.'],
+    pl: ['Najbliższe przypomnienie', 'Brak nadchodzących przypomnień.'],
+    es: ['Próximo recordatorio', 'No hay recordatorios próximos.']
+  };
+  const copy = labels[appLanguage] || labels.uk;
+  const now = Date.now();
+  const next = notes
+    .filter(n => n.date && !n.done && new Date(n.date).getTime() >= now)
+    .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+
+  if (!next) {
+    box.className = 'home-next empty-next';
+    box.removeAttribute('role');
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<span class="home-next-label">' + escapeHtml(copy[0]) + '</span><strong>' + escapeHtml(copy[1]) + '</strong>';
+    return;
+  }
+
+  box.className = 'home-next';
+  box.setAttribute('role', 'button');
+  box.tabIndex = 0;
+  box.innerHTML =
+    '<span class="home-next-label">' + escapeHtml(copy[0]) + '</span>' +
+    '<strong>' + escapeHtml(next.text) + '</strong>' +
+    '<span class="meta">⏰ ' + escapeHtml(fmtDate(next.date)) + '</span>';
+}
 function render(){
   const q=$('search').value.toLowerCase().trim();
   const now=Date.now();
@@ -2032,6 +1967,7 @@ function render(){
   $('totalStat').textContent=notes.length;
   $('reminderStat').textContent=notes.filter(n=>n.date&&!n.done).length;
   $('categoryStat').textContent=new Set(notes.map(n=>n.category)).size;
+  renderHomeNextReminder();
 
   const grid=$('notesGrid');
 
@@ -2191,45 +2127,16 @@ window.openReminderNote = function(noteId) {
     openModal(note);
   }
 };
- $('quickAdd').onclick=()=>{
-  const input=$('quickInput');
-  const result=parseVoiceReminder(input.value);
-  console.log('ПЕРЕВІРКА QUICK ADD:', result);
-  if(!input.value.trim())return;
-
-if (result.date && new Date(result.date) <= new Date()) {
-  console.log('QUICK ADD: умова перенесення спрацювала', result.hasExplicitDate);
-  if (result.hasExplicitDate) {
-    const messages = {
-      uk: 'Цей час уже минув. Вибери майбутній час.',
-      ru: 'Это время уже прошло. Выбери будущее время.',
-      de: 'Diese Zeit ist bereits vorbei. Wähle eine zukünftige Zeit.',
-      en: 'This time has already passed. Choose a future time.',
-      fr: 'Cette heure est déjà passée. Choisis une heure future.',
-      it: 'Questo orario è già passato. Scegli un orario futuro.',
-      pl: 'Ten czas już minął. Wybierz przyszły termin.',
-      es: 'Esta hora ya ha pasado. Elige una hora futura.'
-    };
-
-    alert(messages[appLanguage] || messages.uk);
-    return;
+$('homeNextReminder')?.addEventListener('click', () => {
+  if ($('homeNextReminder').classList.contains('empty-next')) return;
+  document.querySelector('.nav-item[data-screen="screenReminders"]')?.click();
+});
+$('homeNextReminder')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('homeNextReminder').click();
   }
-
-  const nextDate = new Date(result.date);
-  nextDate.setDate(nextDate.getDate() + 1);
-
-  result.date =
-    nextDate.getFullYear() + '-' +
-    String(nextDate.getMonth() + 1).padStart(2, '0') + '-' +
-    String(nextDate.getDate()).padStart(2, '0') + 'T' +
-    String(nextDate.getHours()).padStart(2, '0') + ':' +
-    String(nextDate.getMinutes()).padStart(2, '0');
-}
-
-  add(result.text,'Автоматично',result.date);
-  input.value='';
-};
-$('quickInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('quickAdd').click()}});
+});
 $('addDetailed').onclick=()=>openModal();
 $('cancelModal').onclick=closeModal;
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
@@ -2364,7 +2271,7 @@ $('notesGrid').addEventListener('click',e=>{
     openModal(n);
   }
 });
-function backupStatus(message){$('quickStatus').textContent=message;setTimeout(()=>$('quickStatus').textContent='',6000)}
+function backupStatus(message){const el=$('backupStatus')||$('quickStatus');if(!el)return;el.textContent=message;setTimeout(()=>el.textContent='',6000)}
 $('exportBackup').onclick=()=>{
   try{
     const payload={
@@ -4811,6 +4718,111 @@ if (numericDateMatch) {
     'cincuenta y cinco': 55, 
   };
 
+  const addSpokenMinutes = (value, forms) => {
+    for (const form of forms) minuteWords[form] = value;
+  };
+
+  const ukMinuteUnits = {
+    1: ['одна', 'одну'], 2: ['дві'], 3: ['три'], 4: ['чотири'],
+    5: ['п’ять', "п'ять", 'пять'], 6: ['шість'], 7: ['сім'], 8: ['вісім'],
+    9: ['дев’ять', "дев'ять", 'девять']
+  };
+  const ukMinuteBase = {
+    1: ['одна'], 2: ['дві'], 3: ['три'], 4: ['чотири'], 5: ['п’ять', "п'ять", 'пять'],
+    6: ['шість'], 7: ['сім'], 8: ['вісім'], 9: ['дев’ять', "дев'ять", 'девять'],
+    10: ['десять'], 11: ['одинадцять'], 12: ['дванадцять'], 13: ['тринадцять'],
+    14: ['чотирнадцять'], 15: ['п’ятнадцять', "п'ятнадцять", 'пятнадцять'],
+    16: ['шістнадцять'], 17: ['сімнадцять'], 18: ['вісімнадцять'],
+    19: ['дев’ятнадцять', "дев'ятнадцять", 'девятнадцять']
+  };
+  for (const [value, forms] of Object.entries(ukMinuteBase)) addSpokenMinutes(Number(value), forms);
+  for (const [tens, tensWord] of [[20, 'двадцять'], [30, 'тридцять'], [40, 'сорок'], [50, 'п’ятдесят'], [50, "п'ятдесят"], [50, 'пятдесят']]) {
+    addSpokenMinutes(tens, [tensWord]);
+    for (const [unit, forms] of Object.entries(ukMinuteUnits)) {
+      addSpokenMinutes(tens + Number(unit), forms.map(form => `${tensWord} ${form}`));
+    }
+  }
+
+  const enMinuteUnits = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  addSpokenMinutes(0, ['zero', 'oh']);
+  ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty','thirty','forty','fifty']
+    .forEach((word, index) => addSpokenMinutes(index + 1, [word]));
+  for (const [tens, word] of [[20, 'twenty'], [30, 'thirty'], [40, 'forty'], [50, 'fifty']]) {
+    for (let unit = 1; unit <= 9; unit++) {
+      addSpokenMinutes(tens + unit, [`${word} ${enMinuteUnits[unit]}`, `${word}-${enMinuteUnits[unit]}`]);
+    }
+  }
+  for (let unit = 1; unit <= 9; unit++) addSpokenMinutes(unit, [`oh ${enMinuteUnits[unit]}`]);
+
+  const frMinuteValues = {
+    0: ['zéro', 'zero'], 1: ['un', 'une'], 2: ['deux'], 3: ['trois'], 4: ['quatre'], 5: ['cinq'],
+    6: ['six'], 7: ['sept'], 8: ['huit'], 9: ['neuf'], 10: ['dix'], 11: ['onze'], 12: ['douze'],
+    13: ['treize'], 14: ['quatorze'], 15: ['quinze'], 16: ['seize'], 17: ['dix-sept', 'dix sept'],
+    18: ['dix-huit', 'dix huit'], 19: ['dix-neuf', 'dix neuf'], 20: ['vingt'],
+    21: ['vingt et un', 'vingt-et-un', 'vingt et une', 'vingt-et-une'],
+    30: ['trente'], 31: ['trente et un', 'trente-et-un', 'trente et une', 'trente-et-une'], 40: ['quarante'],
+    41: ['quarante et un', 'quarante-et-un', 'quarante et une', 'quarante-et-une'], 50: ['cinquante'],
+    51: ['cinquante et un', 'cinquante-et-un', 'cinquante et une', 'cinquante-et-une']
+  };
+  for (const [value, forms] of Object.entries(frMinuteValues)) addSpokenMinutes(Number(value), forms);
+  for (const [unit, word] of Object.entries({ 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf' })) {
+    addSpokenMinutes(20 + Number(unit), [`vingt-${word}`, `vingt ${word}`]);
+    for (const [tens, tensWord] of [[30, 'trente'], [40, 'quarante'], [50, 'cinquante']]) {
+      addSpokenMinutes(tens + Number(unit), [`${tensWord}-${word}`, `${tensWord} ${word}`]);
+    }
+  }
+
+  const itMinuteBase = {
+    0: ['zero'], 1: ['uno'], 2: ['due'], 3: ['tre'], 4: ['quattro'], 5: ['cinque'], 6: ['sei'],
+    7: ['sette'], 8: ['otto'], 9: ['nove'], 10: ['dieci'], 11: ['undici'], 12: ['dodici'],
+    13: ['tredici'], 14: ['quattordici'], 15: ['quindici'], 16: ['sedici'], 17: ['diciassette'],
+    18: ['diciotto'], 19: ['diciannove'], 20: ['venti'], 30: ['trenta'], 40: ['quaranta'], 50: ['cinquanta']
+  };
+  for (const [value, forms] of Object.entries(itMinuteBase)) addSpokenMinutes(Number(value), forms);
+  const itUnits = { 1: 'uno', 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei', 7: 'sette', 8: 'otto', 9: 'nove' };
+  for (const [tens, tensWord] of [[20, 'venti'], [30, 'trenta'], [40, 'quaranta'], [50, 'cinquanta']]) {
+    for (const [unit, unitWord] of Object.entries(itUnits)) {
+      const stem = (unit === '1' || unit === '8') ? tensWord.slice(0, -1) : tensWord;
+      const compound = unit === '3' ? `${stem}tré` : `${stem}${unitWord}`;
+      addSpokenMinutes(tens + Number(unit), unit === '3' ? [compound, `${stem}tre`] : [compound]);
+    }
+  }
+
+  const plMinuteBase = {
+    0: ['zero'], 1: ['jeden', 'jedna'], 2: ['dwa', 'dwie'], 3: ['trzy'], 4: ['cztery'],
+    5: ['pięć', 'piec'], 6: ['sześć', 'szesc'], 7: ['siedem'], 8: ['osiem'], 9: ['dziewięć', 'dziewiec'],
+    10: ['dziesięć', 'dziesiec'], 11: ['jedenaście', 'jedenascie'], 12: ['dwanaście', 'dwanascie'],
+    13: ['trzynaście', 'trzynascie'], 14: ['czternaście', 'czternascie'], 15: ['piętnaście', 'pietnascie'],
+    16: ['szesnaście', 'szesnascie'], 17: ['siedemnaście', 'siedemnascie'], 18: ['osiemnaście', 'osiemnascie'],
+    19: ['dziewiętnaście', 'dziewietnascie'], 20: ['dwadzieścia', 'dwadziescia'],
+    30: ['trzydzieści', 'trzydziesci'], 40: ['czterdzieści', 'czterdziesci'], 50: ['pięćdziesiąt', 'piecdziesiat']
+  };
+  for (const [value, forms] of Object.entries(plMinuteBase)) addSpokenMinutes(Number(value), forms);
+  const plUnits = { 1: ['jeden', 'jedna'], 2: ['dwa', 'dwie'], 3: ['trzy'], 4: ['cztery'], 5: ['pięć', 'piec'], 6: ['sześć', 'szesc'], 7: ['siedem'], 8: ['osiem'], 9: ['dziewięć', 'dziewiec'] };
+  for (const [tens, tensWords] of [[20, ['dwadzieścia', 'dwadziescia']], [30, ['trzydzieści', 'trzydziesci']], [40, ['czterdzieści', 'czterdziesci']], [50, ['pięćdziesiąt', 'piecdziesiat']]]) {
+    for (const tensWord of tensWords) {
+      for (const [unit, forms] of Object.entries(plUnits)) {
+        addSpokenMinutes(tens + Number(unit), forms.map(form => `${tensWord} ${form}`));
+      }
+    }
+  }
+
+  const esMinuteBase = {
+    0: ['cero'], 1: ['uno', 'una'], 2: ['dos'], 3: ['tres'], 4: ['cuatro'], 5: ['cinco'], 6: ['seis'],
+    7: ['siete'], 8: ['ocho'], 9: ['nueve'], 10: ['diez'], 11: ['once'], 12: ['doce'], 13: ['trece'],
+    14: ['catorce'], 15: ['quince'], 16: ['dieciséis', 'dieciseis'], 17: ['diecisiete'], 18: ['dieciocho'],
+    19: ['diecinueve'], 20: ['veinte'], 21: ['veintiuno', 'veintiún', 'veintiun'], 22: ['veintidós', 'veintidos'],
+    23: ['veintitrés', 'veintitres'], 24: ['veinticuatro'], 25: ['veinticinco'], 26: ['veintiséis', 'veintiseis'],
+    27: ['veintisiete'], 28: ['veintiocho'], 29: ['veintinueve'], 30: ['treinta'], 40: ['cuarenta'], 50: ['cincuenta']
+  };
+  for (const [value, forms] of Object.entries(esMinuteBase)) addSpokenMinutes(Number(value), forms);
+  const esUnits = { 1: ['uno', 'una'], 2: ['dos'], 3: ['tres'], 4: ['cuatro'], 5: ['cinco'], 6: ['seis'], 7: ['siete'], 8: ['ocho'], 9: ['nueve'] };
+  for (const [tens, tensWord] of [[30, 'treinta'], [40, 'cuarenta'], [50, 'cincuenta']]) {
+    for (const [unit, forms] of Object.entries(esUnits)) {
+      addSpokenMinutes(tens + Number(unit), forms.map(form => `${tensWord} y ${form}`));
+    }
+  }
+
   // Автоматичне формування російських складених хвилин
   const russianMinuteTens = {
     'двадцать': 20,
@@ -5991,36 +6003,30 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
    // Англійський цифровий час словами: six thirty, seven fifteen тощо
   if (!timeMatch && activeLanguage === 'en') {
     const englishWordTimeMatch = text.match(
-      /(?<![\p{L}\p{N}])(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:oh\s+)?(five|ten|fifteen|twenty-five|twenty five|twenty|thirty-five|thirty five|thirty|forty-five|forty five|forty|fifty-five|fifty five|fifty)(?![\p{L}\p{N}])/iu
+      new RegExp(
+        '(?<![\\p{L}\\p{N}])(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[-\\s](?:one|two|three))?|\\d{1,2})\\s+(?:oh\\s+)?(' +
+        minutePattern +
+        '|\\d{1,2})(?![\\p{L}\\p{N}])',
+        'iu'
+      )
     );
 
     if (englishWordTimeMatch) {
       const englishHours = {
         one: 1, two: 2, three: 3, four: 4,
         five: 5, six: 6, seven: 7, eight: 8,
-        nine: 9, ten: 10, eleven: 11, twelve: 12
+        nine: 9, ten: 10, eleven: 11, twelve: 12,
+        thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+        'twenty one': 21, 'twenty-one': 21,
+        'twenty two': 22, 'twenty-two': 22,
+        'twenty three': 23, 'twenty-three': 23
       };
 
-      const englishWordMinutes = {
-        five: 5,
-        ten: 10,
-        fifteen: 15,
-        twenty: 20,
-        'twenty-five': 25,
-        'twenty five': 25,
-        thirty: 30,
-        'thirty-five': 35,
-        'thirty five': 35,
-        forty: 40,
-        'forty-five': 45,
-        'forty five': 45,
-        fifty: 50,
-        'fifty-five': 55,
-        'fifty five': 55
-      };
-
-      hour = englishHours[englishWordTimeMatch[1].toLowerCase()];
-      minute = englishWordMinutes[englishWordTimeMatch[2].toLowerCase()];
+      const hourToken = englishWordTimeMatch[1].toLowerCase();
+      const minuteToken = englishWordTimeMatch[2].toLowerCase();
+      hour = /^\d+$/.test(hourToken) ? Number(hourToken) : englishHours[hourToken];
+      minute = /^\d+$/.test(minuteToken) ? Number(minuteToken) : minuteWords[minuteToken];
       timeMatch = englishWordTimeMatch;
     }
   }
@@ -6117,14 +6123,37 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
         timeMatch[0] += spanishQuarterMatch[0];
       }
 
-      // Іспанські хвилини: "y veinte", "y diez", "y cinco" тощо
+      // Італійські хвилини: "e ventisei", "e 26"
+      const italianMinuteMatch = text
+        .slice(timeMatch.index + timeMatch[0].length)
+        .match(new RegExp('^\\s+e\\s+(' + minutePattern + '|\\d{1,2})(?![\\p{L}\\p{N}])', 'iu'));
+
+      if (italianMinuteMatch) {
+        const token = italianMinuteMatch[1].toLowerCase();
+        minute = /^\d+$/.test(token) ? Number(token) : minuteWords[token];
+        timeMatch[0] += italianMinuteMatch[0];
+      }
+
+      // Іспанські хвилини: "y veintiséis", "y 26" тощо
       const spanishMinuteMatch = text
         .slice(timeMatch.index + timeMatch[0].length)
-        .match(/^\s+y\s+(treinta y cinco|cuarenta y cinco|cincuenta y cinco|veinticinco|cinco|diez|quince|veinte|treinta|cuarenta|cincuenta)(?![\p{L}\p{N}])/iu);
+        .match(new RegExp('^\\s+y\\s+(' + minutePattern + '|\\d{1,2})(?![\\p{L}\\p{N}])', 'iu'));
 
       if (spanishMinuteMatch) {
-        minute = minuteWords[spanishMinuteMatch[1].toLowerCase()];
+        const token = spanishMinuteMatch[1].toLowerCase();
+        minute = /^\d+$/.test(token) ? Number(token) : minuteWords[token];
         timeMatch[0] += spanishMinuteMatch[0];
+      }
+
+      // Німецькі хвилини після Uhr: "9 Uhr 26", "neun Uhr sechsundzwanzig"
+      const germanUhrMinuteMatch = text
+        .slice(timeMatch.index + timeMatch[0].length)
+        .match(new RegExp('^\\s+Uhr\\s+(' + minutePattern + '|\\d{1,2})(?![\\p{L}\\p{N}])', 'iu'));
+
+      if (germanUhrMinuteMatch) {
+        const token = germanUhrMinuteMatch[1].toLowerCase();
+        minute = /^\d+$/.test(token) ? Number(token) : minuteWords[token];
+        timeMatch[0] += germanUhrMinuteMatch[0];
       }
 
       // Іспанське "menos cuarto" — без чверті
@@ -6151,28 +6180,37 @@ const hourPatternForParsing = (friendActionContext || frenchArticleContext || it
     minute = 45;
   }
 
-  // Якщо основний розбір не знайшов час, беремо його з мовного модуля.
-  if (!timeMatch) {
+  // Мовний модуль доповнює час, якщо основний розбір не знайшов його
+  // або взяв лише голу годину з довшої розмовної фрази.
+  {
     const languageModule = window.voiceLanguages?.[activeLanguage];
     const parsed = typeof languageModule?.parseAbsoluteTime === 'function'
       ? languageModule.parseAbsoluteTime(text)
       : null;
     const parsedHour = parsed?.value?.hour ?? parsed?.hour;
     const parsedMinute = parsed?.value?.minute ?? parsed?.minute;
-
-    if (
-      parsed &&
-      typeof parsed.match === 'string' &&
-      parsed.match &&
+    const currentMatch = timeMatch ? String(timeMatch[0] || '') : '';
+    const moduleMatch = typeof parsed?.match === 'string' ? parsed.match : '';
+    const moduleIsRicher = Boolean(
+      moduleMatch &&
       Number.isInteger(parsedHour) &&
-      Number.isInteger(parsedMinute)
-    ) {
+      Number.isInteger(parsedMinute) &&
+      (
+        !timeMatch ||
+        (
+          moduleMatch.length > currentMatch.length &&
+          (parsedHour !== hour || parsedMinute !== minute)
+        )
+      )
+    );
+
+    if (moduleIsRicher) {
       hour = parsedHour;
       minute = parsedMinute;
-      timeMatch = [parsed.match];
+      timeMatch = [moduleMatch];
       timeMatch.index = Number.isInteger(parsed.index)
         ? parsed.index
-        : text.indexOf(parsed.match);
+        : text.indexOf(moduleMatch);
       timeMatch.input = text;
     }
   }
@@ -6695,14 +6733,14 @@ if (!hasExplicitClockTime) {
   let recognitionTimer = null;
   $('micBtn').onclick=()=>{const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if (!SpeechRecognition) {
   const unsupportedMessages = {
-    uk: 'Голосове введення не підтримується цим браузером. Спробуй Chrome або введи текст.',
-    ru: 'Голосовой ввод не поддерживается этим браузером. Попробуй Chrome или введи текст.',
-    de: 'Spracheingabe wird von diesem Browser nicht unterstützt. Versuche Chrome oder gib den Text ein.',
-    en: 'Voice input is not supported by this browser. Try Chrome or enter the text.',
-    fr: 'La saisie vocale n’est pas prise en charge par ce navigateur. Essaie Chrome ou saisis le texte.',
-    it: 'La digitazione vocale non è supportata da questo browser. Prova Chrome o inserisci il testo.',
-    pl: 'Wprowadzanie głosowe nie jest obsługiwane przez tę przeglądarkę. Spróbuj użyć Chrome lub wpisz tekst.',
-    es: 'Este navegador no admite la entrada de voz. Prueba Chrome o escribe el texto.'
+    uk: 'Голосове введення не підтримується цим браузером. Спробуй Chrome або додай запис у «Мої нагадування».',
+    ru: 'Голосовой ввод не поддерживается этим браузером. Попробуй Chrome или добавь запись в «Мои напоминания».',
+    de: 'Spracheingabe wird von diesem Browser nicht unterstützt. Versuche Chrome oder füge den Eintrag unter «Meine Erinnerungen» hinzu.',
+    en: 'Voice input is not supported by this browser. Try Chrome or add the entry in “My reminders”.',
+    fr: 'La saisie vocale n’est pas prise en charge par ce navigateur. Essaie Chrome ou ajoute la note dans « Mes rappels ».',
+    it: 'La digitazione vocale non è supportata da questo browser. Prova Chrome o aggiungi la nota in « I miei promemoria ».',
+    pl: 'Wprowadzanie głosowe nie jest obsługiwane przez tę przeglądarkę. Spróbuj użyć Chrome lub dodaj wpis w «Moje przypomnienia».',
+    es: 'Este navegador no admite la entrada de voz. Prueba Chrome o añade la nota en «Mis recordatorios».'
   };
   $('voiceStatus').textContent = unsupportedMessages[appLanguage] || unsupportedMessages.uk;
   return;
@@ -6891,6 +6929,48 @@ console.log('ОБРАНИЙ ВАРІАНТ:', spokenText);
 };
 
 const voiceLabels = voiceResultLabels[appLanguage] || voiceResultLabels.uk;
+
+if (!String(result.text || '').trim()) {
+  const missingTaskMessages = {
+    uk: result.date
+      ? 'Справу не розпізнано. Допиши її у вікні або продиктуй ще раз.'
+      : 'Текст не розпізнано. Спробуй ще раз.',
+    ru: result.date
+      ? 'Дело не распознано. Допиши его в окне или продиктуй ещё раз.'
+      : 'Текст не распознан. Попробуй ещё раз.',
+    de: result.date
+      ? 'Die Aufgabe wurde nicht erkannt. Trage sie im Fenster ein oder sprich noch einmal.'
+      : 'Text wurde nicht erkannt. Bitte versuche es erneut.',
+    en: result.date
+      ? 'The task was not recognized. Type it in the window or speak again.'
+      : 'Speech was not recognized. Please try again.',
+    fr: result.date
+      ? 'La tâche n’a pas été reconnue. Écris-la dans la fenêtre ou redis-la.'
+      : 'Le texte n’a pas été reconnu. Réessaie.',
+    it: result.date
+      ? 'L’attività non è stata riconosciuta. Scrivila nella finestra o ripetila.'
+      : 'Il testo non è stato riconosciuto. Riprova.',
+    pl: result.date
+      ? 'Nie rozpoznano sprawy. Wpisz ją w oknie albo powiedz jeszcze raz.'
+      : 'Nie rozpoznano tekstu. Spróbuj ponownie.',
+    es: result.date
+      ? 'No se reconoció la tarea. Escríbela en la ventana o dila otra vez.'
+      : 'No se reconoció el texto. Inténtalo de nuevo.'
+  };
+
+  $('voiceStatus').textContent = missingTaskMessages[appLanguage] || missingTaskMessages.uk;
+
+  if (result.date) {
+    $('noteText').value = '';
+    $('noteCategory').value = 'Автоматично';
+    $('noteDate').value = result.date;
+    editingId = null;
+    $('modalTitle').textContent = voiceLabels.title;
+    $('modal').classList.add('open');
+    $('noteText').focus();
+  }
+  return;
+}
 
 $('modalTitle').textContent = voiceLabels.title;
 $('modal').classList.add('open');

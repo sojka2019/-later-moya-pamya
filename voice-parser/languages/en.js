@@ -398,9 +398,27 @@ export const enLanguage = Object.freeze({
       return null;
     }
 
-    const spoken = /(?<![\p{L}\p{N}])(?:(?<minute>five and a half|twenty-five|twenty five|a quarter|quarter|fifteen|thirty|twenty|half|ten|five|\d{1,2})\s+(?<direction>past|to)\s+(?<hour>one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})|(?<plainHour>one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?<plainMinute>\d{1,2}|five|ten|fifteen|twenty|twenty-five|twenty five|thirty)))(?![\p{L}\p{N}])/iu.exec(text);
+    const minuteValues = {
+      zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+      ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+      seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+      half: 30, quarter: 15, 'a quarter': 15, 'five and a half': 5
+    };
+    const minuteUnits = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    for (const [tens, word] of [[20, 'twenty'], [30, 'thirty'], [40, 'forty'], [50, 'fifty']]) {
+      for (let unit = 1; unit <= 9; unit++) {
+        minuteValues[`${word} ${minuteUnits[unit]}`] = tens + unit;
+        minuteValues[`${word}-${minuteUnits[unit]}`] = tens + unit;
+      }
+    }
+    for (let unit = 1; unit <= 9; unit++) {
+      minuteValues[`oh ${minuteUnits[unit]}`] = unit;
+      minuteValues[`o ${minuteUnits[unit]}`] = unit;
+    }
+    const minutePattern = Object.keys(minuteValues).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const hourPattern = Object.keys(this.clockHours).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const spoken = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?<minute>${minutePattern}|\d{1,2})\s+(?<direction>past|to)\s+(?<hour>one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})|(?<plainHour>${hourPattern}|\d{1,2})(?:\s+(?<plainMinute>${minutePattern}|\d{1,2})))(?![\p{L}\p{N}])`, 'iu').exec(text);
     if (spoken) {
-      const minuteValues = { half: 30, five: 5, ten: 10, fifteen: 15, twenty: 20, 'twenty-five': 25, 'twenty five': 25, thirty: 30, 'a quarter': 15, quarter: 15, 'five and a half': 5 };
       if (spoken.groups.direction) {
         const base = getHour(spoken.groups.hour);
         const token = spoken.groups.minute.toLocaleLowerCase('en-US');
@@ -411,7 +429,7 @@ export const enLanguage = Object.freeze({
         }
       } else {
         const hour = getHour(spoken.groups.plainHour);
-        const token = spoken.groups.plainMinute.toLocaleLowerCase('en-US');
+        const token = (spoken.groups.plainMinute || '0').toLocaleLowerCase('en-US');
         const minute = /^\d+$/u.test(token) ? Number(token) : minuteValues[token];
         if (Number.isInteger(hour) && Number.isInteger(minute)) add(spoken, hour, minute, 'spokenHourMinute');
       }
