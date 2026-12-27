@@ -507,6 +507,51 @@ textarea:focus {
   border-color: #8af4ff !important;
   box-shadow: 0 0 18px #35e7f266;
 }
+#screenReminders .section-head {
+  margin: 8px 0 10px;
+}
+#screenReminders .note-view-switch {
+  margin: 0 0 10px;
+}
+.reminder-add {
+  margin: 0 0 10px;
+}
+.reminder-add button {
+  width: 100%;
+}
+#screenReminders .toolbar {
+  margin-bottom: 10px;
+}
+.note {
+  padding: 12px 13px !important;
+  gap: 7px !important;
+  border-color: #8eabd8 !important;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(110, 186, 255, 0.14), transparent 58%),
+    linear-gradient(145deg, #1a2a4a, #10192e) !important;
+  box-shadow:
+    inset 0 0 22px rgba(130, 184, 255, 0.16),
+    0 8px 22px #0004 !important;
+}
+.note h3 {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.note .meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-actions {
+  gap: 6px !important;
+  padding-top: 2px !important;
+}
+.note-actions button {
+  min-height: 38px;
+  padding: 8px 6px !important;
+  white-space: nowrap;
+  font-size: 13px !important;
+}
 .home-next {
   margin-top: 16px;
   padding: 14px 16px;
@@ -983,10 +1028,7 @@ textarea:focus {
       </main>
       <main id="screenReminders" class="app-screen">
       <div class="section-head"><div><h2 id="memoryTitle">Твоя пам'ять</h2>
-<p id="memorySubtitle">Усе важливе — в одному місці.</p></div><div class="section-actions"><button class="secondary" id="addDetailed">＋ Новий запис</button></div></div>
-    <div class="toolbar" id="filters">
-  <input class="field" id="search" placeholder="⌕ Пошук за змістом…">
-</div>
+<p id="memorySubtitle">Усе важливе — в одному місці.</p></div></div>
  <div class="note-view-switch" role="group" aria-label="Показ записів">
   <button class="secondary active" id="showUpcomingNotes" type="button" aria-pressed="true">
     3 найближчі
@@ -998,6 +1040,10 @@ textarea:focus {
     ✓ Завершені
   </button>
  </div>
+    <div class="section-actions reminder-add"><button class="secondary" id="addDetailed">＋ Новий запис</button></div>
+    <div class="toolbar" id="filters">
+  <input class="field" id="search" placeholder="⌕ Пошук за змістом…">
+</div>
   <div class="grid" id="notesGrid"></div>
   </main>
   <main id="screenCategories" class="app-screen">
@@ -1981,14 +2027,14 @@ function render(){
     ? filtered.filter(n => !n.done)
     : upcoming.slice(0, 3);
 const noteTexts = {
-  uk: ['Додано', 'Змінити нагадування', '＋ Нагадати', 'Повернути', '✓ Готово'],
-  ru: ['Добавлено', 'Изменить напоминание', '＋ Напомнить', 'Вернуть', '✓ Готово'],
-  de: ['Hinzugefügt', 'Erinnerung ändern', '＋ Erinnern', 'Wiederherstellen', '✓ Erledigt'],
-  fr: ['Ajouté', 'Modifier le rappel', '＋ Rappeler', 'Restaurer', '✓ Terminé'],
-  it: ['Aggiunto', 'Modifica promemoria', '＋ Ricorda', 'Ripristina', '✓ Completato'],
-  en: ['Added', 'Change reminder', '＋ Remind me', 'Restore', '✓ Done'],
-  pl: ['Dodano', 'Zmień przypomnienie', '＋ Przypomnij', 'Przywróć', '✓ Gotowe'],
-  es: ['Añadido', 'Cambiar recordatorio', '＋ Recordar', 'Restaurar', '✓ Hecho']
+  uk: ['Додано', 'Змінити', 'Нагадати', 'Повернути', 'Готово'],
+  ru: ['Добавлено', 'Изменить', 'Напомнить', 'Вернуть', 'Готово'],
+  de: ['Hinzugefügt', 'Ändern', 'Erinnern', 'Wiederherstellen', 'Erledigt'],
+  fr: ['Ajouté', 'Modifier', 'Rappeler', 'Restaurer', 'Terminé'],
+  it: ['Aggiunto', 'Modifica', 'Ricorda', 'Ripristina', 'Fatto'],
+  en: ['Added', 'Change', 'Remind', 'Restore', 'Done'],
+  pl: ['Dodano', 'Zmień', 'Przypomnij', 'Przywróć', 'Gotowe'],
+  es: ['Añadido', 'Cambiar', 'Recordar', 'Restaurar', 'Hecho']
 };
 
 const nt = noteTexts[appLanguage] || noteTexts.uk;

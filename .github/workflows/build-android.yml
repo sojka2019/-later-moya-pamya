@@ -98,7 +98,7 @@ jobs:
           cat > native-app/capacitor.config.json <<'EOF_CAP'
           {
            "appId": "ch.pamyatai.remember.test23",
-           "appName": "Нагадування",
+           "appName": "Remember",
            "webDir": "dist"
           }
           EOF_CAP
@@ -740,7 +740,8 @@ jobs:
               button.style.display = 'none';
               button.style.width = '100%';
               button.style.margin = '0 0 6px';
-              sectionHead.insertAdjacentElement('afterend', button);
+              const reminderAnchor = document.getElementById('filters') || sectionHead;
+              reminderAnchor.insertAdjacentElement('afterend', button);
               const status = document.createElement('div');
               status.className = 'status';
               status.style.margin = '0 0 12px';
@@ -1393,7 +1394,7 @@ jobs:
 
           text = text.replace(
               'android:label="@string/app_name"',
-              'android:label="Нагадування"'
+              'android:label="Remember"'
           )
 
           # Вимикаємо Firebase Analytics до згоди користувача
