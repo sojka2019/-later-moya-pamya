@@ -1,0 +1,208 @@
+name: Build Android Release AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get current Remember website
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Restore Google Play upload key
+        shell: bash
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_RELEASE_KEYSTORE_BASE64"
+          test -n "$ANDROID_RELEASE_STORE_PASSWORD"
+          test -n "$ANDROID_RELEASE_KEY_PASSWORD"
+          test -n "$ANDROID_RELEASE_KEY_ALIAS"
+          mkdir -p "$HOME/.android"
+          echo "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/remember-upload.jks"
+          chmod 600 "$HOME/.android/remember-upload.jks"
+
+      - name: Prepare Android app from the existing site
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y imagemagick python3-pil
+          python3 mobile/prepare-web.py --out native-app
+
+      - name: Install web and Capacitor packages
+        working-directory: native-app
+        run: npm install --no-audit --no-fund
+
+      - name: Check native reminder module
+        working-directory: native-app
+        run: node --check native-reminders.js
+
+      - name: Build the web files for Android
+        working-directory: native-app
+        run: npm run build
+
+      - name: Generate signed release Android project
+        working-directory: native-app
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          npm install --no-save @capacitor/assets --no-audit --no-fund
+          npx cap add android
+          test -n "$GOOGLE_SERVICES_JSON"
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          npx cap sync android
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+
+          root_gradle = Path("android/build.gradle")
+          app_gradle = Path("android/app/build.gradle")
+
+          root_text = root_gradle.read_text(encoding="utf-8")
+          if "com.google.gms:google-services" not in root_text:
+              root_text, count = re.subn(
+                  r"(buildscript\s*\{.*?dependencies\s*\{)",
+                  r"\1\n        classpath 'com.google.gms:google-services:4.6.0'",
+                  root_text,
+                  count=1,
+                  flags=re.S,
+              )
+              if count != 1:
+                  raise SystemExit("Не знайдено buildscript dependencies")
+              root_gradle.write_text(root_text, encoding="utf-8")
+
+          app_text = app_gradle.read_text(encoding="utf-8")
+          app_text = re.sub(r'versionCode\s+\d+', 'versionCode 3', app_text, count=1)
+          app_text = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.0"', app_text, count=1)
+          if not re.search(r'versionCode\s+3\b', app_text):
+              raise SystemExit("versionCode 3 не встановлено")
+
+          if "com.google.gms.google-services" not in app_text:
+              app_text = app_text.rstrip() + "\n\napply plugin: 'com.google.gms.google-services'\n"
+
+          alias = os.environ["ANDROID_RELEASE_KEY_ALIAS"]
+          store_password = os.environ["ANDROID_RELEASE_STORE_PASSWORD"].replace('"', '\\"')
+          key_password = os.environ["ANDROID_RELEASE_KEY_PASSWORD"].replace('"', '\\"')
+          signing = f'''
+              signingConfigs {{
+                  release {{
+                      storeFile file(System.getenv("HOME") + "/.android/remember-upload.jks")
+                      storePassword "{store_password}"
+                      keyAlias "{alias}"
+                      keyPassword "{key_password}"
+                  }}
+              }}
+          '''
+          if "signingConfigs {" not in app_text:
+              app_text = app_text.replace("android {", "android {\n" + signing, 1)
+          app_text = app_text.replace(
+              "buildTypes {",
+              "buildTypes {\n        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false\n        }",
+              1,
+          )
+          app_gradle.write_text(app_text, encoding="utf-8")
+          PY
+
+          sed -i '/^android[[:space:]]*{/a\    compileSdk 36' android/app/build.gradle
+          sed -i 's/targetSdkVersion [0-9][0-9]*/targetSdkVersion 36/' android/variables.gradle || true
+          mkdir -p assets
+          cp ../icon-512.png assets/icon.png
+          npx capacitor-assets generate --android
+          declare -A icon_sizes=( [ldpi]=36 [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+          declare -A adaptive_sizes=( [ldpi]=81 [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
+          for density in ldpi mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            size=${icon_sizes[$density]}
+            convert assets/icon.png -resize ${size}x${size} "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            convert assets/icon.png -resize ${size}x${size} "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+            adaptive_size=${adaptive_sizes[$density]}
+            convert assets/icon.png -resize ${adaptive_size}x${adaptive_size} "android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          text = text.replace('android:label="@string/app_name"', 'android:label="Remember"')
+          analytics = """        <meta-data
+              android:name="firebase_analytics_collection_enabled"
+              android:value="false" />"""
+          if 'firebase_analytics_collection_enabled' not in text:
+              text, count = re.subn(
+                  r'(<application\b[^>]*>)',
+                  lambda match: match.group(1) + "\n" + analytics,
+                  text,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit("Не знайдено тег application")
+          for permission in (
+              'android.permission.RECORD_AUDIO',
+              'android.permission.SCHEDULE_EXACT_ALARM',
+          ):
+              if permission not in text:
+                  text = text.replace(
+                      "<application",
+                      f'    <uses-permission android:name="{permission}" />\n\n    <application',
+                      1,
+                  )
+          manifest.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Build Google Play App Bundle
+        working-directory: native-app/android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Verify release bundle signature
+        working-directory: native-app/android
+        env:
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -f "$AAB"
+          jarsigner -verify "$AAB"
+          keytool -list -v \
+            -keystore "$HOME/.android/remember-upload.jks" \
+            -storepass "$ANDROID_RELEASE_STORE_PASSWORD" \
+            -alias "$ANDROID_RELEASE_KEY_ALIAS"
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remember-release-aab
+          path: native-app/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30

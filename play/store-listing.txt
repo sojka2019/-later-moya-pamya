@@ -1,0 +1,43 @@
+Google Play — тексти для картки додатка
+
+Назва додатка (до 30 символів):
+Remember: голосові нагадування
+
+Короткий опис (до 80 символів):
+Скажи справу і час — Remember збереже нагадування і вчасно попередить.
+
+Повний опис:
+Remember — твоя друга пам’ять.
+
+Натисни мікрофон і скажи, що треба зробити і коли. Наприклад:
+«Нагадай мені завтра о 15:37 піти до лікаря».
+
+Додаток розпізнає справу і час, покаже вікно перевірки, і після підтвердження поставить нагадування:
+• за добу, якщо цей час ще попереду
+• за годину
+• у вказаний час
+
+Можна також створити запис вручну, знайти його пошуком і розкласти за категоріями: покупки, зустрічі, здоров’я, уроки, справи та інші.
+
+Мови: українська, російська, німецька, англійська, французька, італійська, польська, іспанська.
+
+Записи зберігаються на телефоні. Резервну копію можна зберегти у файл і пізніше імпортувати назад.
+
+Категорія магазину:
+Продуктивність
+
+Контактний email розробника:
+вкажи свою пошту в Play Console
+
+Політика конфіденційності:
+https://sojka2019.github.io/-later-moya-pamya/privacy.html
+
+English short description:
+Say the task and time. Remember saves it and reminds you when it matters.
+
+English full description:
+Remember is a voice reminder app.
+
+Tap the microphone and say what to do and when. The app recognizes the task and time, shows a confirmation screen, then reminds you a day before, an hour before, and at the chosen time.
+
+You can also add reminders manually, search them, and sort them by category. Reminder texts stay on the phone. Optional usage statistics never include reminder text or audio.

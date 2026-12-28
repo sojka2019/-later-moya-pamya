@@ -30,6 +30,39 @@ window.logAppAnalytics = async function(name, params = {}) {
   }
 };
 
+window.setAppAnalyticsLanguage = async function(language) {
+  if (localStorage.getItem(ANALYTICS_CONSENT_KEY) !== 'granted') {
+    return;
+  }
+
+  try {
+    await FirebaseAnalytics.setUserProperty({
+      key: 'app_language',
+      value: String(language || getAppLanguage())
+    });
+  } catch (error) {
+    console.error('Analytics language error:', error);
+  }
+};
+
+window.setAppAnalyticsScreen = async function(screenName) {
+  if (localStorage.getItem(ANALYTICS_CONSENT_KEY) !== 'granted') {
+    return;
+  }
+
+  try {
+    await FirebaseAnalytics.setCurrentScreen({
+      screenName,
+      screenClassOverride: screenName
+    });
+    await window.logAppAnalytics('screen_view', {
+      screen_name: screenName
+    });
+  } catch (error) {
+    console.error('Analytics screen error:', error);
+  }
+};
+
 async function applyAnalyticsConsent(consent) {
   const granted = consent === 'granted';
 
@@ -70,9 +103,13 @@ async function initializeAnalyticsConsent() {
   await applyAnalyticsConsent(consent);
 }
 if (Capacitor.isNativePlatform()) {
-   initializeAnalyticsConsent().then(() => {
+   initializeAnalyticsConsent().then(async () => {
     if (localStorage.getItem('analytics-consent-v1') === 'granted') {
-      window.logAppAnalytics('app_open');
+      await window.setAppAnalyticsLanguage(getAppLanguage());
+      await window.logAppAnalytics('app_open', {
+        language: getAppLanguage()
+      });
+      await window.setAppAnalyticsScreen('home');
     }
   }).catch(error => {
     console.error('Analytics consent setup error:', error);
@@ -1049,16 +1086,64 @@ if (Capacitor.isNativePlatform()) {
       async function updateAnalyticsSettingsButton() {
         const consent = localStorage.getItem(ANALYTICS_CONSENT_KEY);
 
+        const analyticsTexts = {
+          uk: {
+            on: '🔕 Вимкнути статистику',
+            off: '📊 Увімкнути статистику',
+            enabled: 'Статистика використання ввімкнена. Особистий вміст нагадувань та аудіо не передаються.',
+            disabled: 'Статистика використання вимкнена. Можеш дозволити збір статистики в будь-який момент.'
+          },
+          ru: {
+            on: '🔕 Выключить статистику',
+            off: '📊 Включить статистику',
+            enabled: 'Статистика использования включена. Личное содержимое напоминаний и аудио не передаются.',
+            disabled: 'Статистика использования выключена. Можно разрешить сбор статистики в любой момент.'
+          },
+          de: {
+            on: '🔕 Statistik ausschalten',
+            off: '📊 Statistik einschalten',
+            enabled: 'Nutzungsstatistik ist eingeschaltet. Erinnerungstexte und Audio werden nicht übertragen.',
+            disabled: 'Nutzungsstatistik ist ausgeschaltet. Du kannst sie jederzeit erlauben.'
+          },
+          fr: {
+            on: '🔕 Désactiver les statistiques',
+            off: '📊 Activer les statistiques',
+            enabled: 'Les statistiques d’utilisation sont activées. Les textes et l’audio ne sont pas transmis.',
+            disabled: 'Les statistiques d’utilisation sont désactivées. Tu peux les autoriser à tout moment.'
+          },
+          it: {
+            on: '🔕 Disattiva statistiche',
+            off: '📊 Attiva statistiche',
+            enabled: 'Le statistiche di utilizzo sono attive. Testi e audio non vengono trasmessi.',
+            disabled: 'Le statistiche di utilizzo sono disattivate. Puoi attivarle in qualsiasi momento.'
+          },
+          en: {
+            on: '🔕 Turn statistics off',
+            off: '📊 Turn statistics on',
+            enabled: 'Usage statistics are on. Reminder text and audio are not transmitted.',
+            disabled: 'Usage statistics are off. You can allow them at any time.'
+          },
+          pl: {
+            on: '🔕 Wyłącz statystyki',
+            off: '📊 Włącz statystyki',
+            enabled: 'Statystyki użytkowania są włączone. Treść przypomnień i audio nie są przesyłane.',
+            disabled: 'Statystyki użytkowania są wyłączone. Możesz je włączyć w dowolnej chwili.'
+          },
+          es: {
+            on: '🔕 Desactivar estadísticas',
+            off: '📊 Activar estadísticas',
+            enabled: 'Las estadísticas de uso están activadas. No se transmiten textos ni audio.',
+            disabled: 'Las estadísticas de uso están desactivadas. Puedes permitirlas en cualquier momento.'
+          }
+        };
+        const analyticsText = analyticsTexts[getAppLanguage()] || analyticsTexts.uk;
+
         analyticsSettingsButton.textContent =
-          consent === 'granted'
-            ? '🔕 Вимкнути статистику'
-            : '📊 Увімкнути статистику';
+          consent === 'granted' ? analyticsText.on : analyticsText.off;
 
         if (analyticsSettingsText) {
           analyticsSettingsText.textContent =
-            consent === 'granted'
-              ? 'Статистика використання ввімкнена. Особистий вміст нагадувань та аудіо не передаються.'
-              : 'Статистика використання вимкнена. Можеш дозволити збір статистики в будь-який момент.';
+            consent === 'granted' ? analyticsText.enabled : analyticsText.disabled;
         }
       }
 
@@ -1069,6 +1154,10 @@ if (Capacitor.isNativePlatform()) {
         try {
           localStorage.setItem(ANALYTICS_CONSENT_KEY, newConsent);
           await applyAnalyticsConsent(newConsent);
+          if (newConsent === 'granted') {
+            await window.setAppAnalyticsLanguage(getAppLanguage());
+            await window.logAppAnalytics('analytics_enabled');
+          }
           await updateAnalyticsSettingsButton();
         } catch (error) {
           console.error('Analytics settings error:', error);

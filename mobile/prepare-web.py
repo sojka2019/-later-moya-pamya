@@ -29,6 +29,7 @@ def main() -> None:
     (out / "assets").mkdir()
 
     shutil.copy2(ROOT / "index.html", out / "index.html")
+    shutil.copy2(ROOT / "privacy.html", out / "privacy.html")
     copy_tree(ROOT / "voice-parser", out / "voice-parser")
     shutil.copy2(ROOT / "manifest.json", out / "public" / "manifest.json")
     shutil.copy2(ROOT / "icon-192.png", out / "public" / "icon-192.png")

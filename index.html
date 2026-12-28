@@ -861,6 +861,9 @@ textarea:focus {
   <button class="secondary" id="feedbackBtn" type="button" style="width:100%">
     ✉️ Повідомити про помилку / Поділитися ідеєю
   </button>
+  <p style="margin:16px 0 0;font-size:14px">
+    <a id="privacyLink" href="./privacy.html">Політика конфіденційності</a>
+  </p>
 </div>
   </div>
 </div>
@@ -1689,6 +1692,28 @@ text('#notificationSettingsText', sl[3]);
 const settingsHints = settingsHintTexts[language] || settingsHintTexts.uk;
 text('#backupSettingsText', settingsHints[0]);
 text('#feedbackSettingsText', settingsHints[1]);
+const privacyLinkTexts = {
+  uk: 'Політика конфіденційності',
+  ru: 'Политика конфиденциальности',
+  de: 'Datenschutzerklärung',
+  fr: 'Politique de confidentialité',
+  it: 'Informativa sulla privacy',
+  en: 'Privacy policy',
+  pl: 'Polityka prywatności',
+  es: 'Política de privacidad'
+};
+text('#privacyLink', privacyLinkTexts[language] || privacyLinkTexts.uk);
+const analyticsTitleTexts = {
+  uk: 'Статистика використання',
+  ru: 'Статистика использования',
+  de: 'Nutzungsstatistik',
+  fr: 'Statistiques d’utilisation',
+  it: 'Statistiche di utilizzo',
+  en: 'Usage statistics',
+  pl: 'Statystyki użytkowania',
+  es: 'Estadísticas de uso'
+};
+text('#analyticsSettingsTitle', analyticsTitleTexts[language] || analyticsTitleTexts.uk);
 
   const notificationButton = $('notificationToggle');
 
@@ -1807,6 +1832,7 @@ $('languageSelect').addEventListener('change', (event) => {
     window.logAppAnalytics?.('language_changed', {
       language: selectedLanguage
     });
+    window.setAppAnalyticsLanguage?.(selectedLanguage);
   }
 
   if (window.updateNativeReminderButtonLanguage) {
@@ -2229,7 +2255,9 @@ $('saveNote').onclick=()=>{
     });
 
     if (localStorage.getItem('analytics-consent-v1') === 'granted') {
-     window.logAppAnalytics?.('reminder_created');
+     window.logAppAnalytics?.('reminder_created', {
+      has_date: date ? 'yes' : 'no'
+     });
     }
   }
 
@@ -7290,6 +7318,7 @@ document.addEventListener('visibilitychange', () => {
     if (target === 'screenSettings') {
       const settingsPanel = document.getElementById('settingsPanel');
       if (settingsPanel) settingsPanel.style.display = 'block';
+      window.setAppAnalyticsScreen?.('settings');
       return;
     }
 
@@ -7304,6 +7333,12 @@ document.addEventListener('visibilitychange', () => {
     });
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const screenNames = {
+      screenHome: 'home',
+      screenReminders: 'reminders',
+      screenCategories: 'categories'
+    };
+    window.setAppAnalyticsScreen?.(screenNames[target] || target);
   });
    </script>
 
