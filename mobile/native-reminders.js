@@ -374,10 +374,7 @@ if (Capacitor.isNativePlatform()) {
           }
           return;
         }
-        const quickInput = document.getElementById('quickInput');
-        const quickAdd = document.getElementById('quickAdd');
-        if (quickInput && quickAdd) {
-          const parsed = window.parseVoiceReminder(spokenText);
+        const parsed = window.parseVoiceReminder(spokenText);
 
           if (parsed.date && new Date(parsed.date).getTime() <= Date.now()) {
             if (parsed.hasExplicitDate) {
@@ -477,7 +474,6 @@ if (Capacitor.isNativePlatform()) {
                 ? voiceText.date + new Date(parsed.date).toLocaleString()
                 : voiceText.askDate);
           }
-        }
       } catch (error) {
         const errorMessage = String(error?.message || error);
 
