@@ -410,7 +410,7 @@ if (Capacitor.isNativePlatform()) {
 
           window.editingId = null;
 
-          const lang = getAppLanguage();
+          lang = getAppLanguage();
 
           const voiceTexts = {
             uk: {
