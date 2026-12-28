@@ -1,0 +1,69 @@
+name: Build iOS App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Get current Remember website
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare shared mobile app
+        run: python3 mobile/prepare-web.py --out mobile-build
+
+      - name: Install web and Capacitor packages
+        working-directory: mobile-build
+        run: npm install --no-audit --no-fund
+
+      - name: Check native reminder module
+        working-directory: mobile-build
+        run: node --check native-reminders.js
+
+      - name: Build the web files for iOS
+        working-directory: mobile-build
+        run: npm run build
+
+      - name: Generate iOS project, permissions and icons
+        working-directory: mobile-build
+        env:
+          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          set -euo pipefail
+          npm install --no-save @capacitor/assets --no-audit --no-fund
+          npx cap add ios
+          python3 ../mobile/patch-ios.py
+          if [ -n "${GOOGLE_SERVICE_INFO_PLIST:-}" ]; then
+            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist
+          else
+            echo "GOOGLE_SERVICE_INFO_PLIST is not set yet. iOS analytics can be added later."
+          fi
+          npx cap sync ios
+          npx capacitor-assets generate --ios
+
+      - name: Build iOS simulator app
+        working-directory: mobile-build/ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload iOS simulator build log
+        if: always()
+        run: |
+          echo "iOS simulator build finished. A signed iPhone build still needs an Apple Developer account."
