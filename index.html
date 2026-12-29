@@ -302,8 +302,8 @@ body::before {
   justify-content: center;
   align-items: center;
   width: 100%;
-  min-height: 230px;
-  margin-top: 8px;
+  min-height: 210px;
+  margin-top: 4px;
   isolation: isolate;
 }
 
@@ -368,13 +368,27 @@ body::before {
   display: block;
   width: 100%;
   max-width: 360px;
-  height: 240px;
+  height: 220px;
   overflow: visible;
   filter:
     drop-shadow(0 0 5px #35e7f2)
     drop-shadow(0 0 12px #8055f6);
   animation: arcBreath 3s ease-in-out infinite;
 }
+
+.sound-arcs path {
+  transform-origin: 180px 120px;
+  animation: arcPulse 3s ease-in-out infinite;
+}
+
+.sound-arcs g path:nth-child(1),
+.sound-arcs g path:nth-child(2) { animation-delay: 0s; }
+.sound-arcs g path:nth-child(3),
+.sound-arcs g path:nth-child(4) { animation-delay: .18s; }
+.sound-arcs g path:nth-child(5),
+.sound-arcs g path:nth-child(6) { animation-delay: .36s; }
+.sound-arcs g path:nth-child(7),
+.sound-arcs g path:nth-child(8) { animation-delay: .54s; }
  
 @keyframes arcBreath {
   0%, 100% {
@@ -387,6 +401,72 @@ body::before {
   }
 }
 
+@keyframes arcPulse {
+  0%, 100% { opacity: .28; }
+  50% { opacity: 1; }
+}
+
+.wave-bars {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 108px;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.wave-bars-left { left: 10px; }
+.wave-bars-right { right: 10px; }
+
+.wave-bars span {
+  display: block;
+  width: 5px;
+  height: 14px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #35e7f2, #8055f6 55%, #ff70d5);
+  box-shadow: 0 0 10px #35e7f2aa;
+  animation: waveBar 1.7s ease-in-out infinite;
+}
+
+.wave-bars span:nth-child(1) { --h: 22px; animation-delay: 0s; }
+.wave-bars span:nth-child(2) { --h: 46px; animation-delay: .12s; }
+.wave-bars span:nth-child(3) { --h: 72px; animation-delay: .24s; }
+.wave-bars span:nth-child(4) { --h: 38px; animation-delay: .36s; }
+.wave-bars span:nth-child(5) { --h: 58px; animation-delay: .18s; }
+.wave-bars span:nth-child(6) { --h: 28px; animation-delay: .3s; }
+
+@keyframes waveBar {
+  0%, 100% { height: 10px; opacity: .35; }
+  50% { height: var(--h, 36px); opacity: 1; }
+}
+
+.mic-ripples {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mic-ripples i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #7de7ff88;
+  animation: rippleOut 3.2s ease-out infinite;
+}
+
+.mic-ripples i:nth-child(2) { animation-delay: 1.05s; }
+.mic-ripples i:nth-child(3) { animation-delay: 2.1s; }
+
+@keyframes rippleOut {
+  0% { transform: scale(.62); opacity: .5; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
 .mic-stage.listening .sound-arcs {
   filter:
     drop-shadow(0 0 8px #fb7185)
@@ -395,6 +475,16 @@ body::before {
 }
 .mic-stage.listening .sound-arcs path {
   stroke: #fb7185;
+  animation-duration: .85s;
+}
+.mic-stage.listening .wave-bars span {
+  background: linear-gradient(180deg, #fecdd3, #fb7185 55%, #e11d48);
+  box-shadow: 0 0 10px #fb7185aa;
+  animation-duration: .7s;
+}
+.mic-stage.listening .mic-ripples i {
+  border-color: #fb7185aa;
+  animation-duration: 1.4s;
 }
   
 @keyframes arcListening {
@@ -405,6 +495,17 @@ body::before {
   50% {
     opacity: 1;
     transform: scaleX(1.05) scaleY(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-mic,
+  .sound-arcs,
+  .sound-arcs path,
+  .wave-bars span,
+  .mic-ripples i,
+  .mic-stage::before {
+    animation: none !important;
   }
 }
 
@@ -553,13 +654,29 @@ textarea:focus {
   font-size: 13px !important;
 }
 .home-next {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.home-next-item,
+.home-next.empty-next {
+  padding: 10px 12px;
+  border-radius: 14px;
   border: 1px solid #8eabd8;
   background: #243656;
   text-align: left;
+}
+.home-next-item {
   cursor: pointer;
+}
+.home-upcoming-title {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: #9fd7ff;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 .home-next-label {
   display: block;
@@ -571,8 +688,8 @@ textarea:focus {
 }
 .home-next strong {
   display: block;
-  margin-top: 6px;
-  font-size: 16px;
+  margin-top: 2px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 .home-next .meta {
@@ -584,6 +701,28 @@ textarea:focus {
   color: var(--muted);
   border-style: dashed;
   background: transparent;
+}
+.home-help {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.home-help .secondary {
+  min-height: 40px;
+}
+@media (max-width: 480px) {
+  .mic-stage { min-height: 168px; }
+  .mic-hero,
+  .studio-mic { width: 112px; height: 154px; }
+  .sound-arcs { height: 168px; }
+  .wave-bars { height: 86px; gap: 4px; }
+  .wave-bars span { width: 4px; }
+  .wave-bars span:nth-child(3) { --h: 58px; }
+  .mic-ripples { width: 132px; height: 132px; }
+  .hero h1 { font-size: 26px; }
+  .hero .card { padding: 16px; }
+  .stats { display: none; }
+  .app { padding-bottom: 132px; }
 }
 
 /* Категорії та нагадування */
@@ -645,7 +784,7 @@ textarea:focus {
 /* Мобільне відображення */
 @media(max-width: 600px) {
   .app {
-    padding: 12px 10px 105px;
+    padding: 12px 10px 140px;
   }
 
   .top {
@@ -896,10 +1035,12 @@ textarea:focus {
       <div class="eyebrow">Швидкий запис</div> 
       <h1 style="white-space:normal;overflow-wrap:anywhere;font-size:clamp(22px,7vw,30px);line-height:1.1;letter-spacing:-.04em"> Що і коли нагадати?
 </h1>
-     <p>Натисни 🎙 і скажи, що та коли нагадати. Перевір дані й натисни «Зберегти».</p>
+     <p>Натисни мікрофон і скажи справу та час.</p>
 
 <div class="mic-stage">
+  <div class="mic-ripples" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="mic-waves" aria-hidden="true">
+    <div class="wave-bars wave-bars-left"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <svg class="sound-arcs" viewBox="0 0 360 240">
       <defs>
         <linearGradient id="waveColor" x1="0" y1="0" x2="1" y2="0">
@@ -920,6 +1061,7 @@ textarea:focus {
   <path d="M255 8 C315 45 335 80 335 120 C335 160 315 195 255 232"/>
 </g>
     </svg>
+    <div class="wave-bars wave-bars-right"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 
   <button class="mic mic-hero" id="micBtn" aria-label="Продиктувати нагадування">
@@ -1009,15 +1151,11 @@ textarea:focus {
       <div class="home-next empty-next" id="homeNextReminder" role="status"></div>
       <div class="status" id="quickStatus" aria-live="polite"></div>
     </div> 
-    <div class="card capture-card">
-  <div class="eyebrow" id="memoryEyebrow">Твоя друга пам'ять</div>
-
-  <h2 id="howToTitle" style="font-size:22px;line-height:1.2;margin:12px 0">
-    📱 Як користуватися?
-  </h2>
-
+    <div class="home-help">
+  <span id="memoryEyebrow" hidden>Твоя друга пам'ять</span>
+  <span id="howToTitle" hidden>📱 Як користуватися?</span>
   <button id="helpBtn" class="secondary" type="button">
-    Дізнатися більше
+    Як користуватися?
   </button>
 </div>
   </section> 
@@ -1226,14 +1364,14 @@ document.querySelectorAll('.bottom-nav .nav-item').forEach((item, index) => {
 });
   
 const quickTranslations = {
-  uk: ['Швидкий запис', 'Що і коли нагадати?', 'Натисни 🎙 і скажи, що та коли нагадати. Перевір дані й натисни «Зберегти».'],
-  ru: ['Быстрая запись', 'Что и когда напомнить?', 'Нажми 🎙 и скажи, что и когда напомнить. Проверь данные и нажми «Сохранить».'],
-  de: ['Schnelle Notiz', 'Woran und wann erinnern?', 'Drücke 🎙 und sage, woran und wann du erinnert werden möchtest. Prüfe die Angaben und tippe auf «Speichern».'],
-  fr: ['Note rapide', 'À quoi et quand te rappeler ?', 'Appuie sur 🎙 et indique quoi et quand te rappeler. Vérifie les informations et appuie sur «Enregistrer».'],
-  it: ['Nota rapida', 'Cosa ricordare e quando?', 'Premi 🎙 e indica cosa ricordare e quando. Controlla i dati e premi «Salva».'],
-  en: ['Quick note', 'What should I remind you about, and when?', 'Tap 🎙 and say what to remember and when. Check the details and tap «Save».'],
-  pl: ['Szybki zapis', 'O czym i kiedy przypomnieć?', 'Naciśnij 🎙 i powiedz, o czym i kiedy przypomnieć. Sprawdź dane i naciśnij «Zapisz».'],
-  es: ['Nota rápida', '¿Qué recordar y cuándo?', 'Pulsa 🎙 y di qué quieres recordar y cuándo. Comprueba los datos y pulsa «Guardar».']
+  uk: ['Швидкий запис', 'Що і коли нагадати?', 'Натисни мікрофон і скажи справу та час.'],
+  ru: ['Быстрая запись', 'Что и когда напомнить?', 'Нажми микрофон и скажи дело и время.'],
+  de: ['Schnelle Notiz', 'Woran und wann erinnern?', 'Tippe auf das Mikrofon und sage Aufgabe und Zeit.'],
+  fr: ['Note rapide', 'À quoi et quand te rappeler ?', 'Appuie sur le micro et dis la tâche et l’heure.'],
+  it: ['Nota rapida', 'Cosa ricordare e quando?', 'Premi il microfono e di’ l’attività e l’ora.'],
+  en: ['Quick note', 'What should I remind you about, and when?', 'Tap the microphone and say the task and time.'],
+  pl: ['Szybki zapis', 'O czym i kiedy przypomnieć?', 'Naciśnij mikrofon i powiedz zadanie oraz godzinę.'],
+  es: ['Nota rápida', '¿Qué recordar y cuándo?', 'Pulsa el micrófono y di la tarea y la hora.']
 };
 
 const quickText = quickTranslations[language] || quickTranslations.uk;
@@ -1435,14 +1573,14 @@ if (feedbackMessage) feedbackMessage.placeholder = fl[5];
 const sendFeedbackButton = $('sendFeedback');
 if (sendFeedbackButton) sendFeedbackButton.textContent = fl[6];
   const helpUiTexts = {
-  uk: ["Твоя друга пам'ять", "📱 Як користуватися?", "Дізнатися більше"],
-  ru: ["Твоя вторая память", "📱 Как пользоваться?", "Узнать больше"],
-  de: ["Dein zweites Gedächtnis", "📱 So verwendest du die App", "Mehr erfahren"],
-  fr: ["Ta deuxième mémoire", "📱 Comment utiliser l’application ?", "En savoir plus"],
-  it: ["La tua seconda memoria", "📱 Come usare l’app", "Scopri di più"],
-  en: ["Your second memory", "📱 How to use the app", "Learn more"],
-  pl: ["Twoja druga pamięć", "📱 Jak korzystać z aplikacji", "Dowiedz się więcej"],
-  es: ["Tu segunda memoria", "📱 Cómo usar la aplicación", "Más información"]
+  uk: ["Твоя друга пам'ять", "📱 Як користуватися?", "Як користуватися?"],
+  ru: ["Твоя вторая память", "📱 Как пользоваться?", "Как пользоваться?"],
+  de: ["Dein zweites Gedächtnis", "📱 So verwendest du die App", "So verwendest du die App"],
+  fr: ["Ta deuxième mémoire", "📱 Comment utiliser l’application ?", "Comment utiliser l’application ?"],
+  it: ["La tua seconda memoria", "📱 Come usare l’app", "Come usare l’app"],
+  en: ["Your second memory", "📱 How to use the app", "How to use the app"],
+  pl: ["Twoja druga pamięć", "📱 Jak korzystać z aplikacji", "Jak korzystać z aplikacji"],
+  es: ["Tu segunda memoria", "📱 Cómo usar la aplicación", "Cómo usar la aplicación"]
 };
 
 const hu = helpUiTexts[language] || helpUiTexts.uk;
@@ -1996,22 +2134,23 @@ function renderHomeNextReminder(){
   if (!box) return;
 
   const labels = {
-    uk: ['Найближче нагадування', 'Немає майбутніх нагадувань.'],
-    ru: ['Ближайшее напоминание', 'Нет предстоящих напоминаний.'],
-    de: ['Nächste Erinnerung', 'Keine kommenden Erinnerungen.'],
-    fr: ['Prochain rappel', 'Aucun rappel à venir.'],
-    it: ['Prossimo promemoria', 'Nessun promemoria imminente.'],
-    en: ['Next reminder', 'No upcoming reminders.'],
-    pl: ['Najbliższe przypomnienie', 'Brak nadchodzących przypomnień.'],
-    es: ['Próximo recordatorio', 'No hay recordatorios próximos.']
+    uk: ['Найближчі справи', 'Немає майбутніх нагадувань.'],
+    ru: ['Ближайшие дела', 'Нет предстоящих напоминаний.'],
+    de: ['Nächste Aufgaben', 'Keine kommenden Erinnerungen.'],
+    fr: ['Prochaines tâches', 'Aucun rappel à venir.'],
+    it: ['Prossime attività', 'Nessun promemoria imminente.'],
+    en: ['Coming up', 'No upcoming reminders.'],
+    pl: ['Najbliższe sprawy', 'Brak nadchodzących przypomnień.'],
+    es: ['Próximas tareas', 'No hay recordatorios próximos.']
   };
   const copy = labels[appLanguage] || labels.uk;
   const now = Date.now();
-  const next = notes
+  const upcoming = notes
     .filter(n => n.date && !n.done && new Date(n.date).getTime() >= now)
-    .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 3);
 
-  if (!next) {
+  if (!upcoming.length) {
     box.className = 'home-next empty-next';
     box.removeAttribute('role');
     box.setAttribute('role', 'status');
@@ -2020,12 +2159,16 @@ function renderHomeNextReminder(){
   }
 
   box.className = 'home-next';
-  box.setAttribute('role', 'button');
-  box.tabIndex = 0;
+  box.removeAttribute('role');
+  box.removeAttribute('tabindex');
   box.innerHTML =
-    '<span class="home-next-label">' + escapeHtml(copy[0]) + '</span>' +
-    '<strong>' + escapeHtml(next.text) + '</strong>' +
-    '<span class="meta">⏰ ' + escapeHtml(fmtDate(next.date)) + '</span>';
+    '<span class="home-upcoming-title">' + escapeHtml(copy[0]) + '</span>' +
+    upcoming.map(next =>
+      '<div class="home-next-item" role="button" tabindex="0" data-note-id="' + escapeHtml(String(next.id)) + '">' +
+        '<strong>' + escapeHtml(next.text) + '</strong>' +
+        '<span class="meta">⏰ ' + escapeHtml(fmtDate(next.date)) + '</span>' +
+      '</div>'
+    ).join('');
 }
 function render(){
   const q=$('search').value.toLowerCase().trim();
@@ -2199,14 +2342,17 @@ window.openReminderNote = function(noteId) {
     openModal(note);
   }
 };
-$('homeNextReminder')?.addEventListener('click', () => {
-  if ($('homeNextReminder').classList.contains('empty-next')) return;
+$('homeNextReminder')?.addEventListener('click', e => {
+  const item = e.target.closest('.home-next-item');
+  if (!item) return;
   document.querySelector('.nav-item[data-screen="screenReminders"]')?.click();
 });
 $('homeNextReminder')?.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') {
+    const item = e.target.closest('.home-next-item');
+    if (!item) return;
     e.preventDefault();
-    $('homeNextReminder').click();
+    item.click();
   }
 });
 $('addDetailed').onclick=()=>openModal();

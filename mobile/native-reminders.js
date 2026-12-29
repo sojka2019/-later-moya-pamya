@@ -126,36 +126,36 @@ if (Capacitor.isNativePlatform()) {
   const voiceStatus = document.getElementById('voiceStatus');
   const initialMicTexts = {
     uk: {
-      title: 'Запам’ятати голосом',
-      hint: 'Натисни та продиктуй думку'
+      title: 'Сказати нагадування',
+      hint: 'Натисни й продиктуй справу та час'
     },
     ru: {
-      title: 'Запомнить голосом',
-      hint: 'Нажми и продиктуй напоминание'
+      title: 'Сказать напоминание',
+      hint: 'Нажми и продиктуй дело и время'
     },
     en: {
-      title: 'Remember by voice',
-      hint: 'Tap and dictate your reminder'
+      title: 'Speak a reminder',
+      hint: 'Tap and dictate your task and time'
     },
     de: {
-      title: 'Per Sprache merken',
-      hint: 'Tippe und sprich deine Erinnerung'
+      title: 'Erinnerung sprechen',
+      hint: 'Tippe und sprich deine Aufgabe und die Uhrzeit'
     },
     fr: {
-      title: 'Mémoriser par la voix',
-      hint: 'Appuie et dicte ton rappel'
+      title: 'Dicter un rappel',
+      hint: 'Appuie et dicte ta tâche et l’heure'
     },
     it: {
-      title: 'Ricorda con la voce',
-      hint: 'Tocca e detta il tuo promemoria'
+      title: 'Detta un promemoria',
+      hint: 'Premi e detta l’attività e l’ora'
     },
     pl: {
-      title: 'Zapamiętaj głosowo',
-      hint: 'Naciśnij i podyktuj przypomnienie'
+      title: 'Powiedz przypomnienie',
+      hint: 'Naciśnij i podyktuj zadanie oraz godzinę'
     },
     es: {
-      title: 'Recordar por voz',
-      hint: 'Pulsa y dicta tu recordatorio'
+      title: 'Dictar un recordatorio',
+      hint: 'Pulsa y dicta la tarea y la hora'
     }
   };
 
@@ -193,72 +193,72 @@ if (Capacitor.isNativePlatform()) {
             permission: 'Дозволь доступ до мікрофона в налаштуваннях телефону.',
             unavailable: 'На телефоні недоступне розпізнавання голосу.',
             listening: 'Слухаю тебе…',
-            hint: 'Скажи думку у вікні розпізнавання голосу',
-            title: 'Запам’ятати голосом',
-            idleHint: 'Натисни та продиктуй думку'
+            hint: 'Скажи справу і час',
+            title: 'Сказати нагадування',
+            idleHint: 'Натисни й продиктуй справу та час'
           },
           en: {
             checking: 'Checking microphone access…',
             permission: 'Allow microphone access in the phone settings.',
             unavailable: 'Voice recognition is unavailable on this phone.',
             listening: 'Listening…',
-            hint: 'Speak in the voice recognition window',
-            title: 'Remember by voice',
-            idleHint: 'Tap and dictate your reminder'
+            hint: 'Say the task and time',
+            title: 'Speak a reminder',
+            idleHint: 'Tap and dictate your task and time'
           },
           ru: {
             checking: 'Проверяю доступ к микрофону…',
             permission: 'Разреши доступ к микрофону в настройках телефона.',
             unavailable: 'На телефоне недоступно распознавание речи.',
             listening: 'Слушаю тебя…',
-            hint: 'Произнеси фразу в окне распознавания речи',
-            title: 'Запомнить голосом',
-            idleHint: 'Нажми и продиктуй напоминание'
+            hint: 'Скажи дело и время',
+            title: 'Сказать напоминание',
+            idleHint: 'Нажми и продиктуй дело и время'
           },
           de: {
             checking: 'Mikrofonzugriff wird geprüft…',
             permission: 'Erlaube den Mikrofonzugriff in den Telefoneinstellungen.',
             unavailable: 'Spracherkennung ist auf diesem Telefon nicht verfügbar.',
             listening: 'Ich höre zu…',
-            hint: 'Sprich im Fenster für die Spracherkennung',
-            title: 'Per Sprache merken',
-            idleHint: 'Tippe und sprich deine Erinnerung'
+            hint: 'Sage die Aufgabe und die Uhrzeit',
+            title: 'Erinnerung sprechen',
+            idleHint: 'Tippe und sprich deine Aufgabe und die Uhrzeit'
           },
           fr: {
             checking: 'Vérification de l’accès au microphone…',
             permission: 'Autorise l’accès au microphone dans les réglages du téléphone.',
             unavailable: 'La reconnaissance vocale est indisponible sur ce téléphone.',
             listening: 'Je t’écoute…',
-            hint: 'Parle dans la fenêtre de reconnaissance vocale',
-            title: 'Mémoriser par la voix',
-            idleHint: 'Appuie et dicte ton rappel'
+            hint: 'Dis la tâche et l’heure',
+            title: 'Dicter un rappel',
+            idleHint: 'Appuie et dicte ta tâche et l’heure'
           },
           it: {
             checking: 'Verifica dell’accesso al microfono…',
             permission: 'Consenti l’accesso al microfono nelle impostazioni del telefono.',
             unavailable: 'Il riconoscimento vocale non è disponibile su questo telefono.',
             listening: 'Ti ascolto…',
-            hint: 'Parla nella finestra di riconoscimento vocale',
-            title: 'Ricorda con la voce',
-            idleHint: 'Tocca e detta il tuo promemoria'
+            hint: 'Di’ l’attività e l’ora',
+            title: 'Detta un promemoria',
+            idleHint: 'Premi e detta l’attività e l’ora'
           },
           pl: {
             checking: 'Sprawdzanie dostępu do mikrofonu…',
             permission: 'Zezwól na dostęp do mikrofonu w ustawieniach telefonu.',
             unavailable: 'Rozpoznawanie mowy jest niedostępne na tym telefonie.',
             listening: 'Słucham…',
-            hint: 'Mów w oknie rozpoznawania mowy',
-            title: 'Zapamiętaj głosowo',
-            idleHint: 'Naciśnij i podyktuj przypomnienie'
+            hint: 'Powiedz zadanie i godzinę',
+            title: 'Powiedz przypomnienie',
+            idleHint: 'Naciśnij i podyktuj zadanie oraz godzinę'
           },
           es: {
             checking: 'Comprobando el acceso al micrófono…',
             permission: 'Permite el acceso al micrófono en los ajustes del teléfono.',
             unavailable: 'El reconocimiento de voz no está disponible en este teléfono.',
             listening: 'Te escucho…',
-            hint: 'Habla en la ventana de reconocimiento de voz',
-            title: 'Recordar por voz',
-            idleHint: 'Pulsa y dicta tu recordatorio'
+            hint: 'Di la tarea y la hora',
+            title: 'Dictar un recordatorio',
+            idleHint: 'Pulsa y dicta la tarea y la hora'
           }
         };
 
