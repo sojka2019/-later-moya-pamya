@@ -2190,10 +2190,15 @@ function render(){
     .filter(n=>n.date&&!n.done&&new Date(n.date).getTime()>=now)
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
 
+  const reminderTime = note => {
+    const time = note.date ? new Date(note.date).getTime() : NaN;
+    return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
+  };
+
   const shown = showCompletedNotes
   ? filtered.filter(n => n.done)
   : showAllNotes
-    ? filtered.filter(n => !n.done)
+    ? filtered.filter(n => !n.done).sort((a, b) => reminderTime(a) - reminderTime(b))
     : upcoming.slice(0, 3);
 const noteTexts = {
   uk: ['Додано', 'Змінити', 'Нагадати', 'Повернути', 'Готово'],
