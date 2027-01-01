@@ -6,51 +6,189 @@
   <title>Політика конфіденційності — Remember</title>
   <style>
     body { margin: 0; background: #0b0d14; color: #f5f6fb; font: 16px/1.55 Inter, Segoe UI, sans-serif; }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 18px 56px; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 18px 56px; }
     h1, h2 { line-height: 1.2; }
     p, li { color: #d5dbe8; }
-    a { color: #a99aff; }
+    a, button { color: #a99aff; }
+    button.back {
+      border: 1px solid #2a3042;
+      background: #1b2030;
+      color: #f5f6fb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font: inherit;
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Політика конфіденційності</h1>
-    <p>Додаток: Remember / Пам’ятай<br>Дата оновлення: 28 грудня 2026</p>
-
-    <h2>1. Хто відповідає за додаток</h2>
-    <p>Remember допомагає зберегти справу і нагадати про неї у вибраний час. Записи зберігаються на пристрої користувача.</p>
-
-    <h2>2. Які дані зберігаються на телефоні</h2>
-    <p>Текст нагадування, дата, час, категорія і позначка виконання зберігаються локально в пам’яті додатка. Ці записи не надсилаються на наш сервер, бо окремого сервера для зберігання нагадувань немає.</p>
-
-    <h2>3. Мікрофон і голос</h2>
-    <p>Мікрофон використовується лише тоді, коли користувач сам натискає кнопку голосу. Розпізнавання мови виконує системна служба телефону: Google на Android. Додаток отримує вже розпізнаний текст, щоб створити нагадування. Аудіозапис нагадувань ми не зберігаємо і не надсилаємо розробнику.</p>
-
-    <h2>4. Сповіщення</h2>
-    <p>Якщо користувач дозволяє сповіщення, додаток планує локальні нагадування на пристрої: за добу, за годину і в указаний час. Для цього не потрібен обліковий запис.</p>
-
-    <h2>5. Статистика використання</h2>
-    <p>Статистика вимкнена, доки користувач сам її не дозволить. Якщо дозвіл надано, Firebase Analytics може отримувати технічні події: відкриття додатка, відкриття екранів, створення і виконання нагадування, використання голосу, зміну мови та експорт резервної копії. Разом із цим Google може показати країну, тип пристрою і мову додатка. Точну адресу чи GPS додаток не запитує. Текст нагадувань і аудіо в статистику не передаються. Дозвіл можна вимкнути в Налаштуваннях.</p>
-
-    <h2>6. Резервна копія</h2>
-    <p>Користувач може сам експортувати записи у файл і зберегти його там, де вважає за потрібне. Додаток не завантажує цю копію автоматично в хмару.</p>
-
-    <h2>7. Дозволи</h2>
-    <ul>
-      <li>Мікрофон — для голосового створення нагадування.</li>
-      <li>Сповіщення — щоб показати нагадування у вибраний час.</li>
-      <li>Точні будильники на Android — щоб нагадування прийшло вчасно.</li>
-    </ul>
-
-    <h2>8. Діти</h2>
-    <p>Додаток не призначений спеціально для дітей до 13 років і свідомо не збирає їхні персональні дані.</p>
-
-    <h2>9. Видалення даних</h2>
-    <p>Записи можна видалити в самому додатку. Після видалення додатка з телефона локальні записи також зникають, якщо користувач не зберіг резервну копію.</p>
-
-    <h2>10. Контакт</h2>
-    <p>Питання щодо конфіденційності можна надіслати через форму відгуку в Налаштуваннях додатка або через сторінку проєкту:<br>
-    <a href="https://github.com/sojka2019/-later-moya-pamya">https://github.com/sojka2019/-later-moya-pamya</a></p>
+    <button class="back" id="privacyBack" type="button">← Назад</button>
+    <div id="privacyContent"></div>
   </main>
+  <script>
+    const privacyTexts = {
+      uk: {
+        title: 'Політика конфіденційності',
+        back: '← Назад',
+        updated: 'Додаток: Remember / Пам’ятай<br>Дата оновлення: 1 січня 2027',
+        sections: [
+          ['1. Хто відповідає за додаток', 'Remember допомагає зберегти справу і нагадати про неї у вибраний час. Записи зберігаються на пристрої користувача.'],
+          ['2. Які дані зберігаються на телефоні', 'Текст нагадування, дата, час, категорія і позначка виконання зберігаються локально в пам’яті додатка. Ці записи не надсилаються на наш сервер, бо окремого сервера для зберігання нагадувань немає.'],
+          ['3. Мікрофон і голос', 'Мікрофон використовується лише тоді, коли користувач сам натискає кнопку голосу. Розпізнавання мови виконує системна служба телефону: Google на Android. Додаток отримує вже розпізнаний текст, щоб створити нагадування. Аудіозапис нагадувань ми не зберігаємо і не надсилаємо розробнику.'],
+          ['4. Сповіщення', 'Якщо користувач дозволяє сповіщення, додаток планує локальні нагадування на пристрої: за добу, за годину і в указаний час. Для цього не потрібен обліковий запис.'],
+          ['5. Статистика використання', 'Статистика вимкнена, доки користувач сам її не дозволить. Якщо дозвіл надано, Firebase Analytics може отримувати технічні події: відкриття додатка, відкриття екранів, створення і виконання нагадування, використання голосу, зміну мови та експорт резервної копії. Разом із цим Google може показати країну, тип пристрою і мову додатка. Точну адресу чи GPS додаток не запитує. Текст нагадувань і аудіо в статистику не передаються. Дозвіл можна вимкнути в Налаштуваннях.'],
+          ['6. Резервна копія', 'Користувач може сам експортувати записи у файл і зберегти його там, де вважає за потрібне. Додаток не завантажує цю копію автоматично в хмару.'],
+          ['7. Дозволи', '<ul><li>Мікрофон — для голосового створення нагадування.</li><li>Сповіщення — щоб показати нагадування у вибраний час.</li><li>Точні будильники на Android — щоб нагадування прийшло вчасно.</li></ul>'],
+          ['8. Діти', 'Додаток не призначений спеціально для дітей до 13 років і свідомо не збирає їхні персональні дані.'],
+          ['9. Видалення даних', 'Записи можна видалити в самому додатку. Після видалення додатка з телефона локальні записи також зникають, якщо користувач не зберіг резервну копію.'],
+          ['10. Контакт', 'Питання щодо конфіденційності можна надіслати через форму відгуку в Налаштуваннях додатка.']
+        ]
+      },
+      ru: {
+        title: 'Политика конфиденциальности',
+        back: '← Назад',
+        updated: 'Приложение: Remember / Пам’ятай<br>Дата обновления: 1 января 2027',
+        sections: [
+          ['1. Кто отвечает за приложение', 'Remember помогает сохранить дело и напомнить о нём в выбранное время. Записи хранятся на устройстве пользователя.'],
+          ['2. Какие данные хранятся на телефоне', 'Текст напоминания, дата, время, категория и отметка выполнения хранятся локально в памяти приложения. Эти записи не отправляются на наш сервер, потому что отдельного сервера для хранения напоминаний нет.'],
+          ['3. Микрофон и голос', 'Микрофон используется только тогда, когда пользователь сам нажимает кнопку голоса. Распознавание речи выполняет системная служба телефона: Google на Android. Приложение получает уже распознанный текст, чтобы создать напоминание. Аудиозапись напоминаний мы не храним и не отправляем разработчику.'],
+          ['4. Уведомления', 'Если пользователь разрешает уведомления, приложение планирует локальные напоминания на устройстве: за сутки, за час и в указанное время. Для этого не нужна учётная запись.'],
+          ['5. Статистика использования', 'Статистика выключена, пока пользователь сам её не разрешит. Если разрешение дано, Firebase Analytics может получать технические события: открытие приложения, открытие экранов, создание и выполнение напоминания, использование голоса, смену языка и экспорт резервной копии. Вместе с этим Google может показать страну, тип устройства и язык приложения. Точный адрес или GPS приложение не запрашивает. Текст напоминаний и аудио в статистику не передаются. Разрешение можно выключить в Настройках.'],
+          ['6. Резервная копия', 'Пользователь может сам экспортировать записи в файл и сохранить его там, где считает нужным. Приложение не загружает эту копию автоматически в облако.'],
+          ['7. Разрешения', '<ul><li>Микрофон — для голосового создания напоминания.</li><li>Уведомления — чтобы показать напоминание в выбранное время.</li><li>Точные будильники на Android — чтобы напоминание пришло вовремя.</li></ul>'],
+          ['8. Дети', 'Приложение не предназначено специально для детей до 13 лет и сознательно не собирает их персональные данные.'],
+          ['9. Удаление данных', 'Записи можно удалить в самом приложении. После удаления приложения с телефона локальные записи также исчезают, если пользователь не сохранил резервную копию.'],
+          ['10. Контакт', 'Вопросы о конфиденциальности можно отправить через форму отзыва в Настройках приложения.']
+        ]
+      },
+      de: {
+        title: 'Datenschutzerklärung',
+        back: '← Zurück',
+        updated: 'App: Remember / Пам’ятай<br>Aktualisiert: 1. Januar 2027',
+        sections: [
+          ['1. Wer für die App verantwortlich ist', 'Remember hilft, eine Aufgabe zu speichern und zur gewählten Zeit daran zu erinnern. Die Einträge bleiben auf dem Gerät.'],
+          ['2. Welche Daten auf dem Telefon bleiben', 'Text, Datum, Uhrzeit, Kategorie und Erledigt-Status werden lokal in der App gespeichert. Diese Einträge werden nicht an unseren Server gesendet, weil es keinen eigenen Server für Erinnerungen gibt.'],
+          ['3. Mikrofon und Stimme', 'Das Mikrofon wird nur verwendet, wenn du selbst die Sprachtaste drückst. Die Spracherkennung übernimmt der Telefondienst, auf Android Google. Die App erhält den erkannten Text, um eine Erinnerung zu erstellen. Audioaufnahmen speichern oder senden wir nicht.'],
+          ['4. Benachrichtigungen', 'Wenn Benachrichtigungen erlaubt sind, plant die App lokale Erinnerungen: einen Tag vorher, eine Stunde vorher und zur eingestellten Zeit. Dafür ist kein Konto nötig.'],
+          ['5. Nutzungsstatistik', 'Die Statistik bleibt aus, bis du sie selbst erlaubst. Dann kann Firebase Analytics technische Ereignisse erhalten: App-Öffnungen, Bildschirme, erstellte und erledigte Erinnerungen, Sprachnutzung, Sprachwechsel und Sicherungsexport. Google kann Land, Gerätetyp und App-Sprache zeigen. Genaue Adresse oder GPS fragt die App nicht ab. Erinnerungstexte und Audio werden nicht übertragen. Die Erlaubnis kann in den Einstellungen ausgeschaltet werden.'],
+          ['6. Datensicherung', 'Du kannst die Einträge selbst in eine Datei exportieren und dort speichern, wo du möchtest. Die App lädt diese Kopie nicht automatisch in die Cloud.'],
+          ['7. Berechtigungen', '<ul><li>Mikrofon — zum Erstellen einer Erinnerung per Sprache.</li><li>Benachrichtigungen — um zur gewählten Zeit zu erinnern.</li><li>Genaue Alarme auf Android — damit die Erinnerung pünktlich kommt.</li></ul>'],
+          ['8. Kinder', 'Die App ist nicht speziell für Kinder unter 13 Jahren gedacht und sammelt deren persönliche Daten nicht bewusst.'],
+          ['9. Daten löschen', 'Einträge können in der App gelöscht werden. Nach dem Entfernen der App verschwinden lokale Einträge ebenfalls, wenn keine Sicherung gespeichert wurde.'],
+          ['10. Kontakt', 'Fragen zum Datenschutz kannst du über das Feedback-Formular in den Einstellungen der App senden.']
+        ]
+      },
+      en: {
+        title: 'Privacy policy',
+        back: '← Back',
+        updated: 'App: Remember / Пам’ятай<br>Updated: 1 January 2027',
+        sections: [
+          ['1. Who is responsible for the app', 'Remember helps you save a task and get a reminder at the chosen time. Entries stay on the user’s device.'],
+          ['2. What is stored on the phone', 'Reminder text, date, time, category and completion status are stored locally in the app. These entries are not sent to our server, because there is no separate server for storing reminders.'],
+          ['3. Microphone and voice', 'The microphone is used only when the user taps the voice button. Speech recognition is done by the phone service, Google on Android. The app receives the recognized text to create a reminder. We do not store or send reminder audio to the developer.'],
+          ['4. Notifications', 'If the user allows notifications, the app schedules local reminders: one day before, one hour before, and at the set time. No account is required.'],
+          ['5. Usage statistics', 'Statistics stay off until the user allows them. If allowed, Firebase Analytics may receive technical events: app opens, screen views, reminder creation and completion, voice use, language changes and backup export. Google may also show country, device type and app language. The app does not ask for an exact address or GPS. Reminder text and audio are not sent to statistics. Permission can be turned off in Settings.'],
+          ['6. Backup', 'The user can export entries to a file and save it wherever they choose. The app does not upload this copy to the cloud automatically.'],
+          ['7. Permissions', '<ul><li>Microphone — to create a reminder by voice.</li><li>Notifications — to show a reminder at the chosen time.</li><li>Exact alarms on Android — so the reminder arrives on time.</li></ul>'],
+          ['8. Children', 'The app is not specifically intended for children under 13 and does not knowingly collect their personal data.'],
+          ['9. Deleting data', 'Entries can be deleted in the app. After the app is removed from the phone, local entries also disappear unless a backup was saved.'],
+          ['10. Contact', 'Privacy questions can be sent through the feedback form in the app Settings.']
+        ]
+      },
+      fr: {
+        title: 'Politique de confidentialité',
+        back: '← Retour',
+        updated: 'Application : Remember / Пам’ятай<br>Mise à jour : 1er janvier 2027',
+        sections: [
+          ['1. Qui est responsable de l’application', 'Remember aide à enregistrer une tâche et à en rappeler l’heure choisie. Les notes restent sur l’appareil.'],
+          ['2. Données stockées sur le téléphone', 'Le texte, la date, l’heure, la catégorie et l’état sont stockés localement dans l’application. Ces notes ne sont pas envoyées à notre serveur, car il n’existe pas de serveur séparé pour les rappels.'],
+          ['3. Microphone et voix', 'Le microphone n’est utilisé que lorsque l’utilisateur appuie lui-même sur le bouton vocal. La reconnaissance vocale est faite par le service du téléphone, Google sur Android. L’application reçoit le texte reconnu pour créer un rappel. Nous ne stockons ni n’envoyons l’audio des rappels.'],
+          ['4. Notifications', 'Si les notifications sont autorisées, l’application planifie des rappels locaux : un jour avant, une heure avant et à l’heure prévue. Aucun compte n’est nécessaire.'],
+          ['5. Statistiques d’utilisation', 'Les statistiques restent désactivées tant que l’utilisateur ne les autorise pas. Ensuite, Firebase Analytics peut recevoir des événements techniques : ouvertures, écrans, création et achèvement d’un rappel, usage de la voix, changement de langue et export de sauvegarde. Google peut aussi indiquer le pays, le type d’appareil et la langue. L’application ne demande ni adresse exacte ni GPS. Les textes et l’audio ne sont pas transmis. L’autorisation peut être coupée dans les Réglages.'],
+          ['6. Sauvegarde', 'L’utilisateur peut exporter les notes dans un fichier et l’enregistrer où il le souhaite. L’application n’envoie pas cette copie automatiquement dans le cloud.'],
+          ['7. Autorisations', '<ul><li>Microphone — pour créer un rappel à la voix.</li><li>Notifications — pour afficher le rappel à l’heure choisie.</li><li>Alarmes exactes sur Android — pour que le rappel arrive à temps.</li></ul>'],
+          ['8. Enfants', 'L’application n’est pas destinée spécialement aux enfants de moins de 13 ans et ne collecte pas sciemment leurs données personnelles.'],
+          ['9. Suppression des données', 'Les notes peuvent être supprimées dans l’application. Après suppression de l’application, les notes locales disparaissent aussi, sauf si une sauvegarde a été conservée.'],
+          ['10. Contact', 'Les questions de confidentialité peuvent être envoyées via le formulaire d’avis dans les Réglages de l’application.']
+        ]
+      },
+      it: {
+        title: 'Informativa sulla privacy',
+        back: '← Indietro',
+        updated: 'App: Remember / Пам’ятай<br>Aggiornata: 1 gennaio 2027',
+        sections: [
+          ['1. Chi è responsabile dell’app', 'Remember aiuta a salvare un impegno e a ricordarlo all’ora scelta. Le note restano sul dispositivo.'],
+          ['2. Quali dati restano sul telefono', 'Testo, data, ora, categoria e stato vengono salvati localmente nell’app. Queste note non vengono inviate a un nostro server, perché non esiste un server separato per i promemoria.'],
+          ['3. Microfono e voce', 'Il microfono si usa solo quando l’utente preme il pulsante vocale. Il riconoscimento vocale lo esegue il servizio del telefono, Google su Android. L’app riceve il testo riconosciuto per creare il promemoria. Non salviamo né inviamo l’audio dei promemoria.'],
+          ['4. Notifiche', 'Se le notifiche sono consentite, l’app pianifica promemoria locali: un giorno prima, un’ora prima e all’ora impostata. Non serve un account.'],
+          ['5. Statistiche di utilizzo', 'Le statistiche restano disattivate finché l’utente non le consente. Poi Firebase Analytics può ricevere eventi tecnici: aperture, schermate, creazione e completamento di un promemoria, uso della voce, cambio lingua ed esportazione del backup. Google può anche mostrare paese, tipo di dispositivo e lingua. L’app non chiede indirizzo preciso né GPS. Testi e audio non vengono trasmessi. Il permesso si può disattivare nelle Impostazioni.'],
+          ['6. Backup', 'L’utente può esportare le note in un file e salvarlo dove preferisce. L’app non carica automaticamente questa copia nel cloud.'],
+          ['7. Autorizzazioni', '<ul><li>Microfono — per creare un promemoria con la voce.</li><li>Notifiche — per mostrare il promemoria all’ora scelta.</li><li>Sveglie esatte su Android — perché il promemoria arrivi in tempo.</li></ul>'],
+          ['8. Bambini', 'L’app non è destinata in modo specifico ai bambini sotto i 13 anni e non raccoglie consapevolmente i loro dati personali.'],
+          ['9. Cancellazione dei dati', 'Le note si possono cancellare nell’app. Dopo la rimozione dell’app dal telefono, le note locali scompaiono se non è stato salvato un backup.'],
+          ['10. Contatto', 'Le domande sulla privacy si possono inviare tramite il modulo di feedback nelle Impostazioni dell’app.']
+        ]
+      },
+      pl: {
+        title: 'Polityka prywatności',
+        back: '← Wróć',
+        updated: 'Aplikacja: Remember / Пам’ятай<br>Aktualizacja: 1 stycznia 2027',
+        sections: [
+          ['1. Kto odpowiada za aplikację', 'Remember pomaga zapisać sprawę i przypomnieć o niej w wybranym czasie. Wpisy zostają na urządzeniu.'],
+          ['2. Jakie dane zostają w telefonie', 'Tekst, data, godzina, kategoria i status są zapisywane lokalnie w aplikacji. Te wpisy nie są wysyłane na nasz serwer, bo nie ma osobnego serwera do przechowywania przypomnień.'],
+          ['3. Mikrofon i głos', 'Mikrofon jest używany tylko wtedy, gdy użytkownik sam naciska przycisk głosu. Rozpoznawanie mowy wykonuje usługa telefonu, na Androidzie Google. Aplikacja otrzymuje rozpoznany tekst, aby utworzyć przypomnienie. Nie zapisujemy i nie wysyłamy nagrań przypomnień.'],
+          ['4. Powiadomienia', 'Jeśli powiadomienia są dozwolone, aplikacja planuje lokalne przypomnienia: dzień wcześniej, godzinę wcześniej i o ustawionej porze. Konto nie jest potrzebne.'],
+          ['5. Statystyki użytkowania', 'Statystyki są wyłączone, dopóki użytkownik sam ich nie włączy. Wtedy Firebase Analytics może otrzymywać zdarzenia techniczne: otwarcia aplikacji, ekrany, utworzenie i wykonanie przypomnienia, użycie głosu, zmianę języka i eksport kopii. Google może też pokazać kraj, typ urządzenia i język aplikacji. Aplikacja nie pyta o dokładny adres ani GPS. Treść przypomnień i audio nie są przesyłane. Zgodę można wyłączyć w Ustawieniach.'],
+          ['6. Kopia zapasowa', 'Użytkownik może sam wyeksportować wpisy do pliku i zapisać go tam, gdzie chce. Aplikacja nie wysyła tej kopii automatycznie do chmury.'],
+          ['7. Uprawnienia', '<ul><li>Mikrofon — do głosowego tworzenia przypomnienia.</li><li>Powiadomienia — aby pokazać przypomnienie o wybranej porze.</li><li>Dokładne alarmy na Androidzie — aby przypomnienie przyszło na czas.</li></ul>'],
+          ['8. Dzieci', 'Aplikacja nie jest przeznaczona specjalnie dla dzieci poniżej 13 lat i świadomie nie zbiera ich danych osobowych.'],
+          ['9. Usuwanie danych', 'Wpisy można usunąć w aplikacji. Po usunięciu aplikacji z telefonu lokalne wpisy też znikają, jeśli nie zapisano kopii.'],
+          ['10. Kontakt', 'Pytania o prywatność można wysłać przez formularz opinii w Ustawieniach aplikacji.']
+        ]
+      },
+      es: {
+        title: 'Política de privacidad',
+        back: '← Atrás',
+        updated: 'Aplicación: Remember / Пам’ятай<br>Actualizada: 1 de enero de 2027',
+        sections: [
+          ['1. Quién responde de la aplicación', 'Remember ayuda a guardar una tarea y recordarla a la hora elegida. Las notas se quedan en el dispositivo.'],
+          ['2. Qué datos se guardan en el teléfono', 'El texto, la fecha, la hora, la categoría y el estado se guardan localmente en la aplicación. Estas notas no se envían a nuestro servidor, porque no hay un servidor aparte para los recordatorios.'],
+          ['3. Micrófono y voz', 'El micrófono se usa solo cuando el usuario pulsa el botón de voz. El reconocimiento lo hace el servicio del teléfono, Google en Android. La aplicación recibe el texto reconocido para crear el recordatorio. No guardamos ni enviamos el audio de los recordatorios.'],
+          ['4. Notificaciones', 'Si se permiten las notificaciones, la aplicación programa recordatorios locales: un día antes, una hora antes y a la hora indicada. No hace falta una cuenta.'],
+          ['5. Estadísticas de uso', 'Las estadísticas permanecen desactivadas hasta que el usuario las permita. Entonces Firebase Analytics puede recibir eventos técnicos: aperturas, pantallas, creación y finalización de recordatorios, uso de la voz, cambio de idioma y exportación de copia. Google también puede mostrar el país, el tipo de dispositivo y el idioma. La aplicación no pide una dirección exacta ni GPS. Los textos y el audio no se transmiten. El permiso se puede desactivar en Ajustes.'],
+          ['6. Copia de seguridad', 'El usuario puede exportar las notas a un archivo y guardarlo donde quiera. La aplicación no sube esa copia automáticamente a la nube.'],
+          ['7. Permisos', '<ul><li>Micrófono — para crear un recordatorio por voz.</li><li>Notificaciones — para mostrar el recordatorio a la hora elegida.</li><li>Alarmas exactas en Android — para que el recordatorio llegue a tiempo.</li></ul>'],
+          ['8. Niños', 'La aplicación no está pensada especialmente para menores de 13 años y no recopila a sabiendas sus datos personales.'],
+          ['9. Borrado de datos', 'Las notas se pueden borrar en la aplicación. Al quitar la aplicación del teléfono, las notas locales también desaparecen si no se guardó una copia.'],
+          ['10. Contacto', 'Las preguntas de privacidad se pueden enviar con el formulario de comentarios en los Ajustes de la aplicación.']
+        ]
+      }
+    };
+
+    const language = localStorage.getItem('app-language') || 'uk';
+    const copy = privacyTexts[language] || privacyTexts.uk;
+    document.documentElement.lang = language;
+    document.title = copy.title + ' — Remember';
+    document.getElementById('privacyBack').textContent = copy.back;
+    document.getElementById('privacyContent').innerHTML =
+      '<h1>' + copy.title + '</h1><p>' + copy.updated + '</p>' +
+      copy.sections.map(section =>
+        '<h2>' + section[0] + '</h2>' +
+        (section[1].startsWith('<ul>') ? section[1] : '<p>' + section[1] + '</p>')
+      ).join('');
+
+    const embedded = window.parent && window.parent !== window;
+    if (embedded) {
+      document.getElementById('privacyBack').style.display = 'none';
+    }
+    document.getElementById('privacyBack').addEventListener('click', () => {
+      if (embedded) {
+        window.parent.postMessage('close-privacy', '*');
+        return;
+      }
+      location.href = './index.html';
+    });
+  </script>
 </body>
 </html>

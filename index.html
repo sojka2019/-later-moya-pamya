@@ -1006,6 +1006,12 @@ textarea:focus {
 </div>
   </div>
 </div>
+  <div id="privacyPanel" style="display:none;position:fixed;inset:0;z-index:1003;background:#0b0d14;overflow:auto">
+    <div style="max-width:760px;margin:0 auto;padding:18px 16px 40px">
+      <button class="secondary" id="closePrivacy" type="button" style="margin-bottom:16px">← Назад</button>
+      <iframe id="privacyFrame" title="Privacy policy" style="width:100%;min-height:calc(100vh - 90px);border:0;background:#0b0d14"></iframe>
+    </div>
+  </div>
   <div id="feedbackPanel" style="display:none;position:fixed;inset:0;z-index:1002;background:rgba(0,0,0,.6);padding:20px;overflow-y:auto">
   <div style="max-width:420px;margin:60px auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px">
 
@@ -1841,6 +1847,17 @@ const privacyLinkTexts = {
   es: 'Política de privacidad'
 };
 text('#privacyLink', privacyLinkTexts[language] || privacyLinkTexts.uk);
+const privacyBackTexts = {
+  uk: '← Назад',
+  ru: '← Назад',
+  de: '← Zurück',
+  fr: '← Retour',
+  it: '← Indietro',
+  en: '← Back',
+  pl: '← Wróć',
+  es: '← Atrás'
+};
+text('#closePrivacy', privacyBackTexts[language] || privacyBackTexts.uk);
 const analyticsTitleTexts = {
   uk: 'Статистика використання',
   ru: 'Статистика использования',
@@ -1852,6 +1869,61 @@ const analyticsTitleTexts = {
   es: 'Estadísticas de uso'
 };
 text('#analyticsSettingsTitle', analyticsTitleTexts[language] || analyticsTitleTexts.uk);
+const analyticsBodyTexts = {
+  uk: {
+    on: '🔕 Вимкнути статистику',
+    off: '📊 Увімкнути статистику',
+    enabled: 'Статистика використання ввімкнена. Особистий вміст нагадувань та аудіо не передаються.',
+    disabled: 'Статистика використання вимкнена. Можеш дозволити збір статистики в будь-який момент.'
+  },
+  ru: {
+    on: '🔕 Выключить статистику',
+    off: '📊 Включить статистику',
+    enabled: 'Статистика использования включена. Личное содержимое напоминаний и аудио не передаются.',
+    disabled: 'Статистика использования выключена. Можно разрешить сбор статистики в любой момент.'
+  },
+  de: {
+    on: '🔕 Statistik ausschalten',
+    off: '📊 Statistik einschalten',
+    enabled: 'Nutzungsstatistik ist eingeschaltet. Erinnerungstexte und Audio werden nicht übertragen.',
+    disabled: 'Nutzungsstatistik ist ausgeschaltet. Du kannst sie jederzeit erlauben.'
+  },
+  fr: {
+    on: '🔕 Désactiver les statistiques',
+    off: '📊 Activer les statistiques',
+    enabled: 'Les statistiques d’utilisation sont activées. Les textes et l’audio ne sont pas transmis.',
+    disabled: 'Les statistiques d’utilisation sont désactivées. Tu peux les autoriser à tout moment.'
+  },
+  it: {
+    on: '🔕 Disattiva statistiche',
+    off: '📊 Attiva statistiche',
+    enabled: 'Le statistiche di utilizzo sono attive. Testi e audio non vengono trasmessi.',
+    disabled: 'Le statistiche di utilizzo sono disattivate. Puoi attivarle in qualsiasi momento.'
+  },
+  en: {
+    on: '🔕 Turn statistics off',
+    off: '📊 Turn statistics on',
+    enabled: 'Usage statistics are on. Reminder text and audio are not transmitted.',
+    disabled: 'Usage statistics are off. You can allow them at any time.'
+  },
+  pl: {
+    on: '🔕 Wyłącz statystyki',
+    off: '📊 Włącz statystyki',
+    enabled: 'Statystyki użytkowania są włączone. Treść przypomnień i audio nie są przesyłane.',
+    disabled: 'Statystyki użytkowania są wyłączone. Możesz je włączyć w dowolnej chwili.'
+  },
+  es: {
+    on: '🔕 Desactivar estadísticas',
+    off: '📊 Activar estadísticas',
+    enabled: 'Las estadísticas de uso están activadas. No se transmiten textos ni audio.',
+    disabled: 'Las estadísticas de uso están desactivadas. Puedes permitirlas en cualquier momento.'
+  }
+};
+const analyticsBody = analyticsBodyTexts[language] || analyticsBodyTexts.uk;
+const analyticsGranted = localStorage.getItem('analytics-consent-v1') === 'granted';
+text('#analyticsToggle', analyticsGranted ? analyticsBody.on : analyticsBody.off);
+text('#analyticsSettingsText', analyticsGranted ? analyticsBody.enabled : analyticsBody.disabled);
+if (window.updateAnalyticsSettingsButton) window.updateAnalyticsSettingsButton();
 
   const notificationButton = $('notificationToggle');
 
@@ -1980,6 +2052,31 @@ $('languageSelect').addEventListener('change', (event) => {
 
 $('helpBtn').addEventListener('click', () => {
   $('helpPanel').style.display = 'block';
+});
+function closePrivacyPanel() {
+  if ($('privacyPanel')) $('privacyPanel').style.display = 'none';
+}
+$('privacyLink')?.addEventListener('click', event => {
+  event.preventDefault();
+  const frame = $('privacyFrame');
+  if (frame) frame.src = './privacy.html?v=' + Date.now();
+  if ($('privacyPanel')) $('privacyPanel').style.display = 'block';
+  history.pushState({ privacyPanel: true }, '');
+});
+$('closePrivacy')?.addEventListener('click', () => {
+  closePrivacyPanel();
+  if (history.state && history.state.privacyPanel) history.back();
+});
+window.addEventListener('message', event => {
+  if (event.data === 'close-privacy') {
+    closePrivacyPanel();
+    if (history.state && history.state.privacyPanel) history.back();
+  }
+});
+window.addEventListener('popstate', () => {
+  if ($('privacyPanel') && $('privacyPanel').style.display === 'block') {
+    closePrivacyPanel();
+  }
 });
 
 $('closeHelp').addEventListener('click', () => {
@@ -7442,18 +7539,48 @@ if (Notification.permission === "denied") {
   // кінець попереднього JavaScript
   </script>
     <script>
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+
+function showHomeMicrophone() {
+  document.querySelectorAll('.app-screen').forEach(screen => {
+    screen.classList.toggle('active', screen.id === 'screenHome');
+  });
+
+  document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
+    const active = item.dataset.screen === 'screenHome';
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+
+  ['helpPanel', 'settingsPanel', 'feedbackPanel', 'privacyPanel'].forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) panel.style.display = 'none';
+  });
+
+  const resetScroll = () => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
+  resetScroll();
+  requestAnimationFrame(resetScroll);
+  setTimeout(resetScroll, 50);
+  setTimeout(resetScroll, 250);
+}
+
+showHomeMicrophone();
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    document.querySelectorAll('.app-screen').forEach(screen => {
-      screen.classList.toggle('active', screen.id === 'screenHome');
-    });
-
-    document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
-      const active = item.dataset.screen === 'screenHome';
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-current', active ? 'page' : 'false');
-    });
+    showHomeMicrophone();
   }
+});
+
+window.addEventListener('pageshow', () => {
+  showHomeMicrophone();
 });
 </script>
   <script>

@@ -1161,10 +1161,21 @@ if (Capacitor.isNativePlatform()) {
           await updateAnalyticsSettingsButton();
         } catch (error) {
           console.error('Analytics settings error:', error);
-          alert('Не вдалося змінити налаштування статистики.');
+          const analyticsErrorTexts = {
+            uk: 'Не вдалося змінити налаштування статистики.',
+            ru: 'Не удалось изменить настройки статистики.',
+            de: 'Die Statistikeinstellung konnte nicht geändert werden.',
+            fr: 'Impossible de modifier le réglage des statistiques.',
+            it: 'Non è stato possibile cambiare l’impostazione delle statistiche.',
+            en: 'Could not change the statistics setting.',
+            pl: 'Nie udało się zmienić ustawienia statystyk.',
+            es: 'No se pudo cambiar el ajuste de estadísticas.'
+          };
+          alert(analyticsErrorTexts[getAppLanguage()] || analyticsErrorTexts.uk);
         }
       });
 
+      window.updateAnalyticsSettingsButton = updateAnalyticsSettingsButton;
       updateAnalyticsSettingsButton();
     }
      
